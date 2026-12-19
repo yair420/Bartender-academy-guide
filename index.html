@@ -281,6 +281,20 @@ body{
 .quiz-result .big.pass{color:var(--green)}
 .quiz-result .big.fail{color:var(--red)}
 .quiz-result p{color:var(--muted);margin:8px 0 24px}
+/* סיכום טעויות במבחן */
+.q-review{text-align:start;margin:6px 0 8px}
+.q-review h3{font-size:1.05rem;font-weight:800;margin-bottom:12px}
+.q-review .rv-none{color:var(--green);font-weight:500}
+.rv-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;margin-bottom:10px}
+.rv-item .rv-q{font-weight:500;margin-bottom:10px;line-height:1.6}
+.rv-item .rv-row{font-size:.88rem;padding:8px 11px;border-radius:10px;margin-bottom:6px;line-height:1.5}
+.rv-item .rv-row b{font-weight:700}
+.rv-item .rv-mine{border:1px solid var(--red);background:rgba(217,112,94,.10)}
+.rv-item .rv-mine b{color:var(--red)}
+.rv-item .rv-right{border:1px solid var(--green);background:rgba(143,191,107,.12)}
+.rv-item .rv-right b{color:var(--green)}
+.rv-item .rv-exp{font-size:.86rem;color:var(--muted);line-height:1.6;margin-top:4px}
+.quiz-result .lesson-nav{flex-wrap:wrap;justify-content:center}
 
 /* ---------- simulator ---------- */
 .sim-head{padding:26px 0 6px;text-align:center}
@@ -951,7 +965,7 @@ const SIM_ROUNDS=[
    3. זיכרון בלבד — רק אם הדפדפן חוסם את שניהם (למשל גלישה פרטית נעולה)
 ========================================================= */
 const STORE_KEY="bartender-course-v1";
-const DEFAULT_STATE=()=>({done:{},scores:{},last:null,simStats:{},simLast:null});
+const DEFAULT_STATE=()=>({done:{},scores:{},last:null,simStats:{},simLast:null,quizAnswers:{}});
 let state=DEFAULT_STATE();
 let memOnly=false;
 
@@ -970,7 +984,7 @@ function normalizeState(raw){
   if(!raw||typeof raw!=="object"||Array.isArray(raw))return base;
   const obj=k=>raw[k]&&typeof raw[k]==="object"&&!Array.isArray(raw[k])?raw[k]:base[k];
   return Object.assign({},raw,{
-    done:obj("done"),scores:obj("scores"),simStats:obj("simStats"),
+    done:obj("done"),scores:obj("scores"),simStats:obj("simStats"),quizAnswers:obj("quizAnswers"),
     last:raw.last&&typeof raw.last==="object"&&Number.isInteger(raw.last.m)&&Number.isInteger(raw.last.l)
       &&raw.last.m>=0&&raw.last.m<MODULES.length?raw.last:null,
     simLast:typeof raw.simLast==="string"?raw.simLast:null
@@ -1160,6 +1174,16 @@ function openModule(i){
     ${state.scores[m.id]!=null?`<span class="badge-score">${state.scores[m.id]}%</span>`:""}`;
   q.addEventListener("click",()=>startQuiz(i));
   list.appendChild(q);
+  const att=savedAttempt(m);
+  const wrongN=att&&att.done?wrongIdx(m,att.picks).length:0;
+  if(wrongN){
+    const rv=document.createElement("button");
+    rv.className="lesson-item quiz-item";
+    rv.innerHTML=`<span class="check">!</span>
+      <span><span class="li-title">הטעויות מהמבחן האחרון</span><br><span class="li-sub">${wrongN===1?"שאלה אחת":wrongN+" שאלות"} · התשובה הנכונה וההסבר</span></span>`;
+    rv.addEventListener("click",()=>showReview(i));
+    list.appendChild(rv);
+  }
   show("module");
 }
 
@@ -1221,17 +1245,48 @@ $("#lessonDoneBtn").addEventListener("click",()=>{
 /* =========================================================
    מנוע המבחנים
 ========================================================= */
-let quiz={mi:0,i:0,correct:0,answers:[]};
-function startQuiz(mi){
+/* quiz.picks — התשובה שנבחרה בכל שאלה (אינדקס האפשרות).
+   quiz.practice — במצב "תרגול טעויות": מספרי השאלות המקוריות שנבחרו לתרגול; אחרת null. */
+let quiz={mi:0,i:0,correct:0,answers:[],picks:[],practice:null};
+/* השאלות של הסבב הנוכחי: כל המבחן, או רק הטעויות בתרגול */
+function quizQs(){
+  const m=MODULES[quiz.mi];
+  return quiz.practice?quiz.practice.map(i=>m.quiz[i]):m.quiz;
+}
+function startQuiz(mi,only){
   cur.mod=mi;
-  quiz={mi,i:0,correct:0,answers:[]};
-  $("#quizTitle").textContent=MODULES[mi].title;
+  const qs=MODULES[mi].quiz;
+  const practice=Array.isArray(only)?only.filter(i=>Number.isInteger(i)&&i>=0&&i<qs.length):[];
+  quiz={mi,i:0,correct:0,answers:[],picks:[],practice:practice.length?practice:null};
+  $("#quizTitle").textContent=MODULES[mi].title+(quiz.practice?" · תרגול טעויות":"");
   renderQuestion();
   show("quiz");
 }
+/* הניסיון האחרון שנשמר למודול, אחרי בדיקה שהנתונים תקינים */
+function savedAttempt(m){
+  const a=state.quizAnswers&&state.quizAnswers[m.id];
+  if(!a||typeof a!=="object"||!Array.isArray(a.picks))return null;
+  const picks=a.picks.slice(0,m.quiz.length).map((p,i)=>Number.isInteger(p)&&p>=0&&p<m.quiz[i].o.length?p:null);
+  return {picks,done:a.done===true,score:Number.isFinite(a.score)?a.score:null,at:a.at||null};
+}
+/* מספרי השאלות שנענו לא נכון בניסיון */
+function wrongIdx(m,picks){
+  return picks.map((p,i)=>p!=null&&p!==m.quiz[i].a?i:-1).filter(i=>i>=0);
+}
+/* רשימת טעויות: השאלה, מה בחרת, התשובה הנכונה וההסבר */
+function mistakesHTML(m,picks,idx){
+  const list=(idx||picks.map((_,i)=>i)).filter(i=>picks[i]!=null&&picks[i]!==m.quiz[i].a);
+  if(!list.length)return `<div class="q-review"><p class="rv-none">✓ אין טעויות — ענית נכון על כל השאלות.</p></div>`;
+  return `<div class="q-review"><h3>${list.length===1?"טעות אחת לחזרה":list.length+" טעויות לחזרה"}</h3>
+    ${list.map(i=>{const q=m.quiz[i];return `<div class="rv-item">
+      <div class="rv-q">${i+1}. ${q.q}</div>
+      <div class="rv-row rv-mine"><b>התשובה שלך:</b> ${q.o[picks[i]]}</div>
+      <div class="rv-row rv-right"><b>התשובה הנכונה:</b> ${q.o[q.a]}</div>
+      <div class="rv-exp">${q.exp}</div></div>`;}).join("")}
+  </div>`;
+}
 function renderDots(){
-  const m=MODULES[quiz.mi];
-  $("#qDots").innerHTML=m.quiz.map((_,i)=>{
+  $("#qDots").innerHTML=quizQs().map((_,i)=>{
     let c="";
     if(i<quiz.answers.length)c=quiz.answers[i]?"ok":"bad";
     else if(i===quiz.i)c="now";
@@ -1239,7 +1294,7 @@ function renderDots(){
   }).join("");
 }
 function renderQuestion(){
-  const m=MODULES[quiz.mi],q=m.quiz[quiz.i];
+  const qs=quizQs(),q=qs[quiz.i];
   renderDots();
   $("#quizArea").innerHTML=`
     <div class="q-card">
@@ -1247,14 +1302,20 @@ function renderQuestion(){
       ${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}">${o}</button>`).join("")}
       <div class="q-feedback" id="qFb"></div>
       <div class="sim-actions"><button class="btn btn-primary" id="qNext" style="display:none;width:100%">
-        ${quiz.i<m.quiz.length-1?"לשאלה הבאה":"לתוצאה"}</button></div>
+        ${quiz.i<qs.length-1?"לשאלה הבאה":"לתוצאה"}</button></div>
     </div>`;
   document.querySelectorAll(".q-opt").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.i)));
 }
 function answer(pick){
-  const m=MODULES[quiz.mi],q=m.quiz[quiz.i];
+  const m=MODULES[quiz.mi],qs=quizQs(),q=qs[quiz.i];
   const ok=pick===q.a;
   quiz.answers.push(ok);if(ok)quiz.correct++;
+  quiz.picks.push(pick);
+  /* שומרים כל בחירה מיד, כדי שהתשובות יישארו גם אחרי רענון. תרגול טעויות לא דורס את המבחן האמיתי */
+  if(!quiz.practice){
+    state.quizAnswers[m.id]={picks:quiz.picks.slice(),done:false,at:Date.now()};
+    saveState();
+  }
   document.querySelectorAll(".q-opt").forEach((b,i)=>{
     b.disabled=true;
     if(i===q.a)b.classList.add("correct");
@@ -1267,15 +1328,19 @@ function answer(pick){
   const next=$("#qNext");next.style.display="block";
   next.addEventListener("click",()=>{
     quiz.i++;
-    if(quiz.i<m.quiz.length)renderQuestion();else quizResult();
+    if(quiz.i<qs.length)renderQuestion();else quizResult();
   });
 }
 function quizResult(){
+  if(quiz.practice)return practiceResult();
   const m=MODULES[quiz.mi];
   const score=Math.round(quiz.correct/m.quiz.length*100);
   const pass=score>=80;
-  if(pass&&score>(state.scores[m.id]||0)){state.scores[m.id]=score;saveState();}
-  else if(!pass&&state.scores[m.id]==null){state.scores[m.id]=score;saveState();}
+  if(pass&&score>(state.scores[m.id]||0)){state.scores[m.id]=score;}
+  else if(!pass&&state.scores[m.id]==null){state.scores[m.id]=score;}
+  state.quizAnswers[m.id]={picks:quiz.picks.slice(),done:true,score,at:Date.now()};
+  saveState();
+  const wrong=wrongIdx(m,quiz.picks);
   const isLast=quiz.mi===MODULES.length-1;
   $("#qDots").innerHTML="";
   $("#quizArea").innerHTML=`
@@ -1284,15 +1349,64 @@ function quizResult(){
       <p>${pass
         ?(isLast?"כל הכבוד! השלמת את כל הקורס — הבר מחכה לך":"עברת! ציון מקצועי")
         :"נדרש ציון 80% למעבר. חזרו על השיעורים ונסו שוב — זה חלק מהאימון."}</p>
+      ${mistakesHTML(m,quiz.picks)}
       <div class="lesson-nav">
         ${pass&&!isLast?`<button class="btn btn-primary" id="rNext">למודול הבא</button>`:""}
         ${!pass?`<button class="btn btn-primary" id="rRetry">נסה שוב</button>`:""}
+        ${wrong.length?`<button class="btn btn-ghost" id="rPractice">תרגל רק את הטעויות</button>`:""}
         <button class="btn btn-ghost" id="rBack">${pass&&isLast?"חזרה למדף":"לרשימת השיעורים"}</button>
       </div>
     </div>`;
   const n=$("#rNext");if(n)n.addEventListener("click",()=>openModule(quiz.mi+1));
   const r=$("#rRetry");if(r)r.addEventListener("click",()=>startQuiz(quiz.mi));
+  const pr=$("#rPractice");if(pr)pr.addEventListener("click",()=>startQuiz(quiz.mi,wrong));
   $("#rBack").addEventListener("click",()=>pass&&isLast?renderDash():openModule(quiz.mi));
+}
+/* סוף סבב "תרגול טעויות": בלי ציון ובלי שינוי בציון המבחן */
+function practiceResult(){
+  const m=MODULES[quiz.mi],idx=quiz.practice;
+  const picks=[];idx.forEach((qi,k)=>{picks[qi]=quiz.picks[k];});
+  const still=idx.filter(qi=>picks[qi]!==m.quiz[qi].a);
+  const total=idx.length;
+  $("#qDots").innerHTML="";
+  $("#quizArea").innerHTML=`
+    <div class="quiz-result">
+      <div class="big ${still.length?"fail":"pass"}">${total-still.length}/${total}</div>
+      <p>${still.length?"עוד קצת תרגול ותדייק גם בשאלות האלה.":"מעולה! ענית נכון על כל השאלות שטעית בהן."}</p>
+      ${still.length?mistakesHTML(m,picks,idx):""}
+      <div class="lesson-nav">
+        ${still.length?`<button class="btn btn-primary" id="rPractice">תרגל שוב את הטעויות</button>`:""}
+        <button class="btn ${still.length?"btn-ghost":"btn-primary"}" id="rFull">למבחן המלא</button>
+        <button class="btn btn-ghost" id="rBack">לרשימת השיעורים</button>
+      </div>
+    </div>`;
+  const pr=$("#rPractice");if(pr)pr.addEventListener("click",()=>startQuiz(quiz.mi,still));
+  $("#rFull").addEventListener("click",()=>startQuiz(quiz.mi));
+  $("#rBack").addEventListener("click",()=>openModule(quiz.mi));
+}
+/* צפייה בטעויות מהמבחן האחרון שנשמר (גם אחרי רענון) */
+function showReview(mi){
+  const m=MODULES[mi],a=savedAttempt(m);
+  if(!a)return startQuiz(mi);
+  const wrong=wrongIdx(m,a.picks);
+  cur.mod=mi;
+  quiz={mi,i:0,correct:0,answers:[],picks:[],practice:null};
+  $("#quizTitle").textContent=m.title+" · המבחן האחרון";
+  $("#qDots").innerHTML="";
+  $("#quizArea").innerHTML=`
+    <div class="quiz-result" style="padding-top:16px">
+      ${a.score!=null?`<div class="big ${a.score>=80?"pass":"fail"}">${a.score}%</div>`:""}
+      ${mistakesHTML(m,a.picks)}
+      <div class="lesson-nav">
+        ${wrong.length?`<button class="btn btn-primary" id="rPractice">תרגל רק את הטעויות</button>`:""}
+        <button class="btn ${wrong.length?"btn-ghost":"btn-primary"}" id="rFull">למבחן המלא</button>
+        <button class="btn btn-ghost" id="rBack">לרשימת השיעורים</button>
+      </div>
+    </div>`;
+  const pr=$("#rPractice");if(pr)pr.addEventListener("click",()=>startQuiz(mi,wrong));
+  $("#rFull").addEventListener("click",()=>startQuiz(mi));
+  $("#rBack").addEventListener("click",()=>openModule(mi));
+  show("quiz");
 }
 
 /* =========================================================
@@ -1591,7 +1705,7 @@ function simResult(){
   /* מבחן: קונפטי על תשובה נכונה, רעד על טעות */
   const _answer=answer;
   answer=function(pick){
-    const q=MODULES[quiz.mi].quiz[quiz.i],ok=pick===q.a;
+    const q=quizQs()[quiz.i],ok=pick===q.a;
     _answer(pick);
     if(ok)burst(.5,.55,30);
     else if(canFx)gsap.fromTo(".q-card",{x:0},{x:9,duration:.055,repeat:5,yoyo:true,ease:"none",clearProps:"x"});
@@ -1600,8 +1714,8 @@ function simResult(){
   /* מעבר מבחן = מטח חגיגי */
   const _quizResult=quizResult;
   quizResult=function(){
-    const m=MODULES[quiz.mi];
-    const pass=Math.round(quiz.correct/m.quiz.length*100)>=80;
+    const n=quizQs().length;
+    const pass=quiz.practice?quiz.correct===n:Math.round(quiz.correct/n*100)>=80;
     _quizResult();
     if(pass)celebrate();
     if(canFx)gsap.from(".quiz-result .big",{scale:.4,opacity:0,duration:.6,ease:"back.out(2)"});
