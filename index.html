@@ -945,23 +945,68 @@ const SIM_ROUNDS=[
 ];
 
 /* =========================================================
-   שמירת התקדמות (window.storage, עם גיבוי בזיכרון)
+   שמירת התקדמות
+   1. window.storage — כשהקורס רץ בתוך Claude (כמו קודם)
+   2. localStorage — בכל דפדפן רגיל, גם אחרי רענון או סגירה
+   3. זיכרון בלבד — רק אם הדפדפן חוסם את שניהם (למשל גלישה פרטית נעולה)
 ========================================================= */
 const STORE_KEY="bartender-course-v1";
-let state={done:{},scores:{},last:null,simStats:{},simLast:null};
+const DEFAULT_STATE=()=>({done:{},scores:{},last:null,simStats:{},simLast:null});
+let state=DEFAULT_STATE();
 let memOnly=false;
-async function loadState(){
+
+/* localStorage עלול לזרוק שגיאה (iframe מבודד, גלישה פרטית, מכסה מלאה) — בודקים פעם אחת */
+const localStore=(function(){
   try{
-    if(window.storage){
+    const ls=window.localStorage,probe="__bac_probe__";
+    ls.setItem(probe,"1");ls.removeItem(probe);
+    return ls;
+  }catch(e){return null;}
+})();
+
+/* מוודא שמבנה שנטען תקין, ומשלים שדות חסרים מגרסאות ישנות */
+function normalizeState(raw){
+  const base=DEFAULT_STATE();
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return base;
+  const obj=k=>raw[k]&&typeof raw[k]==="object"&&!Array.isArray(raw[k])?raw[k]:base[k];
+  return Object.assign({},raw,{
+    done:obj("done"),scores:obj("scores"),simStats:obj("simStats"),
+    last:raw.last&&typeof raw.last==="object"&&Number.isInteger(raw.last.m)&&Number.isInteger(raw.last.l)
+      &&raw.last.m>=0&&raw.last.m<MODULES.length?raw.last:null,
+    simLast:typeof raw.simLast==="string"?raw.simLast:null
+  });
+}
+function parseState(str){
+  if(!str)return null;
+  try{return JSON.parse(str);}catch(e){return null;}
+}
+
+async function loadState(){
+  let raw=null;
+  if(window.storage){
+    try{
       const r=await window.storage.get(STORE_KEY);
-      if(r&&r.value) state=JSON.parse(r.value);
-    }else memOnly=true;
-  }catch(e){/* מפתח לא קיים / שגיאה — מתחילים נקי */}
+      if(r&&r.value)raw=parseState(r.value);
+    }catch(e){/* מפתח לא קיים / שגיאה — ממשיכים לגיבוי */}
+  }
+  if(!raw&&localStore){
+    try{raw=parseState(localStore.getItem(STORE_KEY));}catch(e){}
+  }
+  state=normalizeState(raw);
+  memOnly=!window.storage&&!localStore;
 }
 async function saveState(){
-  if(memOnly||!window.storage) return;
-  try{ await window.storage.set(STORE_KEY,JSON.stringify(state)); }
-  catch(e){ console.error("storage save failed",e); }
+  if(memOnly)return;
+  const data=JSON.stringify(state);
+  let saved=false;
+  if(window.storage){
+    try{await window.storage.set(STORE_KEY,data);saved=true;}
+    catch(e){console.error("storage save failed",e);}
+  }
+  if(localStore){
+    try{localStore.setItem(STORE_KEY,data);saved=true;}
+    catch(e){if(!saved)console.error("localStorage save failed",e);}
+  }
 }
 
 /* =========================================================
