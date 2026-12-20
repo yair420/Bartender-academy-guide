@@ -1672,6 +1672,288 @@ function simResult(){
   renderDash();
 })();
 </script>
+<script>
+/* =========================================================
+   שירות עמוס — 3–4 הזמנות נוחתות בבת אחת
+   תרגיל עצמאי: מסך משלו, כרטיס בדשבורד ושמירה ב-state.rush.
+   משתמש בקוקטיילים של הסימולטור (SIM_ROUNDS) ולא משנה אף פונקציה קיימת.
+========================================================= */
+(function(){
+  /* קבוצת הכנה לכל קוקטייל: 0 ערבוב ובנייה, 1 ניעור, 2 השלמה בסודה */
+  const GROUP={negroni:0,oldfashioned:0,martini:0,
+    daiquiri:1,whiskeysour:1,margarita:1,cosmopolitan:1,espressomartini:1,tommys:1,penicillin:1,paperplane:1,
+    mojito:2};
+  const GROUP_INFO=[
+    {name:"ערבוב ובנייה",why:"משקאות מעורבבים בלי מיץ הדרים ובלי השלמה בסודה. אחרי הערבוב הם מחזיקים כמה דקות בלי לאבד איכות, ולכן מתחילים בהם."},
+    {name:"ניעור",why:"הניעור יוצר אוורור וקצף שמתחילים לשקוע אחרי דקה או שתיים, ולכן מנערים אחרי המשקאות המעורבבים, קרוב להגשה."},
+    {name:"השלמה בסודה",why:"הבועות בורחות הכי מהר. את הכתישה אפשר להכין קודם, אבל משלימים בסודה אחרונים, רגע לפני ההגשה."}
+  ];
+  const STEPS=3;
+  const FINISH={
+    q:"כל המשקאות בכרטיס מוכנים. מה עושים עכשיו?",
+    o:["מקשטים את כולם ברצף ומגישים את כל הכרטיס יחד",
+       "מגישים כל משקה ברגע שהוא מוכן, ומקשטים אחר כך ליד השולחן",
+       "מקשטים רק את המשקה הראשון ומגישים אותו לבד",
+       "מחכים דקה שהמשקאות יתייצבו, ורק אז מקשטים"],
+    a:0,
+    exp:"הקישוט בא בסוף, לכל המשקאות ברצף אחד, ואז מגישים את כל הכרטיס יחד. ככה כל השולחן מקבל את המשקאות בשיא שלהם, ואף משקה לא מחכה ומאבד קור או קצף."
+  };
+
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const round=k=>SIM_ROUNDS.find(r=>r.key===k);
+  const nm=k=>RECIPES[k].name;
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  const sorted=keys=>keys.every((k,i)=>i===0||GROUP[keys[i-1]]<=GROUP[k]);
+
+  /* כרטיס חדש: 3 או 4 משקאות שונים, לפחות שתי קבוצות הכנה, והסדר בכרטיס עצמו לא נכון מראש */
+  function newTicket(){
+    const all=SIM_ROUNDS.map(r=>r.key).filter(k=>GROUP[k]!=null);
+    const n=Math.random()<.5?3:4;
+    let keys=all.slice(0,n);
+    for(let t=0;t<80;t++){
+      keys=shuffle(all).slice(0,n);
+      if(new Set(keys.map(k=>GROUP[k])).size>=2&&!sorted(keys))break;
+    }
+    return keys;
+  }
+
+  let R=null;
+
+  /* ---------- סגנון ---------- */
+  const css=document.createElement("style");
+  css.textContent=`
+.rush-ticket ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;margin:8px 0 2px}
+.rush-ticket li{background:rgba(127,229,143,.1);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;color:var(--amber);font-size:.95rem}
+.rush-clock{font-family:'Inter','Heebo',sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+.rg-row{padding:10px 0;border-top:1px solid var(--line)}
+.rg-row:first-of-type{border-top:0;padding-top:0}
+.rg-name{font-weight:700;margin-bottom:6px}
+.rg-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rg-opt{min-height:52px;background:var(--bg-deep);border:1px solid var(--line);border-radius:10px;color:var(--cream);font-family:'Heebo';font-size:.76rem;line-height:1.2;cursor:pointer;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.rg-opt svg.ic{width:20px;height:20px;color:var(--amber)}
+.rg-opt:hover:not(:disabled){border-color:var(--amber)}
+.rg-opt[aria-pressed="true"]{border-color:var(--amber);background:rgba(127,229,143,.12)}
+.rg-opt.correct{border-color:var(--green);background:rgba(143,191,107,.12)}
+.rg-opt.wrong{border-color:var(--red);background:rgba(217,112,94,.12)}
+.rg-opt:disabled{cursor:default}
+.ro-list{display:grid;gap:8px}
+.ro-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;background:var(--bg-deep);border:1px solid var(--line);border-radius:12px;color:var(--cream);font-family:'Heebo';font-size:1rem;padding:8px 12px;cursor:pointer;text-align:start}
+.ro-btn:hover:not(:disabled){border-color:var(--amber)}
+.ro-num{width:30px;height:30px;border-radius:50%;border:1px dashed var(--muted);display:inline-flex;align-items:center;justify-content:center;font-family:'Inter','Heebo',sans-serif;font-weight:800;flex:none;color:#0A1A0F}
+.ro-btn.on{border-color:var(--amber)}
+.ro-btn.on .ro-num{background:var(--amber);border-color:var(--amber)}
+.ro-btn:disabled{cursor:default}
+.rush-tools{display:flex;gap:10px;margin-top:14px}
+.rush-tools .btn{flex:1}
+.rush-why{margin-top:8px;padding-inline-start:20px}
+.rush-why li{margin-top:4px}
+.rush-stats{font-size:.82rem;color:var(--muted);margin-top:4px}
+`;
+  document.head.appendChild(css);
+
+  /* ---------- מסך ---------- */
+  const main=document.querySelector("#scr-sim").parentNode;
+  const scr=document.createElement("section");
+  scr.className="screen";scr.id="scr-rush";
+  scr.innerHTML=`
+    <div class="sim-head"><h2>שירות עמוס</h2></div>
+    <div class="sim-target rush-ticket">
+      <div class="t-label">כרטיס · שולחן <span id="rushTable"></span></div>
+      <ul id="rushList" aria-label="ההזמנות בכרטיס"></ul>
+      <div class="rush-clock">זמן מהכרטיס: <span id="rushClock">0:00</span></div>
+    </div>
+    <div id="rushArea"></div>`;
+  main.appendChild(scr);
+
+  /* ---------- כרטיס בדשבורד, מתחת לסימולטור ---------- */
+  const simCard=document.querySelector("#scr-dash .sim-card");
+  if(simCard){
+    const card=document.createElement("div");
+    card.className="sim-card rush-card";
+    card.innerHTML=`
+      <div class="icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div>
+      <div>
+        <h3>שירות עמוס</h3>
+        <p>3–4 הזמנות נוחתות בבת אחת. בוחרים כוסות, מחליטים באיזה סדר מכינים, ומסיימים כמו במשמרת אמיתית.</p>
+      </div>
+      <button id="rushOpenBtn">לתרגיל</button>`;
+    simCard.after(card);
+    card.querySelector("#rushOpenBtn").addEventListener("click",()=>startRush());
+  }
+
+  /* ---------- שעון ---------- */
+  function tick(){
+    if(!R||R.end!=null)return;
+    if(cur.screen!=="rush"){clearInterval(R.timer);return;}
+    $("#rushClock").textContent=fmt(Math.round((Date.now()-R.t0)/1000));
+  }
+
+  function startRush(){
+    if(R&&R.timer)clearInterval(R.timer);
+    const keys=newTicket();
+    R={keys,step:0,score:0,glass:{},order:[],t0:Date.now(),end:null,timer:null};
+    $("#rushTable").textContent=2+Math.floor(Math.random()*18);
+    $("#rushList").innerHTML=keys.map(k=>`<li>${esc(nm(k))}</li>`).join("");
+    $("#rushClock").textContent="0:00";
+    renderStep();
+    show("rush");
+    R.timer=setInterval(tick,1000);
+  }
+  window.startRush=startRush;
+
+  function card(label,body){
+    $("#rushArea").innerHTML=`
+      <div class="q-card">
+        <div class="sim-step-label">שלב ${R.step+1} מתוך ${STEPS} · ${label}</div>
+        ${body}
+        <div class="q-feedback" id="rFb"></div>
+        <div class="sim-actions"><button class="btn btn-primary" id="rNextStep" style="display:none;width:100%">${R.step<STEPS-1?"המשך":"לתוצאה"}</button></div>
+      </div>`;
+    $("#rNextStep").addEventListener("click",()=>{R.step++;renderStep();});
+  }
+  function feedback(ok,html){
+    const fb=$("#rFb");
+    fb.className="q-feedback show "+(ok?"good":"bad");
+    fb.innerHTML=html;
+    $("#rNextStep").style.display="block";
+  }
+
+  /* שלב 1: מוציאים לפס כוס לכל משקה */
+  function glassStep(){
+    card("מוציאים כוסות לפס",`
+      <div class="q-text">לפני שמתחילים להכין: איזו כוס מוציאים לכל משקה?</div>
+      ${R.keys.map(k=>`
+        <div class="rg-row" data-k="${k}">
+          <div class="rg-name" id="rgN-${k}">${esc(nm(k))}</div>
+          <div class="rg-opts" role="group" aria-labelledby="rgN-${k}">
+            ${SIM_GLASSES.map(g=>`<button class="rg-opt" data-g="${esc(g.n)}" aria-pressed="false">${g.ic}${esc(g.n.replace("כוס ",""))}</button>`).join("")}
+          </div>
+        </div>`).join("")}
+      <div class="rush-tools"><button class="btn btn-primary" id="rGlassCheck" disabled>הכוסות על הפס</button></div>`);
+    const check=$("#rGlassCheck");
+    document.querySelectorAll(".rg-opt").forEach(b=>b.addEventListener("click",()=>{
+      const row=b.closest(".rg-row");
+      row.querySelectorAll(".rg-opt").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+      R.glass[row.dataset.k]=b.dataset.g;
+      check.disabled=R.keys.some(k=>!R.glass[k]);
+    }));
+    check.addEventListener("click",()=>{
+      check.closest(".rush-tools").remove();
+      const wrong=[];
+      document.querySelectorAll(".rg-row").forEach(row=>{
+        const k=row.dataset.k,right=round(k).glass;
+        if(R.glass[k]!==right)wrong.push(k);
+        row.querySelectorAll(".rg-opt").forEach(x=>{
+          x.disabled=true;
+          if(x.dataset.g===right)x.classList.add("correct");
+          else if(x.dataset.g===R.glass[k])x.classList.add("wrong");
+        });
+      });
+      const ok=!wrong.length;if(ok)R.score++;
+      const stem=R.keys.some(k=>/מרטיני|קופה/.test(round(k).glass));
+      const tip=stem?" כוסות מרטיני וקופה מצננים כבר עכשיו (קרח ומים), ומרוקנים רגע לפני הסינון.":"";
+      feedback(ok,ok?"✓ כל הכוסות נכונות."+tip
+        :`<b>לא כל הכוסות נכונות.</b> ${wrong.map(k=>`${esc(nm(k))}: ${esc(round(k).glass)}`).join(" · ")}.${tip}`);
+    });
+  }
+
+  /* שלב 2: סדר ההכנה */
+  function orderStep(){
+    card("באיזה סדר מכינים?",`
+      <div class="q-text">הקישו על המשקאות לפי הסדר שבו תכינו אותם. הקשה נוספת מבטלת.</div>
+      <div class="ro-list">
+        ${R.keys.map(k=>`<button class="ro-btn" data-k="${k}"><span class="ro-num" aria-hidden="true"></span><span>${esc(nm(k))}</span></button>`).join("")}
+      </div>
+      <div class="rush-tools">
+        <button class="btn btn-ghost" id="rReset">איפוס</button>
+        <button class="btn btn-primary" id="rOrderCheck" disabled>זה הסדר שלי</button>
+      </div>`);
+    const btns=[...document.querySelectorAll(".ro-btn")];
+    const sync=()=>{
+      btns.forEach(b=>{
+        const i=R.order.indexOf(b.dataset.k);
+        b.classList.toggle("on",i>=0);
+        b.querySelector(".ro-num").textContent=i>=0?i+1:"";
+        b.setAttribute("aria-label",nm(b.dataset.k)+(i>=0?", מקום "+(i+1):", עוד לא בסדר"));
+      });
+      $("#rOrderCheck").disabled=R.order.length!==R.keys.length;
+    };
+    btns.forEach(b=>b.addEventListener("click",()=>{
+      const k=b.dataset.k,i=R.order.indexOf(k);
+      if(i>=0)R.order.splice(i,1);else R.order.push(k);
+      sync();
+    }));
+    $("#rReset").addEventListener("click",()=>{R.order=[];sync();});
+    $("#rOrderCheck").addEventListener("click",()=>{
+      $("#rOrderCheck").closest(".rush-tools").remove();
+      btns.forEach(b=>b.disabled=true);
+      const ok=sorted(R.order);if(ok)R.score++;
+      const best=R.keys.slice().sort((a,b)=>GROUP[a]-GROUP[b]);
+      const groups=[...new Set(best.map(k=>GROUP[k]))];
+      const why=`<ul class="rush-why">${groups.map(g=>`<li><b>${GROUP_INFO[g].name}</b> (${best.filter(k=>GROUP[k]===g).map(k=>esc(nm(k))).join(", ")}): ${GROUP_INFO[g].why}</li>`).join("")}</ul>`;
+      feedback(ok,ok?"✓ סדר נכון."+why
+        :`<b>לא הסדר הכי טוב.</b> סדר מומלץ: ${best.map(k=>esc(nm(k))).join(" ← ")}.`+why);
+    });
+    sync();
+  }
+
+  /* שלב 3: סיום הכרטיס */
+  function finishStep(){
+    const opts=shuffle(FINISH.o.map((o,i)=>({o,i})));
+    card("סוגרים את הכרטיס",`
+      <div class="q-text">${FINISH.q}</div>
+      ${opts.map(x=>`<button class="q-opt" data-i="${x.i}">${esc(x.o)}</button>`).join("")}`);
+    document.querySelectorAll("#rushArea .q-opt").forEach(b=>b.addEventListener("click",()=>{
+      R.end=Date.now();clearInterval(R.timer);
+      $("#rushClock").textContent=fmt(Math.round((R.end-R.t0)/1000));
+      const pick=+b.dataset.i,ok=pick===FINISH.a;
+      if(ok)R.score++;
+      document.querySelectorAll("#rushArea .q-opt").forEach(x=>{
+        x.disabled=true;
+        if(+x.dataset.i===FINISH.a)x.classList.add("correct");
+        else if(x===b)x.classList.add("wrong");
+      });
+      feedback(ok,ok?"✓ בדיוק. "+FINISH.exp:`<b>לא הפעם.</b> ${FINISH.exp}`);
+    }));
+  }
+
+  function result(){
+    const secs=Math.round(((R.end||Date.now())-R.t0)/1000);
+    const perfect=R.score===STEPS;
+    const st=state.rush&&typeof state.rush==="object"?state.rush:{played:0,perfect:0,best:null};
+    st.played=(st.played||0)+1;
+    let record=false;
+    if(perfect){
+      st.perfect=(st.perfect||0)+1;
+      if(st.best==null||secs<st.best){st.best=secs;record=true;}
+    }
+    state.rush=st;saveState();
+    const msg=perfect?(record?"כרטיס מושלם, ושיא אישי חדש!":"כרטיס מושלם. השולחן קיבל הכול בזמן")
+      :R.score===2?"כמעט. עוד כרטיס אחד ואתם שם"
+      :"משמרת עמוסה. נסו כרטיס נוסף, הסדר נכנס לידיים עם חזרות";
+    $("#rushArea").innerHTML=`
+      <div class="quiz-result" style="padding-top:16px">
+        <div class="big ${perfect?"pass":"fail"}">${R.score}/${STEPS}</div>
+        <p>${msg}</p>
+        <p class="rush-stats">זמן: ${fmt(secs)}${st.best!=null?` · השיא שלכם בכרטיס מושלם: ${fmt(st.best)}`:""} · כרטיסים: ${st.played}</p>
+        <div class="lesson-nav">
+          <button class="btn btn-primary" id="rushAgain">כרטיס חדש</button>
+          <button class="btn btn-ghost" id="rushHome">חזרה למדף</button>
+        </div>
+      </div>`;
+    $("#rushAgain").addEventListener("click",()=>startRush());
+    $("#rushHome").addEventListener("click",renderDash);
+  }
+
+  function renderStep(){
+    if(R.step===0)glassStep();
+    else if(R.step===1)orderStep();
+    else if(R.step===2)finishStep();
+    else result();
+  }
+})();
+</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
