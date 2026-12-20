@@ -573,6 +573,27 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 .sim-practice-btn:hover{background:var(--amber);color:#0A1A0F;box-shadow:0 10px 26px -10px rgba(127,229,143,.6)}
 .sim-practice-btn svg.ic{width:18px;height:18px}
 
+/* ---------- שפת ההזמנה בבר: מילון ותרגול ---------- */
+.lingo-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+.lingo-row{display:grid;grid-template-columns:minmax(96px,30%) 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lingo-term{font-family:'Inter','Heebo',sans-serif;font-weight:800;color:var(--amber);font-size:1rem;text-align:start;unicode-bidi:isolate}
+.lingo-he{display:flex;flex-direction:column;gap:4px;font-size:.9rem;line-height:1.55}
+.lingo-he b{font-weight:700;color:var(--cream)}
+.lingo-he span{font-weight:300;color:var(--cream)}
+.lingo-he .lingo-say{font-size:.82rem;color:var(--muted)}
+.lingo-drill{margin-top:22px;background:var(--bg-deep);border:1px solid rgba(127,229,143,.4);border-radius:var(--radius);padding:16px}
+.lingo-drill h3{margin-top:0}
+.lingo-drill .btn{width:100%;min-height:44px}
+.lingo-drill .q-card{background:var(--surface)}
+.lingo-drill .lingo-count{font-size:.78rem;color:var(--muted);margin-bottom:8px}
+.lingo-drill .q-opt{min-height:44px}
+.lingo-drill .q-opt[lang="en"]{font-family:'Inter','Heebo',sans-serif;font-weight:700;direction:ltr;text-align:end}
+.lingo-drill .lingo-score{font-family:'Inter','Heebo',sans-serif;font-weight:900;font-size:2.2rem;text-align:center;margin:4px 0}
+.lingo-drill .lingo-score.pass{color:var(--green)}
+.lingo-drill .lingo-score.fail{color:var(--red)}
+.lingo-drill .lingo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:420px){.lingo-row{grid-template-columns:1fr;gap:6px}}
+
 /* ---------- נגישות: מגע, מקלדת וקוראי מסך ---------- */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .fine{width:44px;height:44px}
@@ -894,6 +915,58 @@ const MODULES = [
  {q:"מהו Upselling מקצועי?",o:["דחיפת הפריט היקר ביותר בתפריט","הצעת שדרוג שמשרת באמת את הלקוח, בהתאם לטעמו","הוספת חיוב ללא ידיעת הלקוח","הגשת מנה כפולה כברירת מחדל"],a:1,exp:"Upselling נכון יוצא מטעמו של הלקוח ומציע שדרוג רלוונטי (למשל תזקיק פרימיום בקוקטייל שהזמין) — הלקוח מרוויח חוויה, הבר מרוויח הכנסה."}
  ]}
 ];
+
+/* =========================================================
+   שפת ההזמנה בבר — מילון מונחים (שיעור 4 במודול 5)
+   g = קבוצה · term = איך זה נשמע בבר · he = מה זה אומר · how = מה הברמן עושה
+   say = דוגמה להזמנה · conf = מונחים שקרובים מדי ולכן לא יופיעו יחד כתשובות במבחן
+   only = "meaning" — שאלה רק בכיוון "מה מגישים?" (מונח עם יותר מפירוש אחד)
+========================================================= */
+const LINGO_GROUPS=[
+ {id:"serve",t:"איך מגישים: חם, צונן או על קרח"},
+ {id:"martini",t:"מרטיני ומנהטן: הורמוט, הזית והקליפה"},
+ {id:"extra",t:"כמות ותוספות"},
+ {id:"bottle",t:"איזה בקבוק"}
+];
+const LINGO=[
+ {g:"serve",term:"Neat",he:"ישר מהבקבוק, בלי קרח ובלי שום תוספת",how:"מוזגים את התזקיק כמו שהוא לכוס רוקס, בטמפרטורת החדר, בלי קרח, בלי מים ובלי מיקסר.",say:"Whiskey, neat"},
+ {g:"serve",term:"On the rocks",he:"מוזגים על קוביות קרח",how:"ממלאים כוס רוקס בקרח ומוזגים מעליו את המשקה.",say:"Bourbon on the rocks"},
+ {g:"serve",term:"Up",he:"צונן ומסונן לכוס על רגל, בלי קרח בכוס",how:"מנערים או מערבבים עם קרח, ומסננים לכוס קוקטייל או קופה צוננת. הקרח נשאר בשייקר.",say:"Margarita, up",conf:["Straight up"]},
+ {g:"serve",term:"Straight up",he:"לרוב כמו Up, אבל יש לקוחות שמתכוונים ל-Neat, אז שואלים",how:"אצל רוב הברמנים זה כמו Up. יש לקוחות שמתכוונים לישר מהבקבוק. אם לא ברור, שואלים: \"צונן בכוס על רגל, או ישר מהבקבוק?\"",say:"Vodka, straight up",conf:["Up","Neat"],only:"meaning"},
+ {g:"serve",term:"Mist",he:"מוזגים על כוס מלאה קרח כתוש",how:"ממלאים את הכוס בקרח כתוש ומוזגים מעליו את התזקיק.",say:"Scotch mist"},
+ {g:"martini",term:"Dry",he:"במרטיני: פחות ורמוט מהרגיל",how:"מורידים את כמות הורמוט היבש, כך שהג'ין (או הוודקה) מורגש יותר.",say:"Dry martini",conf:["Extra dry"]},
+ {g:"martini",term:"Extra dry",he:"במרטיני: ורמוט במינימום, לפעמים רק שטיפה של הכוס",how:"שמים טיפה של ורמוט או רק שוטפים בו את הכוס ושופכים את העודף, ואז מוסיפים את הג'ין.",say:"Extra dry martini",conf:["Dry","Rinse"]},
+ {g:"martini",term:"Wet",he:"במרטיני: יותר ורמוט מהרגיל",how:"מגדילים את חלק הורמוט היבש ביחס לג'ין.",say:"Wet martini"},
+ {g:"martini",term:"Dirty",he:"מוסיפים מי זיתים (ציר זיתים) ומקשטים בזית",how:"מוסיפים מעט ציר מצנצנת הזיתים לכוס הערבוב, ומקשטים בזית. ככל שיותר ציר, המרטיני \"מלוכלך\" יותר.",say:"Dirty martini"},
+ {g:"martini",term:"Perfect",he:"הורמוט מתחלק שווה בשווה בין מתוק ליבש",how:"בקוקטייל מעורבב כמו מנהטן או מרטיני, במקום ורמוט אחד שמים חצי ורמוט מתוק וחצי ורמוט יבש.",say:"Perfect Manhattan"},
+ {g:"martini",term:"With a twist",he:"קישוט בקליפת הדר שנסחטת מעל הכוס",how:"סוחטים רצועת קליפה (בדרך כלל לימון) מעל הכוס כדי לשחרר את השמנים, ואז מניחים אותה בכוס או על השפה.",say:"Martini with a twist"},
+ {g:"extra",term:"Double",he:"מנה כפולה של התזקיק",how:"מוזגים פי שניים מהמנה הרגילה של הבר, באותה כוס ובאותה הכנה.",say:"Double vodka soda"},
+ {g:"extra",term:"Back",he:"כוס נפרדת לצד המשקה, ששותים מיד אחריו",how:"מגישים את המשקה כמו שהוזמן, ולידו כוס נוספת עם מה שביקשו. למשל \"with a water back\" זה כוס מים בצד.",say:"Whiskey with a water back",conf:["Chaser"]},
+ {g:"extra",term:"Chaser",he:"בחו\"ל: משקה ששותים אחרי שוט. בישראל: לרוב שוט קטן, אז שואלים",how:"בחו\"ל צ'ייסר הוא משקה (לרוב בלי אלכוהול) ששותים אחרי שוט כדי לרכך. בישראל \"צ'ייסר\" זה בדרך כלל שוט קטן. אם לא ברור, שואלים למה הלקוח מתכוון.",say:"Tequila shot with a chaser",conf:["Back"],only:"meaning"},
+ {g:"extra",term:"Rinse",he:"שוטפים את הכוס בטיפת משקה ושופכים את העודף",how:"מסובבים בכוס כמות קטנה (למשל אבסינת) כדי לצפות את הדפנות בשכבה דקה, ושופכים את מה שנשאר.",say:"Sazerac with an absinthe rinse",conf:["Extra dry"]},
+ {g:"extra",term:"Virgin",he:"אותו משקה בלי אלכוהול",how:"מכינים את הקוקטייל בלי התזקיק, ומשלימים את הנפח במיקסר או במיץ לפי המתכון.",say:"Virgin Mojito"},
+ {g:"bottle",term:"Well",he:"הלקוח לא ביקש מותג, מוזגים את בקבוק הבית",how:"מוזגים מהבקבוק הקבוע שבתחנת העבודה (ה-Speed Rail). נקרא גם Rail.",say:"Well gin and tonic",conf:["Call"]},
+ {g:"bottle",term:"Call",he:"הלקוח ביקש מותג מסוים בשם",how:"מוזגים בדיוק את המותג שהלקוח ביקש, גם אם הוא לא בקבוק הבית. אם אין אותו, אומרים ללקוח ומציעים חלופה.",say:"Tanqueray and tonic",conf:["Well"]}
+];
+const lingoEsc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function lingoGlossaryHTML(){
+  return LINGO_GROUPS.map(g=>`<h3>${g.t}</h3><div class="lingo-list">${LINGO.filter(x=>x.g===g.id).map(x=>`
+    <div class="lingo-row"><div class="lingo-term" dir="ltr" lang="en">${lingoEsc(x.term)}</div>
+      <div class="lingo-he"><b>${lingoEsc(x.he)}</b><span>${lingoEsc(x.how)}</span><span class="lingo-say">לדוגמה: <bdi dir="ltr" lang="en">"${lingoEsc(x.say)}"</bdi></span></div></div>`).join("")}</div>`).join("");
+}
+MODULES.find(m=>m.id==="m5").lessons.push(
+ {t:"שפת ההזמנה בבר",sub:"Neat, Up, On the rocks, Dirty, Twist ועוד",html:`
+   <p>לקוחות מזמינים בקיצורים: <bdi dir="ltr" lang="en">"Gin martini, extra dry, up, with a twist"</bdi>. כל מילה בהזמנה כזו אומרת לכם משהו אחר: באיזו כוס, עם קרח או בלי, כמה ורמוט ואיזה קישוט. ברמן שמבין את השפה מכין את המשקה בפעם הראשונה בדיוק כמו שהלקוח רצה.</p>
+   ${lingoGlossaryHTML()}
+   <h3>לפרק הזמנה מלאה</h3>
+   <p><bdi dir="ltr" lang="en">"Gin martini, extra dry, up, with a twist"</bdi> זה: ג'ין עם ורמוט יבש במינימום, מעורבב עם קרח ומסונן לכוס על רגל צוננת, עם קליפת לימון שנסחטת מעל הכוס.</p>
+   <p>כשמשהו בהזמנה לא ברור, למשל <bdi dir="ltr" lang="en">Straight up</bdi> או "צ'ייסר", שואלים לפני שמכינים. שאלה קצרה עדיפה על משקה שחוזר.</p>
+   <div class="lingo-drill" data-lingo-drill>
+     <h3>תרגול: מה הלקוח הזמין?</h3>
+     <p>8 שאלות על המונחים מהשיעור, בכל פעם בסדר אחר.</p>
+     <button class="btn btn-primary" data-lingo="start">להתחיל לתרגל</button>
+   </div>`}
+);
 
 /* =========================================================
    סימולטור — נתוני סבבים
@@ -1670,6 +1743,93 @@ function simResult(){
 (async function init(){
   await loadState();
   renderDash();
+})();
+</script>
+<script>
+/* שפת ההזמנה בבר — תרגול מונחים בתוך השיעור (לא משנה את ציון מבחן המודול) */
+(function(){
+  const body=document.getElementById("lessonBody");
+  if(!body||typeof LINGO==="undefined")return;
+  const N=8;
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const clash=(a,b)=>a===b||(a.conf||[]).includes(b.term)||(b.conf||[]).includes(a.term);
+  let run=null;
+
+  function makeQ(item){
+    const type=item.only==="meaning"||Math.random()<.5?"meaning":"term";
+    /* מסיחים: לא מונחים שקרובים מדי לתשובה, ובמונחי "term" גם לא מונחים עם כמה פירושים */
+    const pool=LINGO.filter(x=>!clash(x,item)&&(type==="meaning"||x.only!=="meaning"));
+    const same=shuffle(pool.filter(x=>x.g===item.g)),other=shuffle(pool.filter(x=>x.g!==item.g));
+    const picks=same.slice(0,2).concat(other).slice(0,3);
+    const opts=shuffle([item].concat(picks));
+    return {item,type,opts,a:opts.indexOf(item)};
+  }
+  function start(box){
+    run={box,qs:shuffle(LINGO).slice(0,N).map(makeQ),i:0,wrong:[],done:false};
+    renderQ();
+  }
+  function renderQ(){
+    const q=run.qs[run.i],it=q.item;
+    const text=q.type==="meaning"
+      ?`לקוח מזמין <bdi dir="ltr" lang="en">"${lingoEsc(it.say)}"</bdi>. מה אומר <bdi dir="ltr" lang="en">${lingoEsc(it.term)}</bdi>?`
+      :`הלקוח רוצה: "${lingoEsc(it.he)}". איך זה נשמע בבר?`;
+    run.box.innerHTML=`
+      <div class="q-card">
+        <div class="lingo-count">שאלה ${run.i+1} מתוך ${run.qs.length}</div>
+        <div class="q-text">${text}</div>
+        ${q.opts.map((o,i)=>q.type==="meaning"
+          ?`<button class="q-opt" data-lingo="pick" data-i="${i}">${lingoEsc(o.he)}</button>`
+          :`<button class="q-opt" data-lingo="pick" data-i="${i}" lang="en">${lingoEsc(o.term)}</button>`).join("")}
+        <div class="q-feedback"></div>
+        <div class="sim-actions"><button class="btn btn-primary" data-lingo="next" style="display:none">${run.i<run.qs.length-1?"לשאלה הבאה":"לתוצאה"}</button></div>
+      </div>`;
+    run.answered=false;
+  }
+  function pick(i){
+    if(!run||run.answered)return;
+    run.answered=true;
+    const q=run.qs[run.i],ok=i===q.a;
+    if(!ok)run.wrong.push(q.item);
+    run.box.querySelectorAll('[data-lingo="pick"]').forEach((b,k)=>{
+      b.disabled=true;
+      if(k===q.a)b.classList.add("correct");else if(k===i)b.classList.add("wrong");
+    });
+    const fb=run.box.querySelector(".q-feedback");
+    const exp=`<bdi dir="ltr" lang="en">${lingoEsc(q.item.term)}</bdi>: ${lingoEsc(q.item.how)}`;
+    fb.className="q-feedback show "+(ok?"good":"bad");
+    fb.innerHTML=ok?"✓ נכון! "+exp:`<b>לא מדויק.</b> ${exp}`;
+    const nx=run.box.querySelector('[data-lingo="next"]');nx.style.display="block";nx.focus({preventScroll:true});
+  }
+  function next(){
+    if(!run||!run.answered)return;
+    run.i++;
+    if(run.i<run.qs.length)renderQ();else result();
+  }
+  function result(){
+    const n=run.qs.length,right=n-run.wrong.length,pass=right/n>=.8;
+    run.box.innerHTML=`
+      <h3>סיכום התרגול</h3>
+      <div class="lingo-score ${pass?"pass":"fail"}">${right} מתוך ${n}</div>
+      ${run.wrong.length?`<div class="q-review"><h3>${run.wrong.length===1?"מונח אחד לחזרה":run.wrong.length+" מונחים לחזרה"}</h3>
+        ${run.wrong.map(x=>`<div class="rv-item"><div class="rv-q"><bdi dir="ltr" lang="en">${lingoEsc(x.term)}</bdi></div>
+          <div class="rv-row rv-right"><b>מה זה אומר:</b> ${lingoEsc(x.he)}</div>
+          <div class="rv-exp">${lingoEsc(x.how)}</div></div>`).join("")}</div>`
+        :`<div class="q-review"><p class="rv-none">✓ כל התשובות נכונות. אתם מדברים את השפה של הבר.</p></div>`}
+      <div class="lingo-actions">
+        <button class="btn btn-primary" data-lingo="start">עוד סבב</button>
+        <button class="btn btn-ghost" data-lingo="top">חזרה למילון</button>
+      </div>`;
+    run.done=true;
+  }
+  body.addEventListener("click",e=>{
+    const b=e.target.closest("[data-lingo]");if(!b)return;
+    const box=b.closest("[data-lingo-drill]");if(!box)return;
+    const act=b.dataset.lingo;
+    if(act==="start"){start(box);box.scrollIntoView({block:"start",behavior:"smooth"});}
+    else if(act==="pick"&&run&&run.box===box)pick(+b.dataset.i);
+    else if(act==="next"&&run&&run.box===box)next();
+    else if(act==="top")window.scrollTo({top:0,behavior:"smooth"});
+  });
 })();
 </script>
 
