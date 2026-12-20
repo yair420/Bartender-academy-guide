@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>אקדמיית הבר · קורס ברמנים בינלאומי</title>
+<script>try{if(localStorage.getItem("bar-academy-a11y")==="1")document.documentElement.classList.add("a11y");}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -575,17 +576,38 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 
 /* ---------- נגישות: מגע, מקלדת וקוראי מסך ---------- */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.fine{width:44px;height:44px}
-.row-arrows button{width:44px;height:44px}
-.hold-btn{min-height:44px}
-.rc-tab{min-height:44px}
 .rc-panel:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+
+/* כפתור מצב נגישות בסרגל העליון */
+.a11y-toggle{
+  margin-inline-start:auto;flex:none;
+  width:36px;height:36px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:none;border:1px solid var(--line);color:var(--cream);cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.a11y-toggle svg{width:20px;height:20px}
+.a11y-toggle:hover{border-color:var(--amber);color:var(--amber)}
+.a11y-toggle[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#0A1A0F}
+.a11y-toggle + .back-btn{margin-inline-start:8px}
+
+/* מצב נגישות: נדלק רק בלחיצה על הכפתור */
+html.a11y{font-size:112.5%}
+html.a11y{--muted:#D2CEC7;--line:rgba(127,229,143,.32)}
+html.a11y :focus-visible{outline-width:3px;outline-offset:3px}
+html.a11y .fine{width:44px;height:44px}
+html.a11y .row-arrows button{width:44px;height:44px}
+html.a11y .hold-btn{min-height:44px}
+html.a11y .rc-tab{min-height:44px}
+html.a11y .back-btn{min-height:44px}
+html.a11y .a11y-toggle{width:44px;height:44px}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand" id="brandHome" role="button" tabindex="0">אקדמיית הבר<small>INTERNATIONAL BARTENDING · IBA</small></div>
+    <button class="a11y-toggle" id="a11yToggle" type="button" aria-pressed="false" aria-label="מצב נגישות" title="מצב נגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5"/><path d="M12 10v4.5"/><path d="M8.5 21l3.5-6.5 3.5 6.5"/></svg></button>
     <button class="back-btn" id="backBtn">→ חזרה</button>
   </div>
 </header>
@@ -1904,6 +1926,24 @@ function simResult(){
   document.addEventListener("click",e=>{
     const b=e.target.closest('.pour-row .fine, .pour-row .hold-btn[data-kind="add"]');
     if(b)announceAmount(b);
+  });
+
+  /* כפתור מצב נגישות: כבוי כברירת מחדל, הבחירה נשמרת בדפדפן */
+  const A11Y_KEY="bar-academy-a11y";
+  const toggle=document.getElementById("a11yToggle");
+  const setMode=(on,save)=>{
+    document.documentElement.classList.toggle("a11y",on);
+    if(toggle){
+      toggle.setAttribute("aria-pressed",on?"true":"false");
+      toggle.title=on?"כיבוי מצב נגישות":"מצב נגישות";
+    }
+    if(save){try{localStorage.setItem(A11Y_KEY,on?"1":"0");}catch(_){}}
+  };
+  setMode(document.documentElement.classList.contains("a11y"),false);
+  if(toggle)toggle.addEventListener("click",()=>{
+    const on=!document.documentElement.classList.contains("a11y");
+    setMode(on,true);
+    announce(on?"מצב נגישות פעיל":"מצב נגישות כבוי");
   });
 
   /* הלוגו: גם רווח מוביל לדף הבית, כמו Enter */
