@@ -2186,5 +2186,281 @@ body.sim-on .pour-bar{background:#14060A}
   },true);
 })();
 </script>
+<!-- =========================================================
+     פס ההזמנות — מצב משמרת (משחק)
+     משמרת של 5 אורחים: סבלנות שנגמרת, ניקוד, קומבו, כוכבים,
+     שלוש משמרות שנפתחות אחת אחרי השנייה, וצלילים קצרים.
+     התרגול החופשי נשאר כמו שהוא. עוטף את startSim, simResult ו-show.
+========================================================= -->
+<style>
+.sim-btns{margin-inline-start:auto;display:flex;flex-direction:column;gap:8px}
+.sim-card .sim-btns button{margin:0}
+.sim-card .sim-btns .shift-btn{background:#F4C430;border-color:#F4C430;color:#241A00;font-weight:700}
+.shift-hud{display:none;position:sticky;top:58px;z-index:15;margin:10px 0 4px;padding:10px 12px;background:#1E090C;border:1px solid rgba(243,233,226,.16);border-radius:6px;
+  grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+body.shift-on .shift-hud{display:grid}
+.shift-hud .h-lvl{font-size:.8rem;color:#C9A9AA;line-height:1.3}
+.shift-hud .h-lvl b{display:block;color:#F3E9E2;font-family:'Frank Ruhl Libre','Heebo',serif;font-weight:900;font-size:1.05rem}
+.shift-hud .h-score{position:relative;font-family:'Rubik','Heebo',sans-serif;font-weight:700;font-size:1.5rem;font-variant-numeric:tabular-nums;color:#F3E9E2;text-align:end;line-height:1}
+.shift-hud .h-score small{display:block;font-size:.72rem;font-weight:400;color:#C9A9AA}
+.shift-hud .h-combo{min-width:52px;height:44px;display:grid;place-items:center;border:2px solid #5a2a30;border-radius:6px;font-weight:700;color:#C9A9AA;font-variant-numeric:tabular-nums}
+.shift-hud .h-combo.hot{border-color:#F4C430;color:#F4C430;animation:comboPulse .5s ease}
+@keyframes comboPulse{50%{transform:scale(1.18)}}
+.shift-hud .h-snd{width:44px;height:44px;border-radius:50%;border:1px solid #5a2a30;background:none;color:#F3E9E2;display:grid;place-items:center;cursor:pointer}
+.shift-hud .h-snd svg{width:20px;height:20px}
+.shift-hud .h-snd[aria-pressed=false] .w{display:none}
+.shift-hud .h-row{grid-column:1 / -1;display:flex;align-items:center;gap:10px}
+.shift-hud .h-dots{display:flex;gap:5px}
+.shift-hud .h-dots i{width:12px;height:12px;border-radius:50%;border:2px solid #8B9294}
+.shift-hud .h-dots i.done{background:#8B9294}
+.shift-hud .h-dots i.star{background:#F4C430;border-color:#F4C430}
+.shift-hud .h-dots i.now{border-color:#F4C430}
+.patience{flex:1;height:10px;background:#3A151B;border-radius:2px;overflow:hidden}
+.patience i{display:block;height:100%;width:100%;background:#F4C430;transform-origin:right;transition:background .3s}
+.patience.low i{background:#F07A6C}
+.pop{position:fixed;z-index:60;pointer-events:none;font-family:'Rubik','Heebo',sans-serif;font-weight:700;font-size:1.3rem;color:#F4C430;text-shadow:0 2px 0 #1E090C;animation:popUp .9s ease-out forwards}
+.pop.bad{color:#F07A6C}
+@keyframes popUp{from{opacity:1;transform:translate(-50%,0) scale(.8)}20%{transform:translate(-50%,-10px) scale(1.15)}to{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+body.shift-on #scr-sim.jolt{animation:jolt .3s linear}
+@keyframes jolt{25%{transform:translateX(6px)}50%{transform:translateX(-6px)}75%{transform:translateX(3px)}}
+.round-pts{margin:12px 0 4px;padding:12px;border:1px dashed rgba(243,233,226,.3);border-radius:6px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.round-pts div{display:flex;justify-content:space-between;font-size:.92rem}
+.round-pts .tot{font-weight:700;font-size:1.05rem;color:#F4C430;border-top:1px solid rgba(243,233,226,.16);padding-top:6px;margin-top:2px}
+.shift-end{text-align:center;padding:18px 0 6px;display:grid;gap:12px;justify-items:center}
+.shift-end h3{font-family:'Frank Ruhl Libre','Heebo',serif;font-weight:900;font-size:2rem;line-height:1.05}
+.shift-end .stars{display:flex;gap:10px}
+.shift-end .stars svg{width:56px;height:56px}
+.shift-end .stars svg.on{animation:starIn .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.shift-end .big-score{font:700 2.6rem/1 'Rubik','Heebo',sans-serif;color:#F4C430;font-variant-numeric:tabular-nums}
+.shift-end .facts{display:flex;gap:18px;font-size:.9rem;color:#C9A9AA}
+.shift-end .facts b{display:block;color:#F3E9E2;font-size:1.15rem}
+.shift-end .unlock{background:#F4C430;color:#241A00;font-weight:700;padding:8px 14px;border-radius:4px}
+.shift-levels{display:grid;gap:10px;margin-top:6px;width:100%}
+.shift-levels button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 14px;border-radius:6px;border:1px solid rgba(243,233,226,.2);background:#1E090C;color:#F3E9E2;font-family:'Rubik','Heebo',sans-serif;font-size:1rem;cursor:pointer;text-align:start}
+.shift-levels button span{font-size:.82rem;color:#C9A9AA}
+.shift-levels button:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.pop,.shift-hud .h-combo.hot,.shift-end .stars svg.on,body.shift-on #scr-sim.jolt{animation:none}.pop{display:none}}
+</style>
+<script>
+(function(){
+  const LEVELS=[
+    {n:"ערב שקט",sub:"90 שניות סבלנות לאורח",pat:90},
+    {n:"חמישי בערב",sub:"70 שניות סבלנות לאורח",pat:70},
+    {n:"תור בדלת",sub:"50 שניות סבלנות לאורח",pat:50}
+  ];
+  const GUESTS_PER_SHIFT=5;
+  const KEY="bar-academy-shift";
+  const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");return v&&typeof v==="object"?v:{};}catch(e){return {};}};
+  const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}};
+  let rec=load();rec.best=rec.best||{};rec.stars=rec.stars||{};if(rec.sound===undefined)rec.sound=true;
+  const unlocked=i=>i===0||(rec.stars[i-1]||0)>=2;
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* צלילים קצרים בלי קבצים */
+  let ac=null;
+  function tone(f,d,type,vol,slide){
+    if(!rec.sound)return;
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+      o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+      if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+      g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+    }catch(e){}
+  }
+  const sfx={
+    good:()=>{tone(880,.09,"triangle",.06);setTimeout(()=>tone(1320,.12,"triangle",.05),70);},
+    bad:()=>tone(180,.22,"sawtooth",.04,110),
+    combo:()=>[660,880,1100].forEach((f,i)=>setTimeout(()=>tone(f,.1,"square",.03),i*60)),
+    tick:()=>tone(1500,.03,"square",.02),
+    end:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,"triangle",.05),i*110))
+  };
+
+  /* לוח המשמרת בראש מסך הסימולטור */
+  const scr=document.querySelector("#scr-sim");if(!scr)return;
+  const hud=document.createElement("div");
+  hud.className="shift-hud";
+  hud.innerHTML=`<div class="h-lvl"><b id="hLvl"></b><span id="hGuest"></span></div>
+    <div class="h-combo" id="hCombo" aria-label="קומבו">x1</div>
+    <div class="h-score"><span id="hScore">0</span><small>נקודות</small></div>
+    <div class="h-row"><div class="h-dots" id="hDots" aria-hidden="true"></div><div class="patience" id="hPat" aria-hidden="true"><i></i></div>
+    <button class="h-snd" id="hSnd" aria-pressed="${rec.sound}" aria-label="צלילים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+    <p class="sr-only" id="hLive" aria-live="polite"></p>`;
+  scr.insertBefore(hud,scr.firstChild);
+  document.querySelector("#hSnd").addEventListener("click",e=>{rec.sound=!rec.sound;save(rec);e.currentTarget.setAttribute("aria-pressed",rec.sound);});
+
+  /* כפתור משמרת בדשבורד, ליד התרגול החופשי */
+  const openBtn=document.querySelector("#simOpenBtn");
+  if(openBtn){
+    const box=document.createElement("div");box.className="sim-btns";
+    openBtn.parentNode.insertBefore(box,openBtn);box.appendChild(openBtn);
+    openBtn.textContent="תרגול חופשי";
+    const sb=document.createElement("button");sb.className="shift-btn";sb.id="shiftOpenBtn";sb.textContent="משמרת במשחק";
+    box.appendChild(sb);
+    sb.addEventListener("click",()=>shiftMenu());
+  }
+
+  let G=null,raf=null,shown=0;
+  const $=s=>document.querySelector(s);
+
+  function pop(text,bad){
+    if(RM)return;
+    const ref=$("#hScore").getBoundingClientRect();
+    const p=document.createElement("div");p.className="pop"+(bad?" bad":"");p.textContent=text;
+    p.style.left=(ref.left+ref.width/2)+"px";p.style.top=(ref.bottom+8)+"px";
+    document.body.appendChild(p);setTimeout(()=>p.remove(),950);
+  }
+  function countTo(n){
+    const el=$("#hScore");const from=shown;shown=n;
+    if(RM){el.textContent=n;return;}
+    const t0=performance.now();
+    (function f(t){const k=Math.min(1,(t-t0)/600);el.textContent=Math.round(from+(n-from)*k);if(k<1)requestAnimationFrame(f);})(t0);
+  }
+  function drawHud(){
+    const L=LEVELS[G.level];
+    $("#hLvl").textContent=L.n;
+    $("#hGuest").textContent=`אורח ${Math.min(G.i+1,GUESTS_PER_SHIFT)} מתוך ${GUESTS_PER_SHIFT}`;
+    const c=$("#hCombo");c.textContent="x"+mult(G.combo);c.classList.toggle("hot",G.combo>=2);
+    $("#hDots").innerHTML=Array.from({length:GUESTS_PER_SHIFT},(_,k)=>{
+      const r=G.res[k];return `<i class="${r?(r.score===5?"star":"done"):k===G.i?"now":""}"></i>`;}).join("");
+  }
+  const mult=c=>Math.min(3,1+.5*Math.max(0,c-1));
+
+  /* תפריט המשמרות */
+  function shiftMenu(){
+    endShift();
+    show("sim");
+    document.body.classList.remove("shift-on");
+    $("#simTargetName").textContent="משמרת במשחק";
+    ["#tMod","#tStamp","#tSeat","#tTime"].forEach(k=>{const e=$(k);if(e)e.textContent="";});
+    const gb=document.querySelector(".sim-guest");if(gb)gb.innerHTML="";
+    const area=$("#simArea");
+    area.innerHTML=`<div class="shift-end">
+      <h3>בחרו משמרת</h3>
+      <p>חמישה אורחים בכל משמרת. מהר ומדויק שווה יותר נקודות, ורצף של קוקטיילים מושלמים מכפיל אותן. שני כוכבים פותחים את המשמרת הבאה.</p>
+      <div class="shift-levels">${LEVELS.map((L,i)=>`<button data-l="${i}" ${unlocked(i)?"":"disabled"}><b>${L.n}</b><span>${unlocked(i)?`${L.sub} · שיא: ${rec.best[i]||0} · כוכבים: ${rec.stars[i]||0} מתוך 3`:"נפתח אחרי 2 כוכבים במשמרת הקודמת"}</span></button>`).join("")}</div>
+    </div>`;
+    area.querySelectorAll(".shift-levels button").forEach(b=>b.addEventListener("click",()=>startShift(+b.dataset.l)));
+  }
+  window.shiftMenu=shiftMenu;
+
+  function startShift(level){
+    G={level,i:0,total:0,combo:0,bestCombo:0,res:[],t0:0,left:1,lastScore:0,badSeen:0};
+    shown=0;$("#hScore").textContent="0";
+    document.body.classList.add("shift-on");
+    nextGuest();
+  }
+  function nextGuest(){
+    if(!G)return;
+    if(G.i>=GUESTS_PER_SHIFT){shiftEnd();return;}
+    startSim();
+    G.t0=performance.now();G.left=1;G.lastScore=0;G.badSeen=0;G.lastTick=0;
+    drawHud();
+    $("#hLive").textContent=`אורח ${G.i+1} מתוך ${GUESTS_PER_SHIFT}`;
+    loop();
+  }
+  function loop(){
+    cancelAnimationFrame(raf);
+    const L=LEVELS[G.level];
+    const step=now=>{
+      if(!G||!document.body.classList.contains("shift-on"))return;
+      G.left=Math.max(0,1-(now-G.t0)/1000/L.pat);
+      const bar=$("#hPat");bar.querySelector("i").style.transform=`scaleX(${G.left})`;
+      bar.classList.toggle("low",G.left<.25);
+      if(G.left<.25&&G.left>0){const s=Math.ceil(G.left*L.pat);if(s!==G.lastTick){G.lastTick=s;sfx.tick();}}
+      /* פנים של האורח לפי הסבלנות */
+      const mouth=document.querySelector(".sim-guest svg path:last-of-type");
+      if(mouth)mouth.setAttribute("d",G.left>.66?"M34 46q6 5 12 0":G.left>.33?"M35 47h10":"M34 49q6-5 12 0");
+      /* משוב מיידי על כל שלב */
+      if(sim.score>G.lastScore){G.lastScore=sim.score;sfx.good();pop("+100");}
+      const bads=document.querySelectorAll("#simArea .q-feedback.show.bad").length;
+      if(bads>G.badSeen){G.badSeen=bads;sfx.bad();pop("✗",true);if(!RM){scr.classList.remove("jolt");void scr.offsetWidth;scr.classList.add("jolt");}}
+      else if(bads<G.badSeen)G.badSeen=bads;
+      raf=requestAnimationFrame(step);
+    };
+    raf=requestAnimationFrame(step);
+  }
+  function endShift(){cancelAnimationFrame(raf);G=null;document.body.classList.remove("shift-on");}
+
+  /* יוצאים מהסימולטור באמצע: המשמרת נסגרת */
+  const _show=show;
+  show=function(id){_show(id);if(id!=="sim"&&G)endShift();};
+
+  const _simResult=simResult;
+  simResult=function(){
+    if(!G){_simResult();return;}
+    cancelAnimationFrame(raf);
+    const s=sim.score,left=G.left;
+    if(s===5){G.combo++;}else{G.combo=0;}
+    G.bestCombo=Math.max(G.bestCombo,G.combo);
+    const base=s*100,speed=s>=4?Math.round(left*200):0,m=mult(G.combo);
+    const pts=Math.round((base+speed)*m);
+    G.total+=pts;G.res[G.i]={score:s,pts};
+    const waited=left===0;
+    _simResult();
+    let tries=0;
+    (function wait(){
+      const res=document.querySelector("#simArea .quiz-result");
+      if(!res&&tries++<40){setTimeout(wait,100);return;}
+      if(!G)return;
+      if(G.combo>=2)sfx.combo();
+      countTo(G.total);
+      drawHud();
+      const box=document.createElement("div");box.className="round-pts";
+      box.innerHTML=`<div><span>דיוק: ${s} מתוך 5</span><span>${base}</span></div>
+        <div><span>${speed?"בונוס מהירות":(waited?"האורח חיכה יותר מדי":"בונוס מהירות רק על 4 או 5")}</span><span>${speed}</span></div>
+        <div><span>קומבו</span><span>x${m}</span></div>
+        <div class="tot"><span>הסבב הזה</span><span>${pts}</span></div>`;
+      if(res)res.after(box);
+      $("#hLive").textContent=`הסבב הזה ${pts} נקודות. סך הכול ${G.total}.`;
+      G.i++;
+      const again=document.querySelector("#simAgain");
+      if(again){
+        const nb=again.cloneNode(false);
+        nb.textContent=G.i>=GUESTS_PER_SHIFT?"לסיכום המשמרת":"לאורח הבא";
+        again.replaceWith(nb);
+        nb.addEventListener("click",()=>G&&G.i>=GUESTS_PER_SHIFT?shiftEnd():nextGuest());
+      }
+      const home=document.querySelector("#simHome");
+      if(home){const nh=home.cloneNode(true);nh.textContent="לסיים את המשמרת";home.replaceWith(nh);nh.addEventListener("click",()=>{endShift();renderDash();});}
+    })();
+  };
+
+  const STAR=on=>`<svg viewBox="0 0 24 24" class="${on?"on":""}" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on?"#F4C430":"none"}" stroke="${on?"#F4C430":"#8B9294"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  function shiftEnd(){
+    if(!G)return;
+    const avg=G.res.reduce((a,r)=>a+r.score,0)/GUESTS_PER_SHIFT;
+    const stars=avg>=4.6?3:avg>=3.8?2:avg>=3?1:0;
+    const lvl=G.level,wasLocked=!unlocked(lvl+1)&&lvl+1<LEVELS.length;
+    const newBest=G.total>(rec.best[lvl]||0);
+    rec.best[lvl]=Math.max(rec.best[lvl]||0,G.total);
+    rec.stars[lvl]=Math.max(rec.stars[lvl]||0,stars);
+    save(rec);
+    const opened=wasLocked&&unlocked(lvl+1);
+    const total=G.total,bestCombo=G.bestCombo;
+    endShift();
+    $("#simTargetName").textContent="סוף המשמרת";
+    $("#simArea").innerHTML=`<div class="shift-end">
+      <h3>${stars===3?"משמרת מושלמת":stars===2?"משמרת טובה":stars===1?"עברתם את המשמרת":"משמרת קשה"}</h3>
+      <div class="stars">${[0,1,2].map(k=>STAR(k<stars)).join("")}</div>
+      <div class="big-score">${total}</div>
+      <div class="facts"><span><b>${avg.toFixed(1)}</b>ממוצע מתוך 5</span><span><b>x${mult(bestCombo)}</b>קומבו הכי גבוה</span><span><b>${rec.best[lvl]}</b>${newBest?"שיא חדש":"השיא שלכם"}</span></div>
+      ${opened?`<div class="unlock">נפתחה משמרת חדשה: ${LEVELS[lvl+1].n}</div>`:""}
+      <div class="lesson-nav" style="width:100%">
+        ${lvl+1<LEVELS.length&&unlocked(lvl+1)?`<button class="btn btn-primary" id="shNext">למשמרת הבאה</button>`:""}
+        <button class="btn ${lvl+1<LEVELS.length&&unlocked(lvl+1)?"btn-ghost":"btn-primary"}" id="shAgain">שוב את המשמרת</button>
+        <button class="btn btn-ghost" id="shMenu">כל המשמרות</button>
+      </div>
+    </div>`;
+    sfx.end();
+    if(stars>=2&&!RM&&typeof confetti!=="undefined")confetti({particleCount:80,spread:75,origin:{y:.5},colors:["#F4C430","#F3E9E2","#B9BEC0"]});
+    const n=$("#shNext");if(n)n.addEventListener("click",()=>startShift(lvl+1));
+    $("#shAgain").addEventListener("click",()=>startShift(lvl));
+    $("#shMenu").addEventListener("click",shiftMenu);
+  }
+})();
+</script>
 </body>
 </html>
