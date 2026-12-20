@@ -2186,5 +2186,81 @@ body.sim-on .pour-bar{background:#14060A}
   },true);
 })();
 </script>
+<style>
+/* ---------- סבב UX 2: חזרה של היום ומרכז תרגול (שומר על המראה) ---------- */
+.today{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.today-head{display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--muted)}
+.today-head b{color:var(--cream);font-weight:700;font-size:.92rem}
+.today-dots{display:flex;gap:5px;margin-inline-start:auto}
+.today-dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--amber-deep)}
+.today-dots i.on{background:var(--amber);border-color:var(--amber)}
+.today-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.today-list button{background:rgba(127,229,143,.08);border:1px solid var(--line);color:var(--cream);border-radius:999px;padding:8px 14px;font-family:'Heebo','Inter',sans-serif;font-size:.86rem;cursor:pointer}
+.today-list button:hover,.today-list button:focus-visible{border-color:var(--amber);color:var(--amber)}
+.today-list button small{color:var(--muted);margin-inline-start:6px;font-size:.72rem}
+.today-done{font-size:.86rem;color:var(--amber);margin-top:8px}
+.practice-hub{display:grid;gap:10px}
+.practice-hub .sim-card{margin-top:0}
+@media (min-width:640px){.practice-hub{grid-template-columns:1fr 1fr}.practice-hub .sim-card:only-child{grid-column:1 / -1}}
+html.a11y .today-list button{min-height:44px}
+</style>
+<script>
+/* =========================================================
+   סבב UX 2: "חזרה של היום" בבאנר, ומרכז תרגול מתחת לבאנר.
+   עוטף את renderDash ואת updateSimStats בלי לשנות אותם.
+========================================================= */
+(function(){
+  const GOAL=3,KEY="bar-academy-today";
+  const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+  function readDay(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.d===today())return o;}catch(e){}return{d:today(),n:0};}
+  function bump(){const o=readDay();o.n++;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+
+  /* שלושת הקוקטיילים שהכי כדאי לרענן: המשקל הגבוה ביותר בחזרה המרווחת */
+  function dueList(){
+    const st=(typeof state!=="undefined"&&state.simStats)||{};
+    return SIM_ROUNDS.map((r,i)=>({k:r.key,w:st[r.key]!=null?st[r.key]:1,seen:st[r.key]!=null,i}))
+      .sort((a,b)=>b.w-a.w||a.i-b.i).slice(0,GOAL);
+  }
+
+  function buildToday(){
+    const host=document.querySelector("#scr-dash .hb-content");
+    if(!host)return;
+    let box=document.getElementById("todayBox");
+    if(!box){box=document.createElement("div");box.className="today";box.id="todayBox";host.appendChild(box);}
+    const n=Math.min(readDay().n,GOAL);
+    const dots=Array.from({length:GOAL},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+    const items=dueList();
+    const anySeen=items.some(x=>x.seen);
+    box.innerHTML=`<div class="today-head"><b>חזרה של היום</b><span>${n} מתוך ${GOAL}</span><span class="today-dots" aria-hidden="true">${dots}</span></div>`+
+      (n>=GOAL?`<div class="today-done">סיימת את החזרה של היום. אפשר להמשיך לתרגל כמה שרוצים.</div>`:"")+
+      `<div class="today-list" role="list">${items.map(x=>{const r=RECIPES[x.k];const tag=!x.seen?"חדש":(x.w>1?"לחזק":"לרענן");
+        return `<button type="button" role="listitem" data-k="${x.k}" aria-label="לתרגל ${r?r.name:x.k} בסימולטור">${r?r.name:x.k}<small>${anySeen?tag:"להתחלה"}</small></button>`;}).join("")}</div>`;
+    box.querySelectorAll("button[data-k]").forEach(b=>b.addEventListener("click",()=>startSim(b.dataset.k)));
+  }
+
+  function buildHub(){
+    const dash=document.getElementById("scr-dash");
+    const banner=dash&&dash.querySelector(".hero-banner");
+    if(!banner)return;
+    let hub=document.getElementById("practiceHub");
+    if(!hub){
+      const head=document.createElement("div");
+      head.className="row-head";head.innerHTML=`<h2>תרגול</h2><span class="row-en">Practice</span>`;
+      hub=document.createElement("div");hub.className="practice-hub";hub.id="practiceHub";
+      banner.after(head);head.after(hub);
+    }
+    dash.querySelectorAll(".sim-card").forEach(c=>{if(c.parentElement!==hub)hub.appendChild(c);});
+  }
+
+  const _render=window.renderDash;
+  window.renderDash=function(){const out=_render.apply(this,arguments);buildToday();buildHub();return out;};
+  const _upd=window.updateSimStats;
+  window.updateSimStats=function(){bump();return _upd.apply(this,arguments);};
+
+  buildToday();buildHub();
+  /* כרטיסי תרגול שנוספים אחרי הטעינה (שירות עמוס, משמרת) נכנסים גם הם למרכז */
+  setTimeout(buildHub,0);
+})();
+</script>
 </body>
 </html>
