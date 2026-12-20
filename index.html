@@ -2186,5 +2186,78 @@ body.sim-on .pour-bar{background:#14060A}
   },true);
 })();
 </script>
+<style>
+/* ---------- סבב UX 3: ניווט תחתון בטלפון, מבחן נוח ופריסה רחבה במחשב ---------- */
+.bnav{display:none}
+@media (max-width:640px){
+  .bnav{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:30;
+    background:rgba(8,8,10,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;
+    color:var(--muted);font-family:'Heebo','Inter',sans-serif;font-size:.72rem;padding:6px 0;cursor:pointer;min-height:48px}
+  .bnav button svg{width:22px;height:22px}
+  .bnav button[aria-current="page"]{color:var(--amber)}
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  body.shift-on .bnav{display:none}
+  /* כפתור "לשאלה הבאה" נשאר בהישג האגודל */
+  .q-card .sim-actions{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;padding-top:10px;
+    background:linear-gradient(180deg,transparent,var(--surface) 30%)}
+}
+.q-opt.correct{animation:qOk .4s cubic-bezier(.22,1,.36,1)}
+@keyframes qOk{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.q-opt.correct{animation:none}}
+/* בטלפון אין ריחוף: הכרטיסים לא קופצים כשנוגעים בהם */
+@media (hover:none){
+  .mod-tile:hover,.rc-tile:hover,.lesson-item:hover,.sim-card:hover,.play-btn:hover{transform:none}
+}
+/* מחשב: הדשבורד מתרחב, ומסכי הקריאה נשארים בעמודה נוחה */
+@media (min-width:1024px){
+  .wrap,.topbar-inner{max-width:1040px}
+  #scr-module,#scr-lesson,#scr-quiz,#scr-sim,#scr-rush,#scr-a11ydoc{max-width:720px;margin-inline:auto}
+  .hero-banner{min-height:340px}
+}
+</style>
+<nav class="bnav" id="bnav" aria-label="ניווט ראשי">
+  <button type="button" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>בית</span></button>
+  <button type="button" data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>לימוד</span></button>
+  <button type="button" data-go="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16L12 13v6"/><path d="M8 21h8"/><path d="M12 19v2"/></svg><span>תרגול</span></button>
+</nav>
+<script>
+/* =========================================================
+   סבב UX 3: ניווט תחתון בטלפון ומבחן נוח יותר.
+   עוטף את show ואת answer בלי לשנות אותם.
+========================================================= */
+(function(){
+  const nav=document.getElementById("bnav");
+  const TAB={dash:"home",module:"learn",lesson:"learn",quiz:"learn",sim:"practice",rush:"practice"};
+  function mark(id){
+    const t=TAB[id]||"";
+    nav.querySelectorAll("button").forEach(b=>{if(b.dataset.go===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  }
+  nav.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-go]");if(!b)return;
+    if(b.dataset.go==="home")renderDash();
+    else if(b.dataset.go==="learn"){
+      const m=state.last?state.last.m:0;
+      openModule(Math.min(m,MODULES.length-1));
+    }
+    else startSim();
+  });
+  const _show=window.show;
+  window.show=function(id){const out=_show.apply(this,arguments);mark(id);return out;};
+  if(typeof cur!=="undefined")mark(cur.screen||"dash");
+
+  /* מבחן: רטט קצר בטעות (בטלפונים שתומכים), והמעבר לשאלה הבאה בהישג יד */
+  const _answer=window.answer;
+  window.answer=function(pick){
+    const out=_answer.apply(this,arguments);
+    const wrong=document.querySelector(".q-opt.wrong");
+    if(wrong&&navigator.vibrate&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){try{navigator.vibrate(60);}catch(e){}}
+    const next=document.getElementById("qNext");
+    if(next){try{next.focus({preventScroll:true});}catch(e){}}
+    return out;
+  };
+})();
+</script>
 </body>
 </html>
