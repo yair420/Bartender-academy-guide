@@ -967,6 +967,91 @@ MODULES.find(m=>m.id==="m5").lessons.push(
      <button class="btn btn-primary" data-lingo="start">להתחיל לתרגל</button>
    </div>`}
 );
+/* שפת ההזמנה בבר — תרגול מונחים בתוך השיעור (לא משנה את ציון מבחן המודול) */
+(function(){
+  const body=document.getElementById("lessonBody");
+  if(!body||typeof LINGO==="undefined")return;
+  const N=8;
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const clash=(a,b)=>a===b||(a.conf||[]).includes(b.term)||(b.conf||[]).includes(a.term);
+  let run=null;
+
+  function makeQ(item){
+    const type=item.only==="meaning"||Math.random()<.5?"meaning":"term";
+    /* מסיחים: לא מונחים שקרובים מדי לתשובה, ובמונחי "term" גם לא מונחים עם כמה פירושים */
+    const pool=LINGO.filter(x=>!clash(x,item)&&(type==="meaning"||x.only!=="meaning"));
+    const same=shuffle(pool.filter(x=>x.g===item.g)),other=shuffle(pool.filter(x=>x.g!==item.g));
+    const picks=same.slice(0,2).concat(other).slice(0,3);
+    const opts=shuffle([item].concat(picks));
+    return {item,type,opts,a:opts.indexOf(item)};
+  }
+  function start(box){
+    run={box,qs:shuffle(LINGO).slice(0,N).map(makeQ),i:0,wrong:[],done:false};
+    renderQ();
+  }
+  function renderQ(){
+    const q=run.qs[run.i],it=q.item;
+    const text=q.type==="meaning"
+      ?`לקוח מזמין <bdi dir="ltr" lang="en">"${lingoEsc(it.say)}"</bdi>. מה אומר <bdi dir="ltr" lang="en">${lingoEsc(it.term)}</bdi>?`
+      :`הלקוח רוצה: "${lingoEsc(it.he)}". איך זה נשמע בבר?`;
+    run.box.innerHTML=`
+      <div class="q-card">
+        <div class="lingo-count">שאלה ${run.i+1} מתוך ${run.qs.length}</div>
+        <div class="q-text">${text}</div>
+        ${q.opts.map((o,i)=>q.type==="meaning"
+          ?`<button class="q-opt" data-lingo="pick" data-i="${i}">${lingoEsc(o.he)}</button>`
+          :`<button class="q-opt" data-lingo="pick" data-i="${i}" lang="en">${lingoEsc(o.term)}</button>`).join("")}
+        <div class="q-feedback"></div>
+        <div class="sim-actions"><button class="btn btn-primary" data-lingo="next" style="display:none">${run.i<run.qs.length-1?"לשאלה הבאה":"לתוצאה"}</button></div>
+      </div>`;
+    run.answered=false;
+  }
+  function pick(i){
+    if(!run||run.answered)return;
+    run.answered=true;
+    const q=run.qs[run.i],ok=i===q.a;
+    if(!ok)run.wrong.push(q.item);
+    run.box.querySelectorAll('[data-lingo="pick"]').forEach((b,k)=>{
+      b.disabled=true;
+      if(k===q.a)b.classList.add("correct");else if(k===i)b.classList.add("wrong");
+    });
+    const fb=run.box.querySelector(".q-feedback");
+    const exp=`<bdi dir="ltr" lang="en">${lingoEsc(q.item.term)}</bdi>: ${lingoEsc(q.item.how)}`;
+    fb.className="q-feedback show "+(ok?"good":"bad");
+    fb.innerHTML=ok?"✓ נכון! "+exp:`<b>לא מדויק.</b> ${exp}`;
+    const nx=run.box.querySelector('[data-lingo="next"]');nx.style.display="block";nx.focus({preventScroll:true});
+  }
+  function next(){
+    if(!run||!run.answered)return;
+    run.i++;
+    if(run.i<run.qs.length)renderQ();else result();
+  }
+  function result(){
+    const n=run.qs.length,right=n-run.wrong.length,pass=right/n>=.8;
+    run.box.innerHTML=`
+      <h3>סיכום התרגול</h3>
+      <div class="lingo-score ${pass?"pass":"fail"}">${right} מתוך ${n}</div>
+      ${run.wrong.length?`<div class="q-review"><h3>${run.wrong.length===1?"מונח אחד לחזרה":run.wrong.length+" מונחים לחזרה"}</h3>
+        ${run.wrong.map(x=>`<div class="rv-item"><div class="rv-q"><bdi dir="ltr" lang="en">${lingoEsc(x.term)}</bdi></div>
+          <div class="rv-row rv-right"><b>מה זה אומר:</b> ${lingoEsc(x.he)}</div>
+          <div class="rv-exp">${lingoEsc(x.how)}</div></div>`).join("")}</div>`
+        :`<div class="q-review"><p class="rv-none">✓ כל התשובות נכונות. אתם מדברים את השפה של הבר.</p></div>`}
+      <div class="lingo-actions">
+        <button class="btn btn-primary" data-lingo="start">עוד סבב</button>
+        <button class="btn btn-ghost" data-lingo="top">חזרה למילון</button>
+      </div>`;
+    run.done=true;
+  }
+  body.addEventListener("click",e=>{
+    const b=e.target.closest("[data-lingo]");if(!b)return;
+    const box=b.closest("[data-lingo-drill]");if(!box)return;
+    const act=b.dataset.lingo;
+    if(act==="start"){start(box);box.scrollIntoView({block:"start",behavior:"smooth"});}
+    else if(act==="pick"&&run&&run.box===box)pick(+b.dataset.i);
+    else if(act==="next"&&run&&run.box===box)next();
+    else if(act==="top")window.scrollTo({top:0,behavior:"smooth"});
+  });
+})();
 
 /* =========================================================
    סימולטור — נתוני סבבים
@@ -1743,93 +1828,6 @@ function simResult(){
 (async function init(){
   await loadState();
   renderDash();
-})();
-</script>
-<script>
-/* שפת ההזמנה בבר — תרגול מונחים בתוך השיעור (לא משנה את ציון מבחן המודול) */
-(function(){
-  const body=document.getElementById("lessonBody");
-  if(!body||typeof LINGO==="undefined")return;
-  const N=8;
-  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const clash=(a,b)=>a===b||(a.conf||[]).includes(b.term)||(b.conf||[]).includes(a.term);
-  let run=null;
-
-  function makeQ(item){
-    const type=item.only==="meaning"||Math.random()<.5?"meaning":"term";
-    /* מסיחים: לא מונחים שקרובים מדי לתשובה, ובמונחי "term" גם לא מונחים עם כמה פירושים */
-    const pool=LINGO.filter(x=>!clash(x,item)&&(type==="meaning"||x.only!=="meaning"));
-    const same=shuffle(pool.filter(x=>x.g===item.g)),other=shuffle(pool.filter(x=>x.g!==item.g));
-    const picks=same.slice(0,2).concat(other).slice(0,3);
-    const opts=shuffle([item].concat(picks));
-    return {item,type,opts,a:opts.indexOf(item)};
-  }
-  function start(box){
-    run={box,qs:shuffle(LINGO).slice(0,N).map(makeQ),i:0,wrong:[],done:false};
-    renderQ();
-  }
-  function renderQ(){
-    const q=run.qs[run.i],it=q.item;
-    const text=q.type==="meaning"
-      ?`לקוח מזמין <bdi dir="ltr" lang="en">"${lingoEsc(it.say)}"</bdi>. מה אומר <bdi dir="ltr" lang="en">${lingoEsc(it.term)}</bdi>?`
-      :`הלקוח רוצה: "${lingoEsc(it.he)}". איך זה נשמע בבר?`;
-    run.box.innerHTML=`
-      <div class="q-card">
-        <div class="lingo-count">שאלה ${run.i+1} מתוך ${run.qs.length}</div>
-        <div class="q-text">${text}</div>
-        ${q.opts.map((o,i)=>q.type==="meaning"
-          ?`<button class="q-opt" data-lingo="pick" data-i="${i}">${lingoEsc(o.he)}</button>`
-          :`<button class="q-opt" data-lingo="pick" data-i="${i}" lang="en">${lingoEsc(o.term)}</button>`).join("")}
-        <div class="q-feedback"></div>
-        <div class="sim-actions"><button class="btn btn-primary" data-lingo="next" style="display:none">${run.i<run.qs.length-1?"לשאלה הבאה":"לתוצאה"}</button></div>
-      </div>`;
-    run.answered=false;
-  }
-  function pick(i){
-    if(!run||run.answered)return;
-    run.answered=true;
-    const q=run.qs[run.i],ok=i===q.a;
-    if(!ok)run.wrong.push(q.item);
-    run.box.querySelectorAll('[data-lingo="pick"]').forEach((b,k)=>{
-      b.disabled=true;
-      if(k===q.a)b.classList.add("correct");else if(k===i)b.classList.add("wrong");
-    });
-    const fb=run.box.querySelector(".q-feedback");
-    const exp=`<bdi dir="ltr" lang="en">${lingoEsc(q.item.term)}</bdi>: ${lingoEsc(q.item.how)}`;
-    fb.className="q-feedback show "+(ok?"good":"bad");
-    fb.innerHTML=ok?"✓ נכון! "+exp:`<b>לא מדויק.</b> ${exp}`;
-    const nx=run.box.querySelector('[data-lingo="next"]');nx.style.display="block";nx.focus({preventScroll:true});
-  }
-  function next(){
-    if(!run||!run.answered)return;
-    run.i++;
-    if(run.i<run.qs.length)renderQ();else result();
-  }
-  function result(){
-    const n=run.qs.length,right=n-run.wrong.length,pass=right/n>=.8;
-    run.box.innerHTML=`
-      <h3>סיכום התרגול</h3>
-      <div class="lingo-score ${pass?"pass":"fail"}">${right} מתוך ${n}</div>
-      ${run.wrong.length?`<div class="q-review"><h3>${run.wrong.length===1?"מונח אחד לחזרה":run.wrong.length+" מונחים לחזרה"}</h3>
-        ${run.wrong.map(x=>`<div class="rv-item"><div class="rv-q"><bdi dir="ltr" lang="en">${lingoEsc(x.term)}</bdi></div>
-          <div class="rv-row rv-right"><b>מה זה אומר:</b> ${lingoEsc(x.he)}</div>
-          <div class="rv-exp">${lingoEsc(x.how)}</div></div>`).join("")}</div>`
-        :`<div class="q-review"><p class="rv-none">✓ כל התשובות נכונות. אתם מדברים את השפה של הבר.</p></div>`}
-      <div class="lingo-actions">
-        <button class="btn btn-primary" data-lingo="start">עוד סבב</button>
-        <button class="btn btn-ghost" data-lingo="top">חזרה למילון</button>
-      </div>`;
-    run.done=true;
-  }
-  body.addEventListener("click",e=>{
-    const b=e.target.closest("[data-lingo]");if(!b)return;
-    const box=b.closest("[data-lingo-drill]");if(!box)return;
-    const act=b.dataset.lingo;
-    if(act==="start"){start(box);box.scrollIntoView({block:"start",behavior:"smooth"});}
-    else if(act==="pick"&&run&&run.box===box)pick(+b.dataset.i);
-    else if(act==="next"&&run&&run.box===box)next();
-    else if(act==="top")window.scrollTo({top:0,behavior:"smooth"});
-  });
 })();
 </script>
 
