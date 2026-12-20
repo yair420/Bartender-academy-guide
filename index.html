@@ -267,14 +267,14 @@ body{
   color:var(--cream);font-family:'Heebo';font-size:.93rem;padding:13px 15px;cursor:pointer;
 }
 .q-opt:hover:not(:disabled){border-color:var(--amber)}
-.q-opt.correct{border-color:var(--green);background:rgba(143,191,107,.12)}
+.q-opt.correct{border-color:var(--green);background:rgba(92,201,138,.12)}
 .q-opt.wrong{border-color:var(--red);background:rgba(217,112,94,.12)}
 .q-opt:disabled{cursor:default}
 .q-feedback{
   margin-top:14px;padding:13px 15px;border-radius:12px;font-size:.88rem;display:none;
 }
 .q-feedback.show{display:block}
-.q-feedback.good{background:rgba(143,191,107,.12);border:1px solid var(--green);color:var(--green)}
+.q-feedback.good{background:rgba(92,201,138,.12);border:1px solid var(--green);color:var(--green)}
 .q-feedback.bad{background:rgba(217,112,94,.10);border:1px solid var(--red);color:var(--cream)}
 .q-feedback.bad b{color:var(--red)}
 .quiz-result{text-align:center;padding:40px 0}
@@ -292,7 +292,7 @@ body{
 .rv-item .rv-row b{font-weight:700}
 .rv-item .rv-mine{border:1px solid var(--red);background:rgba(217,112,94,.10)}
 .rv-item .rv-mine b{color:var(--red)}
-.rv-item .rv-right{border:1px solid var(--green);background:rgba(143,191,107,.12)}
+.rv-item .rv-right{border:1px solid var(--green);background:rgba(92,201,138,.12)}
 .rv-item .rv-right b{color:var(--green)}
 .rv-item .rv-exp{font-size:.86rem;color:var(--muted);line-height:1.6;margin-top:4px}
 .quiz-result .lesson-nav{flex-wrap:wrap;justify-content:center}
@@ -316,7 +316,7 @@ body{
 .chip .c-ic{display:block;font-size:1.5rem;margin-bottom:4px}
 .chip:hover{border-color:var(--amber)}
 .chip.picked{border-color:var(--amber);background:rgba(127,229,143,.12)}
-.chip.correct{border-color:var(--green);background:rgba(143,191,107,.12)}
+.chip.correct{border-color:var(--green);background:rgba(92,201,138,.12)}
 .chip.wrong{border-color:var(--red);background:rgba(217,112,94,.12)}
 .sim-actions{margin-top:16px}
 .sim-note{font-size:.8rem;color:var(--muted);text-align:center;margin-top:10px}
@@ -440,7 +440,7 @@ button:active{transform:scale(.96)}
 }
 .pour-row.pouring .hold-btn{background:var(--amber);color:#0A1A0F;box-shadow:0 0 20px -4px rgba(127,229,143,.7)}
 .pour-row{transition:border-color .3s, box-shadow .3s}
-.pour-row.exact{box-shadow:0 0 0 1px rgba(143,191,107,.35), 0 8px 22px -12px rgba(143,191,107,.4)}
+.pour-row.exact{box-shadow:0 0 0 1px rgba(92,201,138,.35), 0 8px 22px -12px rgba(92,201,138,.4)}
 
 /* ---------- צ'יפים ואפשרויות: כניסה קופצנית ---------- */
 @keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
@@ -601,6 +601,11 @@ html.a11y .hold-btn{min-height:44px}
 html.a11y .rc-tab{min-height:44px}
 html.a11y .back-btn{min-height:44px}
 html.a11y .a11y-toggle{width:44px;height:44px}
+
+/* ---------- סבב UX 1: נוחות קריאה (שומר על המראה) ---------- */
+.lesson-body p{font-weight:400;font-size:1.0625rem;line-height:1.8}
+.rc-panel ol,.hero p,.mod-head p{font-weight:400}
+.q-opt{font-size:1rem;line-height:1.55}
 </style>
 </head>
 <body>
@@ -885,8 +890,8 @@ const MODULES = [
  {q:"מהם שלושת רכיבי הדאקירי הקלאסי?",o:["רום לבן, מיץ ליים טרי וסירופ סוכר","רום כהה, לימון וקולה","וודקה, ליים וסודה","רום, נענע וסודה"],a:0,exp:"דאקירי IBA: ‏60 מ״ל רום לבן, 20 מ״ל ליים טרי ו-10 מ״ל סירופ סוכר — ניעור וסינון לכוס קופה צוננת."}
  ]},
 
-{id:"m5",short:"ניהול",title:"שירות, מכירות וניהול בר",subtitle:"Bar Management",
- desc:"פסיכולוגיית אירוח, שתייה אחראית, ניהול מלאי, חישוב עלות כוס ותמחור.",
+{id:"m5",short:"שירות",title:"שירות ומכירה מאחורי הבר",subtitle:"Bar Service",
+ desc:"פסיכולוגיית אירוח, שתייה אחראית והמלצה נכונה ללקוח שמתלבט.",
  lessons:[
  {t:"פסיכולוגיית אירוח ושירות",sub:"הלקוח לא קונה משקה — הוא קונה חוויה",html:`
    <h3>שלושת שלבי המפגש</h3>
@@ -900,18 +905,18 @@ const MODULES = [
    <h3>סירוב מקצועי</h3>
    <p>מסרבים בשקט, בגובה העיניים וללא האשמה: "אני לא יכול למזוג לך עוד הערב — אבל אשמח להביא לך מים או משהו לאכול." מציעים חלופות, מערבים אחראי משמרת בעת הצורך, ומוודאים שהלקוח לא נוהג. <strong>בדיקת תעודה מזהה</strong> לכל מי שנראה צעיר — חובה, לא נימוס. מכירת אלכוהול לקטינים אסורה על פי חוק.</p>
    <div class="media-ph"><span>📷</span>כאן ישולב תרשים: פרוטוקול סירוב הגשה</div>`},
- {t:"מלאי, עלות כוס ותמחור",sub:"הצד העסקי של הבר",html:`
-   <h3>ניהול מלאי</h3>
-   <p>עקרון <strong>FIFO — First In, First Out</strong>: הסחורה הישנה נמכרת ראשונה. ספירת מלאי שבועית משווה בין הצריכה בפועל למכירות בקופה — הפער (Variance) חושף שפיכות, מזיגות יתר או חוסרים.</p>
-   <h3>עלות כוס (Pour Cost)</h3>
-   <p>הנוסחה: <strong>עלות הרכיבים ÷ מחיר המכירה × 100</strong>. דוגמה: קוקטייל שרכיביו עולים 9 ₪ ונמכר ב-45 ₪ — עלות הכוס היא 20%. היעד המקובל בענף: 18%–24%. מכאן נגזר התמחור: מחלקים את עלות הרכיבים ביעד העלות הרצוי ומעגלים למחיר תפריט הגיוני.</p>
-   <p>מזיגת יתר של 5 מ״ל לכוס נשמעת זניחה — אבל על אלף כוסות בחודש זה בקבוק שלם שנעלם. הדיוק בג'יגר הוא כסף.</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב מחשבונית: תרגול חישובי Pour Cost</div>`}
+ {t:"המלצה והתאמת משקה",sub:"איך עוזרים ללקוח מתלבט לבחור",html:`
+   <h3>שתי שאלות לפני כל המלצה</h3>
+   <p>לקוח שאומר "תפתיע אותי" מחפש עזרה, לא הימור. שואלים שתי שאלות קצרות: <strong>איזה אלכוהול אתה אוהב?</strong> (או "בלי אלכוהול הערב?") ו<strong>איזה כיוון: חמוץ ורענן, מר ומרוכז, או ארוך וקליל?</strong> שתי התשובות כבר מצמצמות את הבחירה לשניים-שלושה קוקטיילים.</p>
+   <h3>ממשפחת טעם לקוקטייל</h3>
+   <p><strong>חמוץ ורענן</strong> — משפחת הסאוור: דאקירי, וויסקי סאוור, מרגריטה. <strong>מר ומרוכז</strong> — משקאות על בסיס אלכוהול בלבד: נגרוני, אולד פאשנד, מרטיני יבש. <strong>ארוך וקליל</strong> — הייבולים ומשקאות עם סודה: מוחיטו. מציעים שתי אפשרויות, לא תפריט שלם, ומסבירים במשפט אחד מה ההבדל ביניהן.</p>
+   <h3>סוגרים את ההזמנה</h3>
+   <p>חוזרים על ההזמנה בקול ("דאקירי אחד, קלאסי, בכוס קופה"), שואלים על אלרגיות כשיש ביצה, אגוזים או חלב במתכון, ומציעים תמיד גם חלופה בלי אלכוהול. הזמנה שנאמרה בחזרה היא הזמנה שלא חוזרת לבר.</p>`}
  ],
  quiz:[
  {q:"אילו מהבאים הם סימני שכרות מובהקים?",o:["בקשת מים מרובה","דיבור מעורפל ואיבוד שיווי משקל","הזמנת קוקטייל ללא אלכוהול","ישיבה ממושכת בבר"],a:1,exp:"דיבור מעורפל, איבוד שיווי משקל, תגובות איטיות ושינוי התנהגות חד — אלו הסימנים שמחייבים עצירת הגשה."},
- {q:"איך מחשבים עלות כוס (Pour Cost)?",o:["מחיר המכירה פחות המע\"מ","עלות הרכיבים חלקי מחיר המכירה, כפול 100","מחיר הבקבוק חלקי מספר הכוסות","שכר הברמן חלקי מספר המשקאות"],a:1,exp:"Pour Cost = עלות רכיבים ÷ מחיר מכירה × 100. היעד המקובל בענף: 18%–24%."},
- {q:"מה משמעות עקרון FIFO בניהול מלאי?",o:["המשקה היקר נמכר ראשון","ראשון נכנס — ראשון יוצא: הסחורה הישנה נמכרת קודם","קונים רק ממלאי קיים","סופרים מלאי פעם בשנה"],a:1,exp:"First In, First Out: מסדרים את המלאי כך שהסחורה הוותיקה נמצאת מקדימה ונצרכת ראשונה — פחות פחת ופגי תוקף."},
+ {q:"לקוח אומר \"תפתיע אותי\". מה הצעד הראשון?",o:["להכין את הקוקטייל הכי מסובך בתפריט","לשאול שתי שאלות קצרות: איזה אלכוהול הוא אוהב ואיזה כיוון טעם","להמליץ על המשקה שהבר הכי רוצה למכור","להגיש לו את מה שהלקוח הקודם הזמין"],a:1,exp:"שתי שאלות על אלכוהול וכיוון טעם (חמוץ-רענן, מר-מרוכז או ארוך-קליל) מצמצמות את הבחירה לשניים-שלושה קוקטיילים שבאמת מתאימים לו."},
+ {q:"לקוחה אוהבת רום ומחפשת משהו חמוץ ורענן. מה מתאים לה?",o:["אולד פאשנד","דאקירי","מרטיני יבש","נגרוני"],a:1,exp:"דאקירי הוא סאוור קלאסי על בסיס רום: רום, ליים וסוכר. אולד פאשנד, מרטיני יבש ונגרוני הם משקאות מרים ומרוכזים."},
  {q:"לקוח שיכור מבקש עוד משקה. מה הפעולה המקצועית?",o:["למזוג כמות קטנה יותר בשקט","לסרב בנימוס, להציע מים או אוכל ולוודא שאינו נוהג","להתעלם ממנו עד שיתייאש","למזוג רק אם הוא לקוח קבוע"],a:1,exp:"סירוב שקט ומכבד, הצעת חלופות, עדכון אחראי משמרת ווידוא הגעה בטוחה הביתה — זו האחריות החוקית והמוסרית של הברמן."},
  {q:"מהו Upselling מקצועי?",o:["דחיפת הפריט היקר ביותר בתפריט","הצעת שדרוג שמשרת באמת את הלקוח, בהתאם לטעמו","הוספת חיוב ללא ידיעת הלקוח","הגשת מנה כפולה כברירת מחדל"],a:1,exp:"Upselling נכון יוצא מטעמו של הלקוח ומציע שדרוג רלוונטי (למשל תזקיק פרימיום בקוקטייל שהזמין) — הלקוח מרוויח חוויה, הבר מרוויח הכנסה."}
  ]}
@@ -1108,7 +1113,7 @@ function renderDash(){
   $("#hbTitle").textContent=state.last?m.lessons[li].t:"מאחורי כל בר גדול עומדת שיטה";
   $("#hbSub").textContent=state.last
     ?`מודול ${mi+1} · ${m.title} · שיעור ${li+1} מתוך ${m.lessons.length}`
-    :"חמישה מודולים, על פי הסטנדרט הבינלאומי — מהג'יגר הראשון ועד ניהול הבר.";
+    :"חמישה מודולים, על פי הסטנדרט הבינלאומי — מהג'יגר הראשון ועד המשמרת הראשונה מאחורי הבר.";
   $("#dashPct").textContent=mp+"%";
   $("#dashBar").style.width=mp+"%";
   $("#cbText").textContent=state.last?(pct===100?"צפייה חוזרת":"המשך"):"התחל ללמוד";
