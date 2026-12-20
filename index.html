@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>אקדמיית הבר · קורס ברמנים בינלאומי</title>
+<script>try{if(localStorage.getItem("bar-academy-a11y")==="1")document.documentElement.classList.add("a11y");}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -575,11 +576,32 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 
 /* ---------- נגישות: מגע, מקלדת וקוראי מסך ---------- */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.fine{width:44px;height:44px}
-.row-arrows button{width:44px;height:44px}
-.hold-btn{min-height:44px}
-.rc-tab{min-height:44px}
 .rc-panel:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+
+/* כפתור מצב נגישות בסרגל העליון */
+.a11y-toggle{
+  margin-inline-start:auto;flex:none;
+  width:36px;height:36px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:none;border:1px solid var(--line);color:var(--cream);cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.a11y-toggle svg{width:20px;height:20px}
+.a11y-toggle:hover{border-color:var(--amber);color:var(--amber)}
+.a11y-toggle[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#0A1A0F}
+.a11y-toggle + .back-btn{margin-inline-start:8px}
+
+/* מצב נגישות: נדלק רק בלחיצה על הכפתור */
+html.a11y{font-size:112.5%}
+html.a11y{--muted:#D2CEC7;--line:rgba(127,229,143,.32)}
+html.a11y :focus-visible{outline-width:3px;outline-offset:3px}
+html.a11y .fine{width:44px;height:44px}
+html.a11y .row-arrows button{width:44px;height:44px}
+html.a11y .hold-btn{min-height:44px}
+html.a11y .rc-tab{min-height:44px}
+html.a11y .back-btn{min-height:44px}
+html.a11y .a11y-toggle{width:44px;height:44px}
+
 /* ---------- איורים וטבלאות בשיעורים (במקום ממלאי מקום) ---------- */
 .lfig{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-deep);padding:16px 14px}
 .lfig-title{font-family:'Heebo','Inter',sans-serif;font-weight:700;font-size:.92rem;color:var(--amber);margin-bottom:12px}
@@ -640,6 +662,7 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand" id="brandHome" role="button" tabindex="0">אקדמיית הבר<small>INTERNATIONAL BARTENDING · IBA</small></div>
+    <button class="a11y-toggle" id="a11yToggle" type="button" aria-pressed="false" aria-label="מצב נגישות" title="מצב נגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5"/><path d="M12 10v4.5"/><path d="M8.5 21l3.5-6.5 3.5 6.5"/></svg></button>
     <button class="back-btn" id="backBtn">→ חזרה</button>
   </div>
 </header>
@@ -2140,11 +2163,262 @@ function simResult(){
     if(b)announceAmount(b);
   });
 
+  /* כפתור מצב נגישות: כבוי כברירת מחדל, הבחירה נשמרת בדפדפן */
+  const A11Y_KEY="bar-academy-a11y";
+  const toggle=document.getElementById("a11yToggle");
+  const setMode=(on,save)=>{
+    document.documentElement.classList.toggle("a11y",on);
+    if(toggle){
+      toggle.setAttribute("aria-pressed",on?"true":"false");
+      toggle.title=on?"כיבוי מצב נגישות":"מצב נגישות";
+    }
+    if(save){try{localStorage.setItem(A11Y_KEY,on?"1":"0");}catch(_){}}
+  };
+  setMode(document.documentElement.classList.contains("a11y"),false);
+  if(toggle)toggle.addEventListener("click",()=>{
+    const on=!document.documentElement.classList.contains("a11y");
+    setMode(on,true);
+    announce(on?"מצב נגישות פעיל":"מצב נגישות כבוי");
+  });
+
   /* הלוגו: גם רווח מוביל לדף הבית, כמו Enter */
   const brand=document.getElementById("brandHome");
   if(brand)brand.addEventListener("keydown",e=>{
     if(e.key===" "||e.key==="Spacebar"){e.preventDefault();brand.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:false}));}
   });
+})();
+</script>
+<!-- =========================================================
+     פס ההזמנות — מראה חדש למסך הסימולטור (שלב 1)
+     פתק הזמנה מודפס, אורח שמזמין ומגיב, וצבעי בר בלילה.
+     עוטף את startSim ו-simResult בלי לשנות את הלוגיקה שלהם.
+========================================================= -->
+<style>
+body.sim-on{
+  --bg:#2A0E12;--bg-deep:#1E090C;--surface:#3A151B;--line:rgba(243,233,226,.16);
+  --amber:#F4C430;--amber-deep:#D9A514;--copper:#D9A514;--cream:#F3E9E2;--muted:#C9A9AA;
+  --green:#8FC79A;--red:#F07A6C;
+  background:var(--bg);font-family:'Rubik','Heebo',sans-serif;
+}
+body.sim-on .topbar{background:rgba(30,9,12,.92)}
+body.sim-on .brand{color:var(--cream)}
+body.sim-on #scr-sim .sim-head h2{font-family:'Frank Ruhl Libre','Heebo',serif;font-weight:900;font-size:1.6rem}
+.sim-rail{position:relative;display:flex;gap:12px;align-items:flex-start;padding-top:14px;margin:6px 0 18px}
+.sim-rail::before{content:"";position:absolute;top:4px;inset-inline:0;height:10px;border-radius:2px;background:linear-gradient(#d7dcde,#7d8486 60%,#5d6365);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#scr-sim .sim-rail .sim-target{
+  position:relative;flex:1.3;margin:0;text-align:start;border:0;border-radius:0;box-shadow:none;
+  background:#FAF7F0;color:#1C1416;padding:14px 14px 26px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+}
+.sim-rail .sim-target.printing{animation:ticketPrint .9s steps(9) both}
+@keyframes ticketPrint{from{transform:translateY(-102%)}to{transform:none}}
+.sim-rail .t-meta{display:flex;justify-content:space-between;font-size:.8rem;color:#5b4f4f;border-bottom:1px dashed #b9aea4;padding-bottom:6px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+#scr-sim .sim-rail .t-label{display:none}
+#scr-sim .sim-rail .t-name{font-family:'Frank Ruhl Libre','Heebo',serif;font-weight:900;font-size:1.6rem;line-height:1.1;color:#1C1416}
+.sim-rail .t-mod{display:inline-block;margin-top:8px;border:2px solid #1C1416;padding:0 8px;font-weight:700;font-size:.9rem}
+.sim-rail .t-mod:empty{display:none}
+.sim-rail .t-stamp{position:absolute;inset-inline-end:10px;bottom:24px;border:3px solid currentColor;color:#B8322A;font:900 1.05rem/1 'Frank Ruhl Libre','Heebo',serif;padding:6px 10px;transform:rotate(-8deg);opacity:0}
+.sim-rail .t-stamp.good{color:#2F6B3F}
+.sim-rail .t-stamp.on{animation:ticketStamp .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes ticketStamp{from{opacity:0;transform:scale(1.8) rotate(-8deg)}to{opacity:.92;transform:scale(1) rotate(-8deg)}}
+.sim-guest{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
+.sim-guest svg{width:80px;height:80px}
+.sim-guest .g-say{background:var(--bg-deep);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 10px;font-size:.88rem;line-height:1.45}
+.sim-guest .g-name{font-size:.8rem;color:var(--muted)}
+body.sim-on #scr-sim .chip{border-radius:6px;background:var(--bg-deep)}
+body.sim-on #scr-sim .q-card{border-radius:8px;box-shadow:none}
+body.sim-on #scr-sim .btn-primary{background:var(--amber);color:#241A00}
+body.sim-on .pour-bar{background:#14060A}
+@media (prefers-reduced-motion:reduce){.sim-rail .sim-target.printing,.sim-rail .t-stamp.on{animation:none;opacity:.92}}
+</style>
+<script>
+(function(){
+  /* גופני הכיוון החדש: נטענים רק כשהקוד הזה רץ, בלי לגעת ב-head */
+  const fl=document.createElement("link");
+  fl.rel="stylesheet";
+  fl.href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;700&display=swap";
+  document.head.appendChild(fl);
+
+  const GUESTS=[
+    {n:"נועה",hair:"#3b2419",skin:"#d9a98a"},
+    {n:"אבי",hair:"#1d1a19",skin:"#b88466"},
+    {n:"מאיה",hair:"#8a4b2a",skin:"#f0c7a8"},
+    {n:"דניאל",hair:"#2b2b2b",skin:"#c99778"},
+    {n:"שירה",hair:"#5a3a22",skin:"#e2b394"}
+  ];
+  const ORDER_LINES=[
+    d=>`${d}, בבקשה. היה יום ארוך.`,
+    d=>`אפשר ${d}? כמו שצריך.`,
+    d=>`שמעתי שאתם עושים ${d} טוב.`,
+    d=>`${d} אחד, ואני לא ממהר.`
+  ];
+  const REACT={
+    5:["בדיוק מה שהזמנתי. תודה.","ישר לתפריט שלי."],
+    4:["טעים מאוד. כמעט מושלם.","טוב מאוד, תודה."],
+    3:["שותה, אבל משהו לא מדויק.","זה בסדר. לא יותר."],
+    2:["אפשר להחליף? זה לא מה שהזמנתי."],
+    1:["סליחה, אני מחזיר את זה."],
+    0:["סליחה, אני מחזיר את זה."]
+  };
+  const STAMP={5:"ישר לתפריט",4:"טוב מאוד",3:"סביר",2:"נשלח חזרה",1:"נשלח חזרה",0:"נשלח חזרה"};
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+  function face(g,mood){
+    const m=mood==="good"?"M34 46q6 5 12 0":mood==="bad"?"M34 49q6-5 12 0":"M35 47h10";
+    return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false"><path d="M8 80q4-22 32-22t32 22z" fill="#5a2a30"/><rect x="33" y="44" width="14" height="14" fill="${g.skin}"/><ellipse cx="40" cy="36" rx="17" ry="20" fill="${g.skin}"/><path d="M22 34q-2-22 18-22t18 22q-6-10-18-10t-18 10z" fill="${g.hair}"/><circle cx="33" cy="38" r="2" fill="#1c1416"/><circle cx="47" cy="38" r="2" fill="#1c1416"/><path d="${m}" stroke="#1c1416" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  /* שפת ההזמנה בבר: UP = מצונן ומסונן בלי קרח, ON THE ROCKS = על קרח */
+  function modifier(r){
+    if(r.ice==="ללא קרח בהגשה")return "UP";
+    if(r.ice==="קוביות קרח"||r.ice==="קובייה גדולה")return "ON THE ROCKS";
+    return "";
+  }
+
+  /* בניית הפס פעם אחת: הכרטיס הקיים (.sim-target) הופך לפתק, ולידו האורח */
+  const scr=document.querySelector("#scr-sim");
+  const target=scr&&scr.querySelector(".sim-target");
+  if(!target)return;
+  const rail=document.createElement("div");
+  rail.className="sim-rail";
+  target.parentNode.insertBefore(rail,target);
+  rail.appendChild(target);
+  target.insertAdjacentHTML("afterbegin",`<div class="t-meta"><span id="tSeat"></span><span id="tTime"></span></div>`);
+  target.insertAdjacentHTML("beforeend",`<span class="t-mod" id="tMod"></span><div class="t-stamp" id="tStamp" aria-hidden="true"></div>`);
+  const guestBox=document.createElement("div");
+  guestBox.className="sim-guest";
+  guestBox.setAttribute("aria-live","polite");
+  rail.appendChild(guestBox);
+
+  let guest=GUESTS[0],orderLine="";
+  function drawGuest(mood,line){
+    guestBox.innerHTML=face(guest,mood)+`<p class="g-say"></p><span class="g-name"></span>`;
+    guestBox.querySelector(".g-say").textContent=line;
+    guestBox.querySelector(".g-name").textContent=guest.n;
+  }
+
+  /* מעבר מסך: הצבעים החדשים רק כשהסימולטור פתוח */
+  const _show=show;
+  show=function(id){_show(id);document.body.classList.toggle("sim-on",id==="sim");};
+
+  const _startSim=startSim;
+  startSim=function(k){
+    _startSim(k);
+    const r=sim.round;if(!r)return;
+    guest=pick(GUESTS);
+    const d=RECIPES[r.key].name;
+    orderLine=pick(ORDER_LINES)(d);
+    const now=new Date();
+    document.querySelector("#tSeat").textContent="בר · מושב "+(1+Math.floor(Math.random()*8));
+    document.querySelector("#tTime").textContent=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    document.querySelector("#tMod").textContent=modifier(r);
+    const st=document.querySelector("#tStamp");st.textContent="";st.className="t-stamp";
+    target.classList.remove("printing");void target.offsetWidth;target.classList.add("printing");
+    drawGuest("",orderLine);
+  };
+
+  const _simResult=simResult;
+  simResult=function(){
+    const s=Math.max(0,Math.min(5,sim.score));
+    _simResult();
+    /* התוצאה עצמה יכולה להתעכב בגלל מסך הניעור, אז מחכים שתופיע */
+    let tries=0;
+    (function wait(){
+      if(!document.querySelector("#simArea .quiz-result")&&tries++<40){setTimeout(wait,100);return;}
+      const st=document.querySelector("#tStamp");
+      st.textContent=STAMP[s];
+      st.className="t-stamp on"+(s>=4?" good":"");
+      drawGuest(s>=4?"good":s>=3?"":"bad",pick(REACT[s]));
+    })();
+  };
+})();
+</script>
+<!-- =========================================================
+     פס ההזמנות — מזיגה לג'יגר עם סקאלה במ״ל
+     כל רכיב שנמדד במ״ל נמזג לג'יגר עם סימונים כל 5 מ״ל, מספרים כל 15 מ״ל
+     וקריאה חיה. החזקה על + או − ממשיכה להוסיף או להוריד מ״ל, כדי לתקן תוך כדי.
+========================================================= -->
+<style>
+.pour-row.has-jig{display:grid;grid-template-columns:minmax(0,1fr) 88px;column-gap:12px;align-items:start}
+.pour-row.has-jig>*{grid-column:1}
+.pour-row.has-jig>.jig{grid-column:2;grid-row:1 / span 6;display:flex;flex-direction:column;align-items:center;gap:2px}
+.jig svg{width:88px;height:150px}
+.jig .j-read{font-family:'Rubik','Heebo',sans-serif;font-weight:700;font-size:1.25rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--cream)}
+.jig .j-read small{font-size:.75rem;font-weight:400;color:var(--muted)}
+.jig .j-liq{transition:y .08s linear,height .08s linear}
+.pour-row.exact .jig .j-cup{stroke:var(--green)}
+@media (prefers-reduced-motion:reduce){.jig .j-liq{transition:none}}
+</style>
+<script>
+(function(){
+  const MAX=90,TOP=14,BOT=136;            /* גובה הסקאלה בג'יגר: 0 מ״ל למטה, 90 מ״ל למעלה */
+  const yOf=ml=>BOT-(BOT-TOP)*ml/MAX;
+  /* רוחב הכוס בגובה y: ג'יגר מתרחב כלפי מעלה */
+  const half=y=>12+(BOT-y)/(BOT-TOP)*12;
+  function jigSVG(i){
+    const ticks=[];
+    for(let ml=5;ml<=MAX;ml+=5){
+      const y=yOf(ml),major=ml%15===0;
+      ticks.push(`<line x1="${40-half(y)}" x2="${40-half(y)+(major?10:5)}" y1="${y}" y2="${y}" stroke="#F3E9E2" stroke-opacity="${major?.85:.45}" stroke-width="${major?1.6:1}"/>`);
+      if(major)ticks.push(`<text x="${40+half(y)+4}" y="${y+4}" font-size="10" fill="#C9A9AA" text-anchor="start" font-family="Rubik,Heebo,sans-serif">${ml}</text>`);
+    }
+    const cup=`M${40-half(TOP)} ${TOP} L${40+half(TOP)} ${TOP} L${40+half(BOT)} ${BOT} L${40-half(BOT)} ${BOT} Z`;
+    return `<svg viewBox="0 0 88 150" aria-hidden="true" focusable="false">
+      <defs><clipPath id="jc${i}"><path d="${cup}"/></clipPath></defs>
+      <path d="M${40-half(BOT)} ${BOT} L${40+half(BOT)} ${BOT} L${40+8} ${BOT+12} L${40-8} ${BOT+12} Z" fill="#8B9294"/>
+      <rect class="j-liq" clip-path="url(#jc${i})" x="0" y="${BOT}" width="88" height="0" fill="#F4C430" fill-opacity=".75"/>
+      <path class="j-cup" d="${cup}" fill="rgba(243,233,226,.06)" stroke="#B9BEC0" stroke-width="2.5"/>
+      ${ticks.join("")}
+    </svg>`;
+  }
+  function setLevel(row,ml){
+    const r=row.querySelector(".j-liq");if(!r)return;
+    const y=yOf(Math.min(MAX,ml));
+    r.setAttribute("y",y);r.setAttribute("height",BOT-y);
+    row.querySelector(".j-read").innerHTML=`${ml} <small>מ״ל</small>`;
+  }
+
+  const _simPourStep=simPourStep;
+  simPourStep=function(){
+    _simPourStep();
+    const r=sim.round;
+    document.querySelectorAll("#simArea .pour-row").forEach(row=>{
+      const i=+row.dataset.i;
+      if(!r.pours[i]||r.pours[i][2]!=="ml")return;
+      row.classList.add("has-jig");
+      const box=document.createElement("div");
+      box.className="jig";
+      box.innerHTML=jigSVG(i)+`<div class="j-read"></div>`;
+      row.appendChild(box);
+      setLevel(row,sim.pourVals[i]||0);
+      /* הכפתור מוזג עכשיו לג'יגר */
+      const hb=row.querySelector(".hold-btn");
+      const t=hb&&[...hb.childNodes].reverse().find(n=>n.nodeType===3&&n.nodeValue.trim());
+      if(t)t.nodeValue=" החזיקו למזיגה לג'יגר";
+      const minus=row.querySelector('.fine[data-d="-1"]'),plus=row.querySelector('.fine[data-d="1"]');
+      if(minus)minus.setAttribute("aria-label","הורדה של 1 מ״ל, החזיקו להוריד עוד");
+      if(plus)plus.setAttribute("aria-label","הוספה של 1 מ״ל, החזיקו להוסיף עוד");
+      /* כל שינוי בכמות (מזיגה, +, −) מתעדכן בג'יגר */
+      new MutationObserver(()=>setLevel(row,sim.pourVals[i]||0))
+        .observe(row.querySelector(".p-cur"),{childList:true,characterData:true,subtree:true});
+    });
+  };
+
+  /* החזקה על + או − ממשיכה לשנות בקצב, כדי לתקן מזיגה תוך כדי */
+  let hold=null,repeated=false;
+  const stop=()=>{if(hold){clearTimeout(hold.t);clearInterval(hold.iv);hold=null;}};
+  document.addEventListener("pointerdown",e=>{
+    const b=e.target.closest("#scr-sim .fine");if(!b)return;
+    stop();repeated=false;
+    b.addEventListener("pointerleave",stop,{once:true});
+    hold={t:setTimeout(()=>{hold.iv=setInterval(()=>{repeated=true;b.click();},70);},350)};
+  });
+  ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,stop,true));
+  /* הלחיצה שנוצרת כשעוזבים אחרי החזקה לא מוסיפה עוד אחד */
+  document.addEventListener("click",e=>{
+    if(e.isTrusted&&repeated&&e.target.closest("#scr-sim .fine")){e.stopImmediatePropagation();e.preventDefault();}
+    if(e.isTrusted)repeated=false;
+  },true);
 })();
 </script>
 </body>
