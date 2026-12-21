@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>אקדמיית הבר · קורס ברמנים בינלאומי</title>
+<script>try{if(localStorage.getItem("bar-academy-a11y")==="1")document.documentElement.classList.add("a11y");}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -596,22 +597,137 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 
 /* ---------- נגישות: מגע, מקלדת וקוראי מסך ---------- */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.fine{width:44px;height:44px}
-.row-arrows button{width:44px;height:44px}
-.hold-btn{min-height:44px}
-.rc-tab{min-height:44px}
 .rc-panel:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+
+/* כפתור מצב נגישות בסרגל העליון */
+.a11y-toggle{
+  margin-inline-start:auto;flex:none;
+  width:36px;height:36px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:none;border:1px solid var(--line);color:var(--cream);cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.a11y-toggle svg{width:20px;height:20px}
+.a11y-toggle:hover{border-color:var(--amber);color:var(--amber)}
+.a11y-toggle[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#0A1A0F}
+.a11y-toggle + .back-btn{margin-inline-start:8px}
+
+/* מצב נגישות: נדלק רק בלחיצה על הכפתור */
+html.a11y{font-size:112.5%}
+html.a11y{--muted:#D2CEC7;--line:rgba(127,229,143,.32)}
+html.a11y :focus-visible{outline-width:3px;outline-offset:3px}
+html.a11y .fine{width:44px;height:44px}
+html.a11y .row-arrows button{width:44px;height:44px}
+html.a11y .hold-btn{min-height:44px}
+html.a11y .rc-tab{min-height:44px}
+html.a11y .back-btn{min-height:44px}
+html.a11y .a11y-toggle{width:44px;height:44px}
+
+/* ---------- נגישות לפי ת"י 5568 (בלי לשנות את המראה הרגיל) ---------- */
+/* קישור דילוג לתוכן: מוסתר עד שמגיעים אליו במקלדת */
+.skip-link{position:absolute;inset-inline-start:12px;top:-80px;z-index:200;background:var(--amber);color:#0A1A0F;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:10px}
+/* כותרת שמקבלת מיקוד במעבר מסך: בלי מסגרת אחרי לחיצה בעכבר */
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+/* סימון נכון/לא נכון: לקוראי מסך תמיד, ובמסך רק במצב נגישות */
+.ans-mark{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* כותרת תחתונה עם הקישור להצהרת הנגישות */
+.site-foot{max-width:680px;margin:0 auto;padding:6px 18px 28px;text-align:center}
+.foot-link{background:none;border:none;color:var(--muted);font-family:inherit;font-size:.78rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:12px 8px;min-height:44px}
+.foot-link:hover,.foot-link:focus-visible{color:var(--amber)}
+/* הצהרת הנגישות */
+.a11y-doc{padding:26px 0 10px}
+.a11y-doc h2{font-family:'Inter','Heebo',sans-serif;font-weight:900;font-size:1.5rem;color:var(--cream);margin-bottom:6px}
+.a11y-doc h3{font-weight:700;font-size:1.05rem;color:var(--amber);margin:22px 0 6px}
+.a11y-doc p,.a11y-doc li{font-weight:300;font-size:.95rem;color:var(--cream);margin-bottom:8px}
+.a11y-doc ul{padding-inline-start:22px}
+.a11y-doc .fill-me{background:rgba(240,122,108,.18);border:1px dashed #F07A6C;border-radius:6px;padding:0 6px;font-weight:500}
+
+/* מצב נגישות: תנועה ואנימציות נעצרות (WCAG 2.2.2) */
+html.a11y *,html.a11y *::before,html.a11y *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a11y .sim-rail .t-stamp.on{opacity:.92}
+/* מצב נגישות: מסגרות של כפתורים ושדות בניגודיות 3:1 לפחות (WCAG 1.4.11) */
+html.a11y{--line:rgba(127,229,143,.45)}
+html.a11y body.sim-on{--line:rgba(243,233,226,.42)}
+/* מצב נגישות: מידע שלא מועבר רק בצבע (WCAG 1.4.1) */
+html.a11y .ans-mark{position:static!important;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal;display:inline-block;margin-inline-start:8px;font-weight:800;font-size:.85em}
+html.a11y .q-opt.correct,html.a11y .chip.correct{border-width:3px}
+html.a11y .q-opt.wrong,html.a11y .chip.wrong{border-style:dashed;border-width:3px}
+html.a11y .q-dots i{width:18px;height:18px;display:grid;place-items:center;font-style:normal;font-size:.7rem;font-weight:900;color:#0A1A0F;line-height:1}
+html.a11y .q-dots i.ok::after{content:"✓"}
+html.a11y .q-dots i.bad::after{content:"✗"}
+html.a11y .q-dots i.bad{border-radius:3px}
+html.a11y .pour-row.exact{border-width:3px}
+html.a11y .foot-link{font-size:.9rem}
+
+
+/* ---------- איורים וטבלאות בשיעורים (במקום ממלאי מקום) ---------- */
+.lfig{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-deep);padding:16px 14px}
+.lfig-title{font-family:'Heebo','Inter',sans-serif;font-weight:700;font-size:.92rem;color:var(--amber);margin-bottom:12px}
+.lfig figcaption{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.55}
+.lfig svg.lsvg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 10px;color:var(--amber)}
+.lfig .mk{fill:var(--amber);}
+.lfig .mk-t{fill:#0A1A0F;font:700 11px 'Inter',sans-serif;text-anchor:middle;dominant-baseline:central}
+.ltl{list-style:none;margin:0;padding:0;position:relative}
+.ltl::before{content:"";position:absolute;inset-inline-start:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ltl li{position:relative;padding-inline-start:26px;margin-bottom:12px;font-size:.9rem;line-height:1.55;color:var(--cream)}
+.ltl li:last-child{margin-bottom:0}
+.ltl li::before{content:"";position:absolute;inset-inline-start:2px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px var(--bg-deep)}
+.ltl b{display:block;color:var(--amber);font-family:'Inter','Heebo',sans-serif;font-weight:700}
+.llegend,.lsteps{list-style:none;margin:0;padding:0;counter-reset:ls}
+.llegend li,.lsteps li{counter-increment:ls;position:relative;padding-inline-start:34px;margin-bottom:10px;font-size:.9rem;line-height:1.55;color:var(--cream)}
+.llegend li:last-child,.lsteps li:last-child{margin-bottom:0}
+.llegend li::before,.lsteps li::before{content:counter(ls);position:absolute;inset-inline-start:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#0A1A0F;font:700 .78rem/24px 'Inter',sans-serif;text-align:center}
+.lsteps li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;padding-inline-start:46px}
+.lsteps li::before{inset-inline-start:12px;top:10px}
+.llegend b,.lsteps b{color:var(--amber);font-weight:700}
+.lchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lchips span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.82rem;color:var(--cream)}
+.lchips span::before{content:"✓";color:var(--amber);margin-inline-end:6px;font-weight:700}
+.ltable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ltable{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.5}
+.ltable th{text-align:start;color:var(--amber);font-weight:700;padding:8px 8px;border-bottom:1px solid rgba(127,229,143,.35);white-space:nowrap}
+.ltable td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--cream)}
+.ltable tr:last-child td{border-bottom:none}
+.ltable td:first-child{font-weight:700;white-space:nowrap}
+.ltable .en{display:block;font-size:.7rem;color:var(--muted);font-weight:400;letter-spacing:.06em}
+.ltable + .ltable-cap{margin-top:14px}
+.ltable-cap{font-size:.82rem;color:var(--amber);font-weight:700;margin:0 0 6px}
+.lglasses{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.lglasses{grid-template-columns:repeat(4,1fr)}}
+.lglass{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+.lglass svg{width:56px;height:74px;color:var(--amber);display:block;margin:0 auto 6px}
+.lglass b{display:block;font-size:.9rem;color:var(--cream)}
+.lglass small{display:block;font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.45}
+.lrule{margin-top:12px;border-radius:12px;background:rgba(127,229,143,.08);border:1px solid rgba(127,229,143,.35);padding:10px 12px;font-size:.86rem;color:var(--cream)}
+.lrule b{color:var(--amber)}
+.lflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.lflow > div{flex:1 1 140px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.5;color:var(--cream)}
+.lflow > div b{display:block;color:var(--amber);font-size:.92rem;margin-bottom:2px}
+.lflow > .lflow-mid{flex:0 1 auto;display:flex;align-items:center;justify-content:center;color:var(--muted);background:none;border:1px dashed var(--line)}
+.lformula{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:14px;font-size:.9rem}
+.lformula span{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--cream)}
+.lformula i{font-style:normal;color:var(--amber);font-weight:700}
+.lformula span.res{border-color:rgba(127,229,143,.5);color:var(--amber);font-weight:700}
+.lpour{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:150px;padding-top:8px}
+.lpour > div{width:58px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.lpour .bar{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--amber),var(--amber-deep));display:flex;align-items:flex-start;justify-content:center;color:#0A1A0F;font:700 .8rem 'Inter',sans-serif;padding-top:4px}
+.lpour small{font-size:.74rem;color:var(--muted);margin-top:6px;white-space:nowrap}
+.lfig .lside{margin-top:10px;font-size:.84rem;color:var(--muted)}
+.lfig .lside b{color:var(--amber)}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">דילוג לתוכן</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand" id="brandHome" role="button" tabindex="0">אקדמיית הבר<small>INTERNATIONAL BARTENDING · IBA</small></div>
+    <div class="brand" id="brandHome" role="button" tabindex="0">אקדמיית הבר<small lang="en">INTERNATIONAL BARTENDING · IBA</small></div>
+    <button class="a11y-toggle" id="a11yToggle" type="button" aria-pressed="false" aria-label="מצב נגישות" title="מצב נגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5"/><path d="M12 10v4.5"/><path d="M8.5 21l3.5-6.5 3.5 6.5"/></svg></button>
     <button class="back-btn" id="backBtn">→ חזרה</button>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   <!-- Dashboard -->
   <section class="screen active" id="scr-dash">
     <div class="hero-banner">
@@ -680,7 +796,60 @@ h1,h2,h3,h4{letter-spacing:-.02em}
     </div>
     <div id="simArea"></div>
   </section>
+
+  <!-- הצהרת נגישות -->
+  <section class="screen" id="scr-a11ydoc" aria-labelledby="a11yDocTitle">
+    <article class="a11y-doc">
+      <h2 id="a11yDocTitle">הצהרת נגישות</h2>
+      <p>תאריך עדכון ההצהרה: <span class="fill-me">[למלא: תאריך הפרסום]</span></p>
+
+      <h3>כללי</h3>
+      <p>אקדמיית הבר רואה חשיבות בכך שכל מי שרוצה ללמוד את המקצוע יוכל להשתמש בקורס, כולל אנשים עם מוגבלות. האתר הונגש לפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013, ולפי התקן הישראלי ת"י 5568 (המבוסס על הנחיות WCAG 2.0) ברמה AA. בחלק מהנושאים יישמנו גם הנחיות מגרסאות WCAG 2.1 ו-2.2.</p>
+
+      <h3>איך מפעילים את מצב הנגישות</h3>
+      <p>בראש כל מסך יש כפתור "מצב נגישות" (סמל של דמות). לחיצה עליו מפעילה את המצב, ולחיצה נוספת מכבה אותו. הבחירה נשמרת בדפדפן לביקור הבא. במצב נגישות:</p>
+      <ul>
+        <li>הטקסט גדל וניגודיות הטקסט המשני והמסגרות מתחזקת.</li>
+        <li>כפתורים קטנים גדלים לגודל של 44 פיקסלים לפחות.</li>
+        <li>כל האנימציות, התנועה ברקע ואפקטי הקונפטי נעצרים.</li>
+        <li>תשובות נכונות ושגויות מסומנות גם בסימן ובמילים (✓ / ✗), ולא רק בצבע, כך שגם עיוורי צבעים יכולים להבחין ביניהן.</li>
+      </ul>
+
+      <h3>מה הונגש באתר</h3>
+      <ul>
+        <li>אפשר להשתמש בכל הקורס במקלדת בלבד: Tab למעבר, חיצים בין הטאבים של המתכונים, ורווח או Enter להחזקת מזיגה בסימולטור.</li>
+        <li>קישור "דילוג לתוכן" בתחילת הדף, ומיקוד שעובר לכותרת בכל מעבר מסך.</li>
+        <li>תוויות לכל הכפתורים, מבנה כותרות, והודעות משוב במבחנים ובסימולטור שמוכרזות לקוראי מסך.</li>
+        <li>שפת האתר מוגדרת כעברית מימין לשמאל, וקטעים באנגלית מסומנים כאנגלית.</li>
+        <li>אפשר להגדיל את הטקסט בדפדפן עד 200% בלי לאבד תוכן.</li>
+        <li>האתר מכבד את הגדרת "הפחתת תנועה" של מערכת ההפעלה.</li>
+        <li>אין באתר תוכן מהבהב ואין צלילים שמתנגנים מעצמם.</li>
+      </ul>
+
+      <h3>חלקים שאינם נגישים במלואם, וחלופות</h3>
+      <ul>
+        <li>בסימולטור המזיגה עובדים בהחזקת כפתור. החלופה: כפתורי + ו-− להוספה מדויקת, או החזקת רווח במקלדת.</li>
+        <li>בחלק מהשיעורים מופיע מקום שמור לסרטון שעדיין לא נוסף. כל המידע של השיעור כתוב בטקסט.</li>
+        <li><span class="fill-me">[למלא: רכיבים נוספים שנמצאו לא נגישים, אם יש]</span></li>
+      </ul>
+      <p>הבדיקה נעשתה בדפדפנים ובקוראי המסך הבאים: <span class="fill-me">[למלא: דפדפנים וקוראי מסך שבהם נבדק האתר]</span>.</p>
+
+      <h3>נתקלתם בבעיה? פנו אלינו</h3>
+      <p>אם מצאתם רכיב שאינו נגיש, או שאתם צריכים את המידע בדרך אחרת, נשמח לעזור. כדי שנוכל לטפל בפנייה, כתבו לנו את תיאור הבעיה, באיזה מסך היא הופיעה, ובאיזה דפדפן וקורא מסך השתמשתם.</p>
+      <ul>
+        <li>רכז/ת הנגישות: <span class="fill-me">[למלא: שם מלא]</span></li>
+        <li>טלפון: <span class="fill-me">[למלא: מספר טלפון]</span></li>
+        <li>דוא"ל: <span class="fill-me">[למלא: כתובת דוא"ל]</span></li>
+        <li>כתובת למשלוח דואר: <span class="fill-me">[למלא: כתובת, אם יש]</span></li>
+      </ul>
+      <p>נשתדל להשיב לכל פנייה תוך <span class="fill-me">[למלא: מספר ימי עבודה]</span> ימי עבודה.</p>
+    </article>
+  </section>
 </main>
+<footer class="site-foot">
+  <button class="foot-link" id="a11yDocBtn" type="button">הצהרת נגישות</button>
+</footer>
+
 
 <script>
 /* =========================================================
@@ -757,7 +926,15 @@ const MODULES = [
    <h3>מאיפה הגענו</h3>
    <p>מקצוע הברמנות המודרני נולד במאה ה-19 בארה"ב, כשג'רי תומאס — "אבי המיקסולוגיה" — פרסם ב-1862 את ספר הקוקטיילים הראשון בהיסטוריה. תקופת היוקרה של תחילת המאה ה-20, ה-Golden Age, עוצבה דווקא בשל היובש: ברמנים אמריקאים שנמלטו מחוקי היובש (1920–1933) הפיצו את המקצוע לאירופה ולעולם.</p>
    <p>ב-1951 הוקם ארגון <strong>IBA — International Bartenders Association</strong>, הגוף שמאגד עד היום את איגודי הברמנים בעולם, מגדיר את רשימת הקוקטיילים הרשמית ומקיים את אליפות העולם בברמנות.</p>
-   <div class="media-ph"><span>🎬</span>כאן ישולב סרטון: "תולדות הברמנות ב-5 דקות"</div>
+   <figure class="lfig">
+     <div class="lfig-title">ציר הזמן של המקצוע</div>
+     <ol class="ltl">
+       <li><b>1862</b>ג'רי תומאס, "אבי המיקסולוגיה", מפרסם את ספר הקוקטיילים הראשון בהיסטוריה.</li>
+       <li><b>תחילת המאה ה-20</b>תקופת היוקרה, ה-Golden Age.</li>
+       <li><b>1920–1933</b>חוקי היובש בארה"ב. ברמנים אמריקאים נמלטים ומפיצים את המקצוע לאירופה ולעולם.</li>
+       <li><b>1951</b>הקמת IBA, שמגדיר עד היום את רשימת הקוקטיילים הרשמית ומקיים את אליפות העולם בברמנות.</li>
+     </ol>
+   </figure>
    <h3>אתיקה מאחורי הבר</h3>
    <p>ברמן מקצועי הוא קודם כל מארח: דייקנות במתכונים, יושרה במזיגה (לא "להעשיר" ולא "לדלל"), דיסקרטיות מול לקוחות, והקפדה על שתייה אחראית. הבר הוא במה — וההתנהגות שלך היא חלק מהמופע.</p>`},
  {t:"מבנה הבר ו-Mise en Place",sub:"עמדת עבודה מסודרת = שירות מהיר",html:`
@@ -765,19 +942,69 @@ const MODULES = [
    <p>הבר מחולק לשלושה אזורים: <strong>Front Bar</strong> — הדלפק והלקוחות; <strong>Back Bar</strong> — מדפי התצוגה והבקבוקים היוקרתיים; ו-<strong>Under Bar</strong> — אזור העבודה התחתון עם תחנת הקרח (Ice Well), בקבוקי ה-Speed Rail והמקרר.</p>
    <h3>Mise en Place — "הכול במקומו"</h3>
    <p>מונח שהושאל מהמטבח המקצועי: לפני פתיחת המשמרת, כל דבר במקומו הקבוע. ג'וסים סחוטים טריים, קישוטים חתוכים, קרח מלא, כלים נקיים ובקבוקים מסודרים לפי סדר שימוש. ברמן שמחפש בקבוק באמצע שירות — מאבד זמן, קצב ואמון.</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב תמונה: סידור עמדת עבודה תקני</div>
+   <figure class="lfig">
+     <div class="lfig-title">שלושת אזורי הבר</div>
+     <svg class="lsvg" viewBox="0 0 340 170" role="img" aria-label="חתך של בר: מדפי Back Bar מאחור, אזור Under Bar מתחת לדלפק, ו-Front Bar מול הלקוח">
+       <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+         <line x1="6" y1="156" x2="334" y2="156" opacity=".4"/>
+         <rect x="12" y="18" width="62" height="138" rx="4" opacity=".55"/>
+         <line x1="12" y1="62" x2="74" y2="62" opacity=".55"/><line x1="12" y1="108" x2="74" y2="108" opacity=".55"/>
+         <path d="M22 62v-22h6v-6h4v6h6v22M46 62v-26h6v-6h4v6h6v26M22 108v-24h6v-6h4v6h6v24M46 108v-20h6v-6h4v6h6v20"/>
+         <circle cx="118" cy="60" r="11"/><path d="M118 71v44M118 82l22 10M118 82l-16 14M118 115l-10 40M118 115l10 40"/>
+         <rect x="150" y="66" width="152" height="9" rx="2" fill="currentColor" fill-opacity=".25"/>
+         <rect x="262" y="75" width="40" height="81"/>
+         <rect x="154" y="88" width="98" height="20" rx="3"/>
+         <path d="M162 96h8v7h-8zM176 94h8v8h-8zM190 97h8v7h-8zM204 95h8v8h-8zM218 96h8v7h-8zM232 94h8v8h-8z" fill="currentColor" fill-opacity=".35" stroke-width="1.4"/>
+         <line x1="154" y1="124" x2="252" y2="124"/>
+         <path d="M162 124v-10h3v-4h3v4h3v10M182 124v-10h3v-4h3v4h3v10M202 124v-10h3v-4h3v4h3v10M222 124v-10h3v-4h3v4h3v10"/>
+         <rect x="154" y="130" width="98" height="26" rx="3"/><line x1="196" y1="137" x2="210" y2="137"/>
+         <circle cx="322" cy="66" r="9" opacity=".7"/><path d="M322 75v34M322 86l-16 8" opacity=".7"/>
+       </g>
+       <g><circle class="mk" cx="282" cy="50" r="10"/><text class="mk-t" x="282" y="50">1</text></g>
+       <g><circle class="mk" cx="43" cy="10" r="10"/><text class="mk-t" x="43" y="10">2</text></g>
+       <g><circle class="mk" cx="140" cy="140" r="10"/><text class="mk-t" x="140" y="140">3</text></g>
+     </svg>
+     <ol class="llegend">
+       <li><b>Front Bar</b> · הדלפק והלקוחות.</li>
+       <li><b>Back Bar</b> · מדפי התצוגה והבקבוקים היוקרתיים.</li>
+       <li><b>Under Bar</b> · אזור העבודה התחתון: תחנת הקרח (Ice Well), בקבוקי ה-Speed Rail והמקרר.</li>
+     </ol>
+     <div class="lfig-title" style="margin:16px 0 0">Mise en Place: מוכן לפני פתיחת המשמרת</div>
+     <div class="lchips"><span>ג'וסים סחוטים טריים</span><span>קישוטים חתוכים</span><span>קרח מלא</span><span>כלים נקיים</span><span>בקבוקים לפי סדר שימוש</span></div>
+   </figure>
    <h3>היגיינה</h3>
    <p>כלל הזהב: <strong>קרח הוא מזון</strong>. נוגעים בו אך ורק בכף קרח (Scoop) — לעולם לא בכוס ולא ביד. משטחים מנוגבים בין הכנות, מטליות נפרדות לדלפק ולכלים, ושטיפת ידיים תדירה. כוס שנסדקה נזרקת מיד — יחד עם כל הקרח ב-Well אם נפלה לתוכו.</p>`},
  {t:"ציוד הבר המקצועי",sub:"שייקרים, ג'יגרים, סטריינרים ועוד",html:`
    <h3>כלי היסוד</h3>
    <p><strong>שייקר בוסטון</strong> — שני חלקים (טין + טין/כוס), הסטנדרט המקצועי; <strong>שייקר קובלר</strong> — שלושה חלקים עם מסננת מובנית, ידידותי למתחילים. <strong>ג'יגר (Jigger)</strong> — כלי המדידה הכפול (לרוב 30/60 מ״ל) שמבטיח דיוק ועקביות. <strong>כפית בר (Bar Spoon)</strong> — ידית ספירלית ארוכה לערבוב ולמזיגת שכבות.</p>
    <p><strong>סטריינר הות'ורן</strong> (עם הקפיץ) לסינון מהשייקר; <strong>ג'וליפ סטריינר</strong> לכוס הערבוב; ו<strong>מסננת רשת עדינה</strong> לסינון כפול (Double Strain) שמונע רסיסי קרח ועלים בכוס. נוסיף: מאדלר לכתישה, מסחטת הדרים, סכין קישוטים וקולפן (Peeler).</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב תמונה: ערכת כלים מקצועית מלאה</div>`},
+   <figure class="lfig">
+     <div class="lfig-title">ערכת הכלים לפי תפקיד</div>
+     <div class="ltable-wrap"><table class="ltable">
+       <thead><tr><th scope="col">תפקיד</th><th scope="col">כלי</th></tr></thead>
+       <tbody>
+         <tr><td>מדידה</td><td><strong>ג'יגר</strong> · כלי מדידה כפול, לרוב 30/60 מ״ל</td></tr>
+         <tr><td>ניעור</td><td><strong>שייקר בוסטון</strong> · שני חלקים, הסטנדרט המקצועי<br><strong>שייקר קובלר</strong> · שלושה חלקים עם מסננת מובנית</td></tr>
+         <tr><td>ערבוב ושכבות</td><td><strong>כפית בר</strong> · ידית ספירלית ארוכה</td></tr>
+         <tr><td>סינון</td><td><strong>הות'ורן</strong> · עם קפיץ, מהשייקר<br><strong>ג'וליפ</strong> · מכוס הערבוב<br><strong>מסננת רשת עדינה</strong> · לסינון כפול</td></tr>
+         <tr><td>הכנה</td><td>מאדלר לכתישה · מסחטת הדרים · סכין קישוטים · קולפן</td></tr>
+       </tbody>
+     </table></div>
+   </figure>`},
  {t:"סוגי כוסות והתאמתן",sub:"הכוס היא חלק מהמתכון",html:`
    <h3>הכוסות המרכזיות</h3>
    <p><strong>רוקס / Old Fashioned</strong> — נמוכה ורחבה, למשקאות על קרח (נגרוני, אולד פאשנד). <strong>הייבול / קולינס</strong> — גבוהה וצרה, למשקאות ארוכים עם סודה (מוחיטו, ג'ין טוניק). <strong>מרטיני</strong> — משולשת על רגל, לקוקטיילים מסוננים ללא קרח. <strong>קופה (Coupe)</strong> — עגולה ואלגנטית, האלטרנטיבה המודרנית למרטיני (דאקירי, פייפר פליין).</p>
    <p>הכלל: משקאות <strong>ללא קרח מוגשים בכוס על רגל</strong> — כדי שחום היד לא יחמם את המשקה. הכוס תמיד צוננת מראש (Chilled): במקפיא או במילוי קרח ומים בזמן ההכנה.</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב אינפוגרפיקה: מפת כוסות ומשקאות</div>`}
+   <figure class="lfig">
+     <div class="lfig-title">מפת הכוסות</div>
+     <div class="lglasses">
+       <div class="lglass"><svg viewBox="0 0 60 80" role="img" aria-label="כוס רוקס" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 34l3 38q0 3 3 3h24q3 0 3-3l3-38z" fill="currentColor" fill-opacity=".14"/><path d="M12 34l3 38q0 3 3 3h24q3 0 3-3l3-38"/><rect x="20" y="46" width="10" height="10" rx="2"/><rect x="31" y="52" width="10" height="10" rx="2"/></svg><b>רוקס / Old Fashioned</b><small>נמוכה ורחבה, על קרח<br>נגרוני, אולד פאשנד</small></div>
+       <div class="lglass"><svg viewBox="0 0 60 80" role="img" aria-label="כוס הייבול" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M18 22l2 52q0 2 2 2h16q2 0 2-2l2-52z" fill="currentColor" fill-opacity=".14"/><path d="M17 6l3 68q0 2 2 2h16q2 0 2-2l3-68"/><circle cx="26" cy="40" r="1.5"/><circle cx="33" cy="52" r="1.5"/><circle cx="29" cy="62" r="1.5"/></svg><b>הייבול / קולינס</b><small>גבוהה וצרה, משקה ארוך עם סודה<br>מוחיטו, ג'ין טוניק</small></div>
+       <div class="lglass"><svg viewBox="0 0 60 80" role="img" aria-label="כוס מרטיני" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 14h32L30 34z" fill="currentColor" fill-opacity=".14"/><path d="M6 8h48L30 36zM30 36v34M18 72h24"/></svg><b>מרטיני</b><small>משולשת על רגל, מסונן בלי קרח</small></div>
+       <div class="lglass"><svg viewBox="0 0 60 80" role="img" aria-label="כוס קופה" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M11 20q2 18 19 18t19-18z" fill="currentColor" fill-opacity=".14"/><path d="M8 12q0 26 22 26t22-26zM30 38v32M18 72h24"/></svg><b>קופה (Coupe)</b><small>עגולה על רגל, מסונן בלי קרח<br>דאקירי, פייפר פליין</small></div>
+     </div>
+     <div class="lrule"><b>הכלל:</b> משקה בלי קרח מוגש בכוס על רגל, כדי שחום היד לא יחמם אותו. הכוס תמיד צוננת מראש.</div>
+   </figure>`}
  ],
  quiz:[
  {q:"מה משמעות המונח Mise en Place?",o:["טכניקת ניעור צרפתית","סידור מוקדם ומלא של עמדת העבודה לפני השירות","שיטת תמחור משקאות","סוג של כוס קוקטייל"],a:1,exp:"Mise en Place ('הכול במקומו') הוא עקרון הסידור המוקדם: ג'וסים, קישוטים, קרח וכלים — הכול מוכן במקומו הקבוע לפני פתיחת המשמרת."},
@@ -795,24 +1022,97 @@ const MODULES = [
    <p>שמרים אוכלים סוכר ומייצרים אלכוהול ופחמן דו-חמצני. זהו התהליך שיוצר יין (מענבים) ובירה (מדגנים) — והוא מוגבל טבעית לכ-15% אלכוהול, כי מעבר לכך השמרים מתים.</p>
    <h3>זיקוק (Distillation)</h3>
    <p>כדי להגיע ל-40% ומעלה, מחממים נוזל מותסס: האלכוהול רותח לפני המים (78°C לעומת 100°C), האדים נאספים ומעובים בחזרה לנוזל מרוכז. <strong>התסיסה יוצרת את האלכוהול — הזיקוק מרכז אותו.</strong> כל תזקיק בעולם מתחיל מנוזל מותסס כלשהו.</p>
-   <div class="media-ph"><span>🎬</span>כאן ישולב סרטון: מסע בתוך מזקקה</div>`},
+   <figure class="lfig">
+     <div class="lfig-title">מנוזל מותסס לתזקיק</div>
+     <svg class="lsvg" viewBox="0 0 340 170" role="img" aria-label="תרשים זיקוק: מיכל תסיסה, דוד מחומם, צינור קירור וכלי איסוף">
+       <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+         <rect x="276" y="62" width="50" height="76" rx="6"/>
+         <path d="M278 84h46v52q0 2-2 2h-42q-2 0-2-2z" fill="currentColor" fill-opacity=".14" stroke="none"/>
+         <circle cx="292" cy="108" r="3"/><circle cx="306" cy="98" r="2.5"/><circle cx="312" cy="118" r="3"/><circle cx="298" cy="126" r="2"/>
+         <path d="M268 110h-26M250 102l-8 8 8 8"/>
+         <path d="M172 132q-26 0-26-28q0-30 44-32q44 2 44 32q0 28-26 28z"/>
+         <path d="M150 112q40 8 80 0v2q0 18-22 18h-36q-22 0-22-18z" fill="currentColor" fill-opacity=".14" stroke="none"/>
+         <path d="M184 72v-34h12v34"/>
+         <path d="M190 38q0-14-14-14h-58v12"/>
+         <path d="M176 152l6-12 6 12 6-12 6 12" opacity=".8"/>
+         <rect x="92" y="36" width="52" height="78" rx="5"/>
+         <path d="M118 36v8l-14 6 28 8-28 8 28 8-28 8 28 8-14 6v12"/>
+         <path d="M118 116v8" stroke-dasharray="2 4"/>
+         <path d="M100 130l3 26q0 2 2 2h26q2 0 2-2l3-26" />
+         <path d="M102 144h32l-1 12q0 2-2 2h-26q-2 0-2-2z" fill="currentColor" fill-opacity=".25" stroke="none"/>
+       </g>
+       <text x="238" y="52" fill="currentColor" style="font:700 12px Inter,sans-serif">78°C</text>
+       <g><circle class="mk" cx="301" cy="48" r="10"/><text class="mk-t" x="301" y="48">1</text></g>
+       <g><circle class="mk" cx="190" cy="104" r="10"/><text class="mk-t" x="190" y="104">2</text></g>
+       <g><circle class="mk" cx="74" cy="60" r="10"/><text class="mk-t" x="74" y="60">3</text></g>
+       <g><circle class="mk" cx="74" cy="144" r="10"/><text class="mk-t" x="74" y="144">4</text></g>
+     </svg>
+     <ol class="llegend">
+       <li><b>תסיסה</b> · שמרים אוכלים סוכר ומייצרים אלכוהול ופחמן דו-חמצני, עד כ-15%.</li>
+       <li><b>חימום</b> · האלכוהול רותח ב-78°C, לפני המים שרותחים ב-100°C.</li>
+       <li><b>עיבוי</b> · האדים נאספים ומתקררים בחזרה לנוזל.</li>
+       <li><b>תזקיק</b> · נוזל מרוכז של 40% ומעלה.</li>
+     </ol>
+   </figure>`},
  {t:"ששת תזקיקי הבסיס",sub:"וודקה · ג'ין · רום · טקילה · וויסקי · ברנדי",html:`
    <h3>מה עושה כל תזקיק</h3>
    <p><strong>וודקה</strong> — מזוקקת מדגנים או תפוחי אדמה לניקיון מרבי; קנבס נייטרלי לקוקטיילים. <strong>ג'ין</strong> — תזקיק נייטרלי שהושרה בצמחי תיבול, כשעל פי חוק חייב לככב בו ערער (Juniper). <strong>רום</strong> — מזוקק מקנה סוכר או מולסה, מהקריביים; לבן לקוקטיילים רעננים, כהה ומיושן ללגימה.</p>
    <p><strong>טקילה</strong> — אך ורק מאגבה כחולה במקסיקו; חפשו על התווית "100% Agave". <strong>וויסקי</strong> — דגנים מותססים שמזוקקים ומיושנים בחביות עץ, שמעניקות לו את הצבע הענברי ואת רוב הטעם: סקוץ' (סקוטלנד), בורבון (ארה"ב, תירס), אירי ויפני. <strong>ברנדי</strong> — זיקוק של יין או פרי מותסס; קוניאק הוא ברנדי מאזור מוגן בצרפת.</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב טבלה ויזואלית: ששת התזקיקים, חומרי הגלם והמדינות</div>`},
+   <figure class="lfig">
+     <div class="lfig-title">ששת תזקיקי הבסיס</div>
+     <div class="ltable-wrap"><table class="ltable">
+       <thead><tr><th scope="col">תזקיק</th><th scope="col">חומר גלם</th><th scope="col">מאיפה ומה מיוחד</th></tr></thead>
+       <tbody>
+         <tr><td>וודקה<span class="en">Vodka</span></td><td>דגנים או תפוחי אדמה</td><td>זיקוק לניקיון מרבי, קנבס נייטרלי לקוקטיילים</td></tr>
+         <tr><td>ג'ין<span class="en">Gin</span></td><td>תזקיק נייטרלי וצמחי תיבול</td><td>על פי חוק הערער (Juniper) חייב לככב</td></tr>
+         <tr><td>רום<span class="en">Rum</span></td><td>קנה סוכר או מולסה</td><td>הקריביים · לבן לקוקטיילים רעננים, כהה ומיושן ללגימה</td></tr>
+         <tr><td>טקילה<span class="en">Tequila</span></td><td>אגבה כחולה בלבד</td><td>מקסיקו · חפשו "100% Agave" על התווית</td></tr>
+         <tr><td>וויסקי<span class="en">Whisky</span></td><td>דגנים, מיושן בחביות עץ</td><td>סקוץ' (סקוטלנד), בורבון (ארה"ב, תירס), אירי ויפני · החביות נותנות צבע ענברי ואת רוב הטעם</td></tr>
+         <tr><td>ברנדי<span class="en">Brandy</span></td><td>יין או פרי מותסס</td><td>קוניאק הוא ברנדי מאזור מוגן בצרפת</td></tr>
+       </tbody>
+     </table></div>
+   </figure>`},
  {t:"ליקרים, יינות ואפריטיפים",sub:"ארון התבלינים של הבר",html:`
    <h3>ליקרים</h3>
    <p>ליקר = תזקיק + סוכר + טעם (פרי, עשבים, קפה, שקדים). דוגמאות שחוזרות בכל בר: קואנטרו/טריפל סק (תפוז), קמפרי ואפרול (מרים איטלקיים), ליקר קפה ואמארטו.</p>
    <h3>יינות מחוזקים ואפריטיפים</h3>
    <p><strong>ורמוט</strong> — יין מחוזק ומתובל, בגרסה יבשה (למרטיני) ומתוקה/רוסו (לנגרוני). חשוב: ורמוט הוא יין — לאחר פתיחה נשמר בקירור. <strong>אפריטיף</strong> מוגש לפני הארוחה לעורר תיאבון (קמפרי, ורמוט, שרי יבש); <strong>דיז'סטיף</strong> נלגם אחריה לסיוע בעיכול (אמארו, קוניאק, פורט).</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב תמונה: מדף האפריטיפים האיטלקי</div>`},
+   <figure class="lfig">
+     <div class="lfig-title">מה זה ליקר</div>
+     <div class="lformula"><span>תזקיק</span><i>+</i><span>סוכר</span><i>+</i><span>טעם</span><i>=</i><span class="res">ליקר</span></div>
+     <div class="lfig-title">לפני הארוחה ואחריה</div>
+     <div class="lflow">
+       <div><b>אפריטיף</b>לפני הארוחה, לעורר תיאבון<br>קמפרי · ורמוט · שרי יבש</div>
+       <div class="lflow-mid">הארוחה</div>
+       <div><b>דיז'סטיף</b>אחרי הארוחה, לסיוע בעיכול<br>אמארו · קוניאק · פורט</div>
+     </div>
+     <div class="lrule"><b>ורמוט הוא יין:</b> אחרי פתיחה שומרים אותו בקירור.</div>
+   </figure>`},
  {t:"בירות ומבעבעים",sub:"לאגר, אייל, פרוסקו ושמפניה",html:`
    <h3>בירה בשתי משפחות</h3>
    <p><strong>לאגר</strong> — תסיסה תחתית בקור: נקייה, פריכה וקלילה (פילזנר). <strong>אייל</strong> — תסיסה עילית בחום: פירותית ועשירה (פייל אייל, IPA, סטאוט). מזיגה נכונה: כוס בזווית 45°, יישור לקראת הסוף לשכבת קצף של כשתי אצבעות.</p>
    <h3>מבעבעים</h3>
    <p><strong>שמפניה</strong> — רק מחבל שמפיין בצרפת, בתסיסה שנייה בבקבוק; <strong>פרוסקו</strong> — איטלקי, תסיסה שנייה במיכל, קליל ונגיש; <strong>קאווה</strong> — הגרסה הספרדית. בקוקטיילים (ספריץ, מימוזה) המבעבע תמיד נמזג אחרון ובעדינות לשמירת הבועות.</p>
-   <div class="media-ph"><span>🎬</span>כאן ישולב סרטון: פתיחת בקבוק מבעבע בבטחה</div>`}
+   <figure class="lfig">
+     <p class="ltable-cap">בירה בשתי משפחות</p>
+     <div class="ltable-wrap"><table class="ltable">
+       <thead><tr><th scope="col">משפחה</th><th scope="col">תסיסה</th><th scope="col">אופי · דוגמאות</th></tr></thead>
+       <tbody>
+         <tr><td>לאגר</td><td>תחתית, בקור</td><td>נקייה, פריכה וקלילה · פילזנר</td></tr>
+         <tr><td>אייל</td><td>עילית, בחום</td><td>פירותית ועשירה · פייל אייל, IPA, סטאוט</td></tr>
+       </tbody>
+     </table></div>
+     <p class="ltable-cap" style="margin-top:16px">מבעבעים</p>
+     <div class="ltable-wrap"><table class="ltable">
+       <thead><tr><th scope="col">יין</th><th scope="col">מאיפה</th><th scope="col">תסיסה שנייה</th></tr></thead>
+       <tbody>
+         <tr><td>שמפניה</td><td>רק מחבל שמפיין, צרפת</td><td>בבקבוק</td></tr>
+         <tr><td>פרוסקו</td><td>איטליה</td><td>במיכל · קליל ונגיש</td></tr>
+         <tr><td>קאווה</td><td>ספרד</td><td>הגרסה הספרדית</td></tr>
+       </tbody>
+     </table></div>
+     <div class="lrule"><b>בקוקטייל:</b> המבעבע נמזג אחרון ובעדינות, כדי לשמור על הבועות.</div>
+   </figure>`}
  ],
  quiz:[
  {q:"מה היחס הנכון בין תסיסה לזיקוק?",o:["הזיקוק יוצר את האלכוהול והתסיסה מרכזת אותו","התסיסה יוצרת את האלכוהול והזיקוק מרכז אותו","שניהם תהליכים זהים בשמות שונים","זיקוק נחוץ רק ליין"],a:1,exp:"שמרים מייצרים אלכוהול בתסיסה (עד ~15%); הזיקוק מנצל את נקודת הרתיחה הנמוכה של אלכוהול כדי להפריד ולרכז אותו."},
@@ -829,14 +1129,35 @@ const MODULES = [
    <h3>הכלל שמכריע הכול</h3>
    <p><strong>נוער (Shake)</strong> כל קוקטייל שמכיל מיצים, מוצרי חלב, ביצה או סירופים סמיכים — הניעור מקרר, מדלל ומאחד רכיבים בצפיפויות שונות (מרגריטה, דאקירי, וויסקי סאוור). <strong>מערבב (Stir)</strong> כשכל הרכיבים אלכוהוליים ושקופים — לשמירה על מרקם משיי וצלול (מרטיני, נגרוני, אולד פאשנד).</p>
    <p><strong>בנייה (Build)</strong> — מזיגה ישירה לכוס ההגשה על קרח (ג'ין טוניק, ספריץ). <strong>כתישה (Muddle)</strong> — מעיכה עדינה של רכיבים טריים בתחתית הכוס לשחרור שמנים ומיצים (מוחיטו, קייפרינייה). <strong>בלנדר (Blend)</strong> — לקוקטיילים קפואים עם קרח כתוש (פינה קולדה, פרוזן מרגריטה).</p>
-   <div class="media-ph"><span>🎬</span>כאן ישולבו 5 סרטוני הדגמה — סרטון לכל טכניקה</div>
+   <figure class="lfig">
+     <div class="lfig-title">איזו שיטה מתי</div>
+     <div class="ltable-wrap"><table class="ltable">
+       <thead><tr><th scope="col">שיטה</th><th scope="col">מתי</th><th scope="col">דוגמאות</th></tr></thead>
+       <tbody>
+         <tr><td>ניעור<span class="en">Shake</span></td><td>יש מיצים, מוצרי חלב, ביצה או סירופים סמיכים</td><td>מרגריטה, דאקירי, וויסקי סאוור</td></tr>
+         <tr><td>ערבוב<span class="en">Stir</span></td><td>כל הרכיבים אלכוהוליים ושקופים</td><td>מרטיני, נגרוני, אולד פאשנד</td></tr>
+         <tr><td>בנייה<span class="en">Build</span></td><td>מזיגה ישירה לכוס ההגשה על קרח</td><td>ג'ין טוניק, ספריץ</td></tr>
+         <tr><td>כתישה<span class="en">Muddle</span></td><td>רכיבים טריים, מעיכה עדינה בתחתית הכוס</td><td>מוחיטו, קייפרינייה</td></tr>
+         <tr><td>בלנדר<span class="en">Blend</span></td><td>קוקטיילים קפואים עם קרח כתוש</td><td>פינה קולדה, פרוזן מרגריטה</td></tr>
+       </tbody>
+     </table></div>
+   </figure>
    <p>ניעור נכון: 10–15 שניות נמרצות, השייקר צונן ומכוסה כפור. ערבוב נכון: כ-30 שניות בתנועה חלקה, כף הבר צמודה לדופן.</p>`},
  {t:"מזיגה מדויקת",sub:"Jigger מול Free Pouring",html:`
    <h3>ג'יגר: הדיוק כברירת מחדל</h3>
    <p>מזיגה בג'יגר מבטיחה עקביות מוחלטת בין כוס לכוס ושליטה בעלויות. במדידה נכונה ממלאים עד קו השפה בדיוק — לא "בערך".</p>
    <h3>Free Pouring: מהירות עם משמעת</h3>
    <p>מזיגה חופשית עם פקק מזיגה (Pourer) לפי ספירה: בקצב תקני, כל ספירה ("one-and") שווה כ-15 מ״ל, כך ש-<strong>ארבע ספירות = 60 מ״ל</strong>. השיטה מהירה יותר אך דורשת אימון קבוע ובדיקות דיוק (Pour Test) עם ג'יגר וכוס מדידה. הכלל המקצועי: לומדים לדייק עם ג'יגר — ורק אז מרוויחים מהירות.</p>
-   <div class="media-ph"><span>🎬</span>כאן ישולב סרטון: תרגול ספירת מזיגה עם בקבוק אימון</div>`},
+   <figure class="lfig">
+     <div class="lfig-title">ארבע ספירות = 60 מ״ל</div>
+     <div class="lpour" role="img" aria-label="ספירה אחת 15 מ״ל, שתיים 30, שלוש 45, ארבע 60">
+       <div><div class="bar" style="height:25%">15</div><small>ספירה 1</small></div>
+       <div><div class="bar" style="height:50%">30</div><small>ספירה 2</small></div>
+       <div><div class="bar" style="height:75%">45</div><small>ספירה 3</small></div>
+       <div><div class="bar" style="height:100%">60</div><small>ספירה 4</small></div>
+     </div>
+     <figcaption>בקצב תקני כל ספירה ("one-and") שווה כ-15 מ״ל. את הדיוק בודקים ב-Pour Test עם ג'יגר וכוס מדידה.</figcaption>
+   </figure>`},
  {t:"סירופים, סאוור וקישוטים",sub:"המרכיבים שמכינים לבד",html:`
    <h3>סירופ פשוט (Simple Syrup)</h3>
    <p>היחס הקלאסי: <strong>1:1 סוכר ומים</strong> — מחממים עד המסה מלאה, מצננים ושומרים בקירור עד שבועיים. גרסת Rich Syrup ביחס 2:1 מתוקה וסמיכה יותר. מכאן קצרה הדרך לסירופים בטעמים: ג'ינג'ר, נענע, דבש (3:1 דבש-מים חמים).</p>
@@ -844,7 +1165,19 @@ const MODULES = [
    <p>שוכחים מהבקבוק התעשייתי: מיץ לימון/ליים <strong>טרי</strong> + סירופ פשוט. נוסחת הזהב של משפחת הסאוור: 2 חלקים אלכוהול, 1 חלק חמוץ, 1 חלק מתוק — נקודת פתיחה לאיזון לפי טעם.</p>
    <h3>קישוט (Garnish)</h3>
    <p>הקישוט הוא ארומה, לא רק יופי: <strong>טוויסט</strong> — סוחטים את קליפת ההדר מעל הכוס לשחרור השמנים ואז מניחים; פלחים על השפה; מלח/סוכר על השוליים (Rim); ונענע שמונחת גבוה — קרוב לאף.</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב גלריית קישוטים מקצועית</div>`}
+   <figure class="lfig">
+     <div class="lfig-title">ארבעה קישוטים שחוזרים בכל בר</div>
+     <div class="ltable-wrap"><table class="ltable">
+       <thead><tr><th scope="col">קישוט</th><th scope="col">איך עושים</th></tr></thead>
+       <tbody>
+         <tr><td>טוויסט</td><td>סוחטים את קליפת ההדר מעל הכוס כדי לשחרר את השמנים, ואז מניחים</td></tr>
+         <tr><td>פלח</td><td>על שפת הכוס</td></tr>
+         <tr><td>שוליים (Rim)</td><td>מלח או סוכר על שולי הכוס</td></tr>
+         <tr><td>נענע</td><td>מונחת גבוה, קרוב לאף</td></tr>
+       </tbody>
+     </table></div>
+     <figcaption>הקישוט הוא ארומה, לא רק יופי.</figcaption>
+   </figure>`}
  ],
  quiz:[
  {q:"מתי נכון לערבב (Stir) ולא לנעור (Shake)?",o:["כשיש מיץ הדרים במתכון","כשכל הרכיבים אלכוהוליים ושקופים","כשיש חלבון ביצה","כשרוצים משקה קר במיוחד בלבד"],a:1,exp:"ערבוב שומר על צלילות ומרקם משיי — לכן מרטיני, נגרוני ואולד פאשנד מעורבבים. מיצים, ביצה וחלב דורשים ניעור."},
@@ -892,20 +1225,36 @@ const MODULES = [
    <p><strong>קבלת פנים</strong> — קשר עין וברכה תוך 30 שניות מהתיישבות הלקוח, גם אם אתם עסוקים ("שנייה ואני אצלך" שווה זהב). <strong>ליווי</strong> — קריאת הלקוח: מי רוצה שיחה ומי רוצה שקט, מי מתלבט וזקוק להמלצה. <strong>סגירה</strong> — פרידה אישית שמייצרת לקוח חוזר.</p>
    <h3>מכירה מקצועית</h3>
    <p>המלצה טובה מתחילה בשאלה ("חמוץ-רענן או חזק-מרוכז?") ולא ברשימת מלאי. <strong>Upselling</strong> נכון מציע שדרוג שמשרת את הלקוח ("במרגריטה הזו טקילת 100% אגבה עושה הבדל אמיתי") — לעולם לא דחיפה של הפריט היקר ביותר.</p>
-   <div class="media-ph"><span>🎬</span>כאן ישולב סרטון: סימולציית שירות מול לקוח מתלבט</div>`},
+   <figure class="lfig">
+     <div class="lfig-title">שלושת שלבי המפגש</div>
+     <ol class="lsteps">
+       <li><b>קבלת פנים</b> · קשר עין וברכה תוך 30 שניות, גם כשאתם עסוקים.</li>
+       <li><b>ליווי</b> · קוראים את הלקוח: שיחה או שקט, ומי מתלבט וזקוק להמלצה.</li>
+       <li><b>סגירה</b> · פרידה אישית שמייצרת לקוח חוזר.</li>
+     </ol>
+   </figure>`},
  {t:"שתייה אחראית",sub:"האחריות החוקית והמוסרית של הברמן",html:`
    <h3>זיהוי סימני שכרות</h3>
    <p>דיבור מעורפל או רם מהרגיל, איבוד שיווי משקל, תגובות איטיות, שינוי התנהגות חד. ברמן מקצועי עוקב אחרי קצב השתייה של לקוחותיו — לא רק אחרי ההזמנות.</p>
    <h3>סירוב מקצועי</h3>
    <p>מסרבים בשקט, בגובה העיניים וללא האשמה: "אני לא יכול למזוג לך עוד הערב — אבל אשמח להביא לך מים או משהו לאכול." מציעים חלופות, מערבים אחראי משמרת בעת הצורך, ומוודאים שהלקוח לא נוהג. <strong>בדיקת תעודה מזהה</strong> לכל מי שנראה צעיר — חובה, לא נימוס. מכירת אלכוהול לקטינים אסורה על פי חוק.</p>
-   <div class="media-ph"><span>📷</span>כאן ישולב תרשים: פרוטוקול סירוב הגשה</div>`},
+   <figure class="lfig">
+     <div class="lfig-title">פרוטוקול סירוב הגשה</div>
+     <ol class="lsteps">
+       <li><b>מזהים</b> · דיבור מעורפל או רם, איבוד שיווי משקל, תגובות איטיות, שינוי התנהגות חד.</li>
+       <li><b>מסרבים</b> · בשקט, בגובה העיניים וללא האשמה.</li>
+       <li><b>מציעים חלופה</b> · מים או משהו לאכול.</li>
+       <li><b>מערבים</b> · את אחראי המשמרת בעת הצורך.</li>
+       <li><b>מוודאים</b> · שהלקוח לא נוהג.</li>
+     </ol>
+     <div class="lrule"><b>תעודה מזהה:</b> בודקים לכל מי שנראה צעיר. מכירת אלכוהול לקטינים אסורה על פי חוק.</div>
+   </figure>`},
  {t:"מלאי, עלות כוס ותמחור",sub:"הצד העסקי של הבר",html:`
    <h3>ניהול מלאי</h3>
    <p>עקרון <strong>FIFO — First In, First Out</strong>: הסחורה הישנה נמכרת ראשונה. ספירת מלאי שבועית משווה בין הצריכה בפועל למכירות בקופה — הפער (Variance) חושף שפיכות, מזיגות יתר או חוסרים.</p>
    <h3>עלות כוס (Pour Cost)</h3>
    <p>הנוסחה: <strong>עלות הרכיבים ÷ מחיר המכירה × 100</strong>. דוגמה: קוקטייל שרכיביו עולים 9 ₪ ונמכר ב-45 ₪ — עלות הכוס היא 20%. היעד המקובל בענף: 18%–24%. מכאן נגזר התמחור: מחלקים את עלות הרכיבים ביעד העלות הרצוי ומעגלים למחיר תפריט הגיוני.</p>
-   <p>מזיגת יתר של 5 מ״ל לכוס נשמעת זניחה — אבל על אלף כוסות בחודש זה בקבוק שלם שנעלם. הדיוק בג'יגר הוא כסף.</p>
-   <div class="media-ph"><span>📷</span>כאן תשולב מחשבונית: תרגול חישובי Pour Cost</div>`}
+   <p>מזיגת יתר של 5 מ״ל לכוס נשמעת זניחה — אבל על אלף כוסות בחודש זה בקבוק שלם שנעלם. הדיוק בג'יגר הוא כסף.</p>`}
  ],
  quiz:[
  {q:"אילו מהבאים הם סימני שכרות מובהקים?",o:["בקשת מים מרובה","דיבור מעורפל ואיבוד שיווי משקל","הזמנת קוקטייל ללא אלכוהול","ישיבה ממושכת בבר"],a:1,exp:"דיבור מעורפל, איבוד שיווי משקל, תגובות איטיות ושינוי התנהגות חד — אלו הסימנים שמחייבים עצירת הגשה."},
@@ -1836,18 +2185,20 @@ function simResult(){
 <script>
 /* שכבת אנימציה — עוטפת את הלוגיקה הקיימת בלי לשנות אותה */
 (function(){
-  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* תנועה נעצרת כשהמערכת מבקשת פחות תנועה, וגם במצב נגישות (נבדק בכל פעם, כך שהכפתור עובד מיד) */
+  const RMQ=matchMedia("(prefers-reduced-motion: reduce)");
+  const calm=()=>RMQ.matches||document.documentElement.classList.contains("a11y");
   const AMBER=["#7FE58F","#3FAE5F","#F5F4F2","#BBF7D0"];
-  const canFx=!RM&&typeof gsap!=="undefined";
-  const canPop=!RM&&typeof confetti!=="undefined";
+  const canFx=()=>!calm()&&typeof gsap!=="undefined";
+  const canPop=()=>!calm()&&typeof confetti!=="undefined";
 
   function burst(x,y,n){
-    if(!canPop)return;
+    if(!canPop())return;
     confetti({particleCount:n||36,spread:65,startVelocity:26,scalar:.8,ticks:120,
       origin:{x,y},colors:AMBER,disableForReducedMotion:true});
   }
   function celebrate(){
-    if(!canPop)return;
+    if(!canPop())return;
     const end=Date.now()+900;
     (function frame(){
       confetti({particleCount:5,angle:60,spread:60,origin:{x:0,y:.7},colors:AMBER});
@@ -1857,10 +2208,11 @@ function simResult(){
   }
 
   /* מעברי מסך קולנועיים */
-  if(canFx){
+  if(typeof gsap!=="undefined"){
     const _show=show;
     show=function(id){
       _show(id);
+      if(!canFx())return;
       const scr=document.querySelector("#scr-"+id);
       gsap.fromTo(scr,{opacity:0,y:16},{opacity:1,y:0,duration:.4,ease:"power2.out"});
       const kids=scr.querySelectorAll(".hero-banner,.row-head,.hrow,.sim-card,.mod-head,.lesson-item,.q-card,.sim-target,.quiz-head,.recipe-card,.lesson-body");
@@ -1874,7 +2226,7 @@ function simResult(){
     const q=quizQs()[quiz.i],ok=pick===q.a;
     _answer(pick);
     if(ok)burst(.5,.55,30);
-    else if(canFx)gsap.fromTo(".q-card",{x:0},{x:9,duration:.055,repeat:5,yoyo:true,ease:"none",clearProps:"x"});
+    else if(canFx())gsap.fromTo(".q-card",{x:0},{x:9,duration:.055,repeat:5,yoyo:true,ease:"none",clearProps:"x"});
   };
 
   /* מעבר מבחן = מטח חגיגי */
@@ -1884,7 +2236,7 @@ function simResult(){
     const pass=quiz.practice?quiz.correct===n:Math.round(quiz.correct/n*100)>=80;
     _quizResult();
     if(pass)celebrate();
-    if(canFx)gsap.from(".quiz-result .big",{scale:.4,opacity:0,duration:.6,ease:"back.out(2)"});
+    if(canFx())gsap.from(".quiz-result .big",{scale:.4,opacity:0,duration:.6,ease:"back.out(2)"});
   };
 
   /* מסך ביניים ריאליסטי: ניעור/ערבוב/כתישה לפני התוצאה */
@@ -1910,9 +2262,9 @@ function simResult(){
     const finish=()=>{
       _simResult();
       if(perfect)celebrate();else if(good)burst(.5,.4,50);
-      if(canFx)gsap.from("#simArea .big",{scale:.4,opacity:0,duration:.6,ease:"back.out(2)"});
+      if(canFx())gsap.from("#simArea .big",{scale:.4,opacity:0,duration:.6,ease:"back.out(2)"});
     };
-    if(canFx)prepOverlay(finish);else finish();
+    if(canFx())prepOverlay(finish);else finish();
   };
 
   /* מזיגה: זרם נוזל חי בזמן החזקת הבקבוק */
@@ -2064,11 +2416,326 @@ function simResult(){
     if(b)announceAmount(b);
   });
 
+  /* כפתור מצב נגישות: כבוי כברירת מחדל, הבחירה נשמרת בדפדפן */
+  const A11Y_KEY="bar-academy-a11y";
+  const toggle=document.getElementById("a11yToggle");
+  const setMode=(on,save)=>{
+    document.documentElement.classList.toggle("a11y",on);
+    if(toggle){
+      toggle.setAttribute("aria-pressed",on?"true":"false");
+      toggle.title=on?"כיבוי מצב נגישות":"מצב נגישות";
+    }
+    if(save){try{localStorage.setItem(A11Y_KEY,on?"1":"0");}catch(_){}}
+  };
+  setMode(document.documentElement.classList.contains("a11y"),false);
+  if(toggle)toggle.addEventListener("click",()=>{
+    const on=!document.documentElement.classList.contains("a11y");
+    setMode(on,true);
+    announce(on?"מצב נגישות פעיל":"מצב נגישות כבוי");
+  });
+
   /* הלוגו: גם רווח מוביל לדף הבית, כמו Enter */
   const brand=document.getElementById("brandHome");
   if(brand)brand.addEventListener("keydown",e=>{
     if(e.key===" "||e.key==="Spacebar"){e.preventDefault();brand.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:false}));}
   });
+})();
+</script>
+<!-- =========================================================
+     פס ההזמנות — מראה חדש למסך הסימולטור (שלב 1)
+     פתק הזמנה מודפס, אורח שמזמין ומגיב, וצבעי בר בלילה.
+     עוטף את startSim ו-simResult בלי לשנות את הלוגיקה שלהם.
+========================================================= -->
+<style>
+body.sim-on{
+  --bg:#2A0E12;--bg-deep:#1E090C;--surface:#3A151B;--line:rgba(243,233,226,.16);
+  --amber:#F4C430;--amber-deep:#D9A514;--copper:#D9A514;--cream:#F3E9E2;--muted:#C9A9AA;
+  --green:#8FC79A;--red:#F07A6C;
+  background:var(--bg);font-family:'Rubik','Heebo',sans-serif;
+}
+body.sim-on .topbar{background:rgba(30,9,12,.92)}
+body.sim-on .brand{color:var(--cream)}
+body.sim-on #scr-sim .sim-head h2{font-family:'Frank Ruhl Libre','Heebo',serif;font-weight:900;font-size:1.6rem}
+.sim-rail{position:relative;display:flex;gap:12px;align-items:flex-start;padding-top:14px;margin:6px 0 18px}
+.sim-rail::before{content:"";position:absolute;top:4px;inset-inline:0;height:10px;border-radius:2px;background:linear-gradient(#d7dcde,#7d8486 60%,#5d6365);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#scr-sim .sim-rail .sim-target{
+  position:relative;flex:1.3;margin:0;text-align:start;border:0;border-radius:0;box-shadow:none;
+  background:#FAF7F0;color:#1C1416;padding:14px 14px 26px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+}
+.sim-rail .sim-target.printing{animation:ticketPrint .9s steps(9) both}
+@keyframes ticketPrint{from{transform:translateY(-102%)}to{transform:none}}
+.sim-rail .t-meta{display:flex;justify-content:space-between;font-size:.8rem;color:#5b4f4f;border-bottom:1px dashed #b9aea4;padding-bottom:6px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+#scr-sim .sim-rail .t-label{display:none}
+#scr-sim .sim-rail .t-name{font-family:'Frank Ruhl Libre','Heebo',serif;font-weight:900;font-size:1.6rem;line-height:1.1;color:#1C1416}
+.sim-rail .t-mod{display:inline-block;margin-top:8px;border:2px solid #1C1416;padding:0 8px;font-weight:700;font-size:.9rem}
+.sim-rail .t-mod:empty{display:none}
+.sim-rail .t-stamp{position:absolute;inset-inline-end:10px;bottom:24px;border:3px solid currentColor;color:#B8322A;font:900 1.05rem/1 'Frank Ruhl Libre','Heebo',serif;padding:6px 10px;transform:rotate(-8deg);opacity:0}
+.sim-rail .t-stamp.good{color:#2F6B3F}
+.sim-rail .t-stamp.on{animation:ticketStamp .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes ticketStamp{from{opacity:0;transform:scale(1.8) rotate(-8deg)}to{opacity:.92;transform:scale(1) rotate(-8deg)}}
+.sim-guest{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
+.sim-guest svg{width:80px;height:80px}
+.sim-guest .g-say{background:var(--bg-deep);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 10px;font-size:.88rem;line-height:1.45}
+.sim-guest .g-name{font-size:.8rem;color:var(--muted)}
+body.sim-on #scr-sim .chip{border-radius:6px;background:var(--bg-deep)}
+body.sim-on #scr-sim .q-card{border-radius:8px;box-shadow:none}
+body.sim-on #scr-sim .btn-primary{background:var(--amber);color:#241A00}
+body.sim-on .pour-bar{background:#14060A}
+@media (prefers-reduced-motion:reduce){.sim-rail .sim-target.printing,.sim-rail .t-stamp.on{animation:none;opacity:.92}}
+</style>
+<script>
+(function(){
+  /* גופני הכיוון החדש: נטענים רק כשהקוד הזה רץ, בלי לגעת ב-head */
+  const fl=document.createElement("link");
+  fl.rel="stylesheet";
+  fl.href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;700&display=swap";
+  document.head.appendChild(fl);
+
+  const GUESTS=[
+    {n:"נועה",hair:"#3b2419",skin:"#d9a98a"},
+    {n:"אבי",hair:"#1d1a19",skin:"#b88466"},
+    {n:"מאיה",hair:"#8a4b2a",skin:"#f0c7a8"},
+    {n:"דניאל",hair:"#2b2b2b",skin:"#c99778"},
+    {n:"שירה",hair:"#5a3a22",skin:"#e2b394"}
+  ];
+  const ORDER_LINES=[
+    d=>`${d}, בבקשה. היה יום ארוך.`,
+    d=>`אפשר ${d}? כמו שצריך.`,
+    d=>`שמעתי שאתם עושים ${d} טוב.`,
+    d=>`${d} אחד, ואני לא ממהר.`
+  ];
+  const REACT={
+    5:["בדיוק מה שהזמנתי. תודה.","ישר לתפריט שלי."],
+    4:["טעים מאוד. כמעט מושלם.","טוב מאוד, תודה."],
+    3:["שותה, אבל משהו לא מדויק.","זה בסדר. לא יותר."],
+    2:["אפשר להחליף? זה לא מה שהזמנתי."],
+    1:["סליחה, אני מחזיר את זה."],
+    0:["סליחה, אני מחזיר את זה."]
+  };
+  const STAMP={5:"ישר לתפריט",4:"טוב מאוד",3:"סביר",2:"נשלח חזרה",1:"נשלח חזרה",0:"נשלח חזרה"};
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+  function face(g,mood){
+    const m=mood==="good"?"M34 46q6 5 12 0":mood==="bad"?"M34 49q6-5 12 0":"M35 47h10";
+    return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false"><path d="M8 80q4-22 32-22t32 22z" fill="#5a2a30"/><rect x="33" y="44" width="14" height="14" fill="${g.skin}"/><ellipse cx="40" cy="36" rx="17" ry="20" fill="${g.skin}"/><path d="M22 34q-2-22 18-22t18 22q-6-10-18-10t-18 10z" fill="${g.hair}"/><circle cx="33" cy="38" r="2" fill="#1c1416"/><circle cx="47" cy="38" r="2" fill="#1c1416"/><path d="${m}" stroke="#1c1416" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  /* שפת ההזמנה בבר: UP = מצונן ומסונן בלי קרח, ON THE ROCKS = על קרח */
+  function modifier(r){
+    if(r.ice==="ללא קרח בהגשה")return "UP";
+    if(r.ice==="קוביות קרח"||r.ice==="קובייה גדולה")return "ON THE ROCKS";
+    return "";
+  }
+
+  /* בניית הפס פעם אחת: הכרטיס הקיים (.sim-target) הופך לפתק, ולידו האורח */
+  const scr=document.querySelector("#scr-sim");
+  const target=scr&&scr.querySelector(".sim-target");
+  if(!target)return;
+  const rail=document.createElement("div");
+  rail.className="sim-rail";
+  target.parentNode.insertBefore(rail,target);
+  rail.appendChild(target);
+  target.insertAdjacentHTML("afterbegin",`<div class="t-meta"><span id="tSeat"></span><span id="tTime"></span></div>`);
+  target.insertAdjacentHTML("beforeend",`<span class="t-mod" id="tMod"></span><div class="t-stamp" id="tStamp" aria-hidden="true"></div>`);
+  const guestBox=document.createElement("div");
+  guestBox.className="sim-guest";
+  guestBox.setAttribute("aria-live","polite");
+  rail.appendChild(guestBox);
+
+  let guest=GUESTS[0],orderLine="";
+  function drawGuest(mood,line){
+    guestBox.innerHTML=face(guest,mood)+`<p class="g-say"></p><span class="g-name"></span>`;
+    guestBox.querySelector(".g-say").textContent=line;
+    guestBox.querySelector(".g-name").textContent=guest.n;
+  }
+
+  /* מעבר מסך: הצבעים החדשים רק כשהסימולטור פתוח */
+  const _show=show;
+  show=function(id){_show(id);document.body.classList.toggle("sim-on",id==="sim");};
+
+  const _startSim=startSim;
+  startSim=function(k){
+    _startSim(k);
+    const r=sim.round;if(!r)return;
+    guest=pick(GUESTS);
+    const d=RECIPES[r.key].name;
+    orderLine=pick(ORDER_LINES)(d);
+    const now=new Date();
+    document.querySelector("#tSeat").textContent="בר · מושב "+(1+Math.floor(Math.random()*8));
+    document.querySelector("#tTime").textContent=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    document.querySelector("#tMod").textContent=modifier(r);
+    const st=document.querySelector("#tStamp");st.textContent="";st.className="t-stamp";
+    target.classList.remove("printing");void target.offsetWidth;target.classList.add("printing");
+    drawGuest("",orderLine);
+  };
+
+  const _simResult=simResult;
+  simResult=function(){
+    const s=Math.max(0,Math.min(5,sim.score));
+    _simResult();
+    /* התוצאה עצמה יכולה להתעכב בגלל מסך הניעור, אז מחכים שתופיע */
+    let tries=0;
+    (function wait(){
+      if(!document.querySelector("#simArea .quiz-result")&&tries++<40){setTimeout(wait,100);return;}
+      const st=document.querySelector("#tStamp");
+      st.textContent=STAMP[s];
+      st.className="t-stamp on"+(s>=4?" good":"");
+      drawGuest(s>=4?"good":s>=3?"":"bad",pick(REACT[s]));
+    })();
+  };
+})();
+</script>
+<!-- =========================================================
+     פס ההזמנות — מזיגה לג'יגר עם סקאלה במ״ל
+     כל רכיב שנמדד במ״ל נמזג לג'יגר עם סימונים כל 5 מ״ל, מספרים כל 15 מ״ל
+     וקריאה חיה. החזקה על + או − ממשיכה להוסיף או להוריד מ״ל, כדי לתקן תוך כדי.
+========================================================= -->
+<style>
+.pour-row.has-jig{display:grid;grid-template-columns:minmax(0,1fr) 88px;column-gap:12px;align-items:start}
+.pour-row.has-jig>*{grid-column:1}
+.pour-row.has-jig>.jig{grid-column:2;grid-row:1 / span 6;display:flex;flex-direction:column;align-items:center;gap:2px}
+.jig svg{width:88px;height:150px}
+.jig .j-read{font-family:'Rubik','Heebo',sans-serif;font-weight:700;font-size:1.25rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--cream)}
+.jig .j-read small{font-size:.75rem;font-weight:400;color:var(--muted)}
+.jig .j-liq{transition:y .08s linear,height .08s linear}
+.pour-row.exact .jig .j-cup{stroke:var(--green)}
+@media (prefers-reduced-motion:reduce){.jig .j-liq{transition:none}}
+</style>
+<script>
+(function(){
+  const MAX=90,TOP=14,BOT=136;            /* גובה הסקאלה בג'יגר: 0 מ״ל למטה, 90 מ״ל למעלה */
+  const yOf=ml=>BOT-(BOT-TOP)*ml/MAX;
+  /* רוחב הכוס בגובה y: ג'יגר מתרחב כלפי מעלה */
+  const half=y=>12+(BOT-y)/(BOT-TOP)*12;
+  function jigSVG(i){
+    const ticks=[];
+    for(let ml=5;ml<=MAX;ml+=5){
+      const y=yOf(ml),major=ml%15===0;
+      ticks.push(`<line x1="${40-half(y)}" x2="${40-half(y)+(major?10:5)}" y1="${y}" y2="${y}" stroke="#F3E9E2" stroke-opacity="${major?.85:.45}" stroke-width="${major?1.6:1}"/>`);
+      if(major)ticks.push(`<text x="${40+half(y)+4}" y="${y+4}" font-size="10" fill="#C9A9AA" text-anchor="start" font-family="Rubik,Heebo,sans-serif">${ml}</text>`);
+    }
+    const cup=`M${40-half(TOP)} ${TOP} L${40+half(TOP)} ${TOP} L${40+half(BOT)} ${BOT} L${40-half(BOT)} ${BOT} Z`;
+    return `<svg viewBox="0 0 88 150" aria-hidden="true" focusable="false">
+      <defs><clipPath id="jc${i}"><path d="${cup}"/></clipPath></defs>
+      <path d="M${40-half(BOT)} ${BOT} L${40+half(BOT)} ${BOT} L${40+8} ${BOT+12} L${40-8} ${BOT+12} Z" fill="#8B9294"/>
+      <rect class="j-liq" clip-path="url(#jc${i})" x="0" y="${BOT}" width="88" height="0" fill="#F4C430" fill-opacity=".75"/>
+      <path class="j-cup" d="${cup}" fill="rgba(243,233,226,.06)" stroke="#B9BEC0" stroke-width="2.5"/>
+      ${ticks.join("")}
+    </svg>`;
+  }
+  function setLevel(row,ml){
+    const r=row.querySelector(".j-liq");if(!r)return;
+    const y=yOf(Math.min(MAX,ml));
+    r.setAttribute("y",y);r.setAttribute("height",BOT-y);
+    row.querySelector(".j-read").innerHTML=`${ml} <small>מ״ל</small>`;
+  }
+
+  const _simPourStep=simPourStep;
+  simPourStep=function(){
+    _simPourStep();
+    const r=sim.round;
+    document.querySelectorAll("#simArea .pour-row").forEach(row=>{
+      const i=+row.dataset.i;
+      if(!r.pours[i]||r.pours[i][2]!=="ml")return;
+      row.classList.add("has-jig");
+      const box=document.createElement("div");
+      box.className="jig";
+      box.innerHTML=jigSVG(i)+`<div class="j-read"></div>`;
+      row.appendChild(box);
+      setLevel(row,sim.pourVals[i]||0);
+      /* הכפתור מוזג עכשיו לג'יגר */
+      const hb=row.querySelector(".hold-btn");
+      const t=hb&&[...hb.childNodes].reverse().find(n=>n.nodeType===3&&n.nodeValue.trim());
+      if(t)t.nodeValue=" החזיקו למזיגה לג'יגר";
+      const minus=row.querySelector('.fine[data-d="-1"]'),plus=row.querySelector('.fine[data-d="1"]');
+      if(minus)minus.setAttribute("aria-label","הורדה של 1 מ״ל, החזיקו להוריד עוד");
+      if(plus)plus.setAttribute("aria-label","הוספה של 1 מ״ל, החזיקו להוסיף עוד");
+      /* כל שינוי בכמות (מזיגה, +, −) מתעדכן בג'יגר */
+      new MutationObserver(()=>setLevel(row,sim.pourVals[i]||0))
+        .observe(row.querySelector(".p-cur"),{childList:true,characterData:true,subtree:true});
+    });
+  };
+
+  /* החזקה על + או − ממשיכה לשנות בקצב, כדי לתקן מזיגה תוך כדי */
+  let hold=null,repeated=false;
+  const stop=()=>{if(hold){clearTimeout(hold.t);clearInterval(hold.iv);hold=null;}};
+  document.addEventListener("pointerdown",e=>{
+    const b=e.target.closest("#scr-sim .fine");if(!b)return;
+    stop();repeated=false;
+    b.addEventListener("pointerleave",stop,{once:true});
+    hold={t:setTimeout(()=>{hold.iv=setInterval(()=>{repeated=true;b.click();},70);},350)};
+  });
+  ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,stop,true));
+  /* הלחיצה שנוצרת כשעוזבים אחרי החזקה לא מוסיפה עוד אחד */
+  document.addEventListener("click",e=>{
+    if(e.isTrusted&&repeated&&e.target.closest("#scr-sim .fine")){e.stopImmediatePropagation();e.preventDefault();}
+    if(e.isTrusted)repeated=false;
+  },true);
+})();
+</script>
+<script>
+/* =========================================================
+   נגישות לפי ת"י 5568 / WCAG AA — שכבה שנייה
+   מיקוד במעבר מסך, סימון תשובות לא רק בצבע, תוויות לנקודות
+   המבחן, סימון אנגלית, והצהרת הנגישות.
+   עוטף את הקוד הקיים בלי להחליף אותו.
+   ========================================================= */
+(function(){
+  const root=document.documentElement;
+
+  /* מעבר מסך: המיקוד עובר לכותרת של המסך החדש, כדי שמשתמשי מקלדת וקוראי מסך לא יאבדו את המקום */
+  if(typeof show==="function"){
+    const _show=show;
+    show=function(id){
+      const prev=(typeof cur!=="undefined"&&cur)?cur.screen:null;
+      _show(id);
+      try{
+        if(prev===id)return;
+        const scr=document.getElementById("scr-"+id);if(!scr)return;
+        const h=scr.querySelector("h1,h2");if(!h)return;
+        if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");
+        h.focus({preventScroll:true});
+      }catch(_){}
+    };
+  }
+
+  /* תשובה נכונה ושגויה: סימן ומילים, לא רק צבע (לקוראי מסך תמיד, במסך במצב נגישות) */
+  const markAnswers=()=>{
+    document.querySelectorAll(".q-opt.correct,.q-opt.wrong,.chip.correct,.chip.wrong").forEach(el=>{
+      const ok=el.classList.contains("correct");
+      const want=ok?"✓ נכון":"✗ לא נכון";
+      let m=el.querySelector(":scope > .ans-mark");
+      if(m&&m.textContent===want)return;
+      if(!m){m=document.createElement("span");m.className="ans-mark";el.appendChild(m);}
+      m.textContent=want;
+    });
+  };
+
+  /* נקודות ההתקדמות במבחן: תיאור במילים */
+  const labelDots=()=>{
+    const d=document.getElementById("qDots");if(!d)return;
+    const dots=[...d.children];if(!dots.length)return;
+    const ok=dots.filter(i=>i.classList.contains("ok")).length;
+    const bad=dots.filter(i=>i.classList.contains("bad")).length;
+    const now=dots.findIndex(i=>i.classList.contains("now"));
+    const pos=now>=0?now+1:ok+bad;
+    const txt=`שאלה ${pos} מתוך ${dots.length}. ${ok} נכונות, ${bad} שגויות`;
+    if(d.getAttribute("aria-label")!==txt){d.setAttribute("role","img");d.setAttribute("aria-label",txt);}
+  };
+
+  /* קטעים באנגלית מסומנים כאנגלית, כדי שקורא המסך יבטא אותם נכון */
+  const markEnglish=()=>{
+    document.querySelectorAll(".rc-en:not([lang]),.row-en:not([lang]),.t-en:not([lang])").forEach(el=>el.setAttribute("lang","en"));
+  };
+
+  const run=()=>{try{markAnswers();labelDots();markEnglish();}catch(_){}};
+  new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  run();
+
+  /* הצהרת הנגישות: נפתחת מהקישור בתחתית */
+  const docBtn=document.getElementById("a11yDocBtn");
+  if(docBtn)docBtn.addEventListener("click",()=>{show("a11ydoc");});
 })();
 </script>
 </body>
