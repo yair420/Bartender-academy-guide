@@ -4010,5 +4010,282 @@ html.a11y .fp-beat.tick{animation:none}
   }
 })();
 </script>
+<!-- =========================================================
+     עיצוב "בר בלילה" לכל האפליקציה
+     בורדו של בר בלילה, אבץ, לימון, ונייר תרמי של פתקי הזמנה עם חותמת כחולה.
+     שכבה אחת שמחליפה את המראה: הסרת הבלוק הזה מחזירה את המראה הקודם.
+     לא משנה לוגיקה; עוטף את renderDash בלבד.
+========================================================= -->
+<style id="night-bar">
+:root{
+  --bg:#1F0A0E;--bg-deep:#160709;--surface:#2C1015;--surface-2:#3A151B;
+  --line:rgba(243,233,226,.12);
+  --amber:#F4C430;--amber-deep:#C99A12;--copper:#E0A21B;
+  --cream:#F3E9E2;--muted:#C4A6A6;--green:#8FC79A;--red:#F07A6C;
+  --acc-rgb:244,196,48;--ok-rgb:143,199,154;--acc2-rgb:184,50,42;--on-acc:#241A00;--bg-hero:#2A0E12;
+  --radius:10px;
+  --ff-head:'Rubik','Heebo',sans-serif;--ff-body:'Rubik','Heebo',sans-serif;
+  --ff-display:'Frank Ruhl Libre','Heebo',serif;
+  --zinc:linear-gradient(180deg,#e4e8ea,#9aa1a3 45%,#5d6365);
+  --paper:#F6F5F1;--ink:#17171A;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+}
+
+/* ---------- רקע: מנורה תלויה מעל הבר וגרעין של נייר ---------- */
+body{
+  background-color:var(--bg);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 70% at 50% 120%,rgba(0,0,0,.55),transparent 60%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;
+  top:-28vh;left:50%;width:min(900px,140vw);height:70vh;margin-left:calc(min(900px,140vw) / -2);
+  background:radial-gradient(closest-side,rgba(255,196,96,.20),rgba(255,160,64,.07) 55%,transparent);
+  transform-origin:50% 0;animation:lampSway 9s ease-in-out infinite alternate;
+}
+@keyframes lampSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+/* ההילות הצפות: חמות, בצבעי מנורה */
+body::after{background:radial-gradient(420px 300px at 18% 22%,rgba(255,180,80,.05),transparent 70%),radial-gradient(520px 340px at 82% 78%,rgba(184,50,42,.07),transparent 70%)}
+
+/* ---------- כניסה למסך: עולה מהבר ---------- */
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.screen.active{animation:fadeIn .5s var(--ease-out) both}
+
+/* ---------- סרגל עליון על מסילת אבץ ---------- */
+.topbar{background:rgba(22,7,9,.86);border-bottom:0}
+.topbar::after{content:"";position:absolute;inset-inline:0;bottom:-3px;height:3px;background:var(--zinc);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.brand{font-family:var(--ff-display);font-weight:900;font-size:1.25rem;color:var(--cream);letter-spacing:0;animation:none;text-shadow:none}
+.brand::first-letter{color:var(--amber)}
+.brand small{font-family:var(--ff-body);letter-spacing:.22em;color:var(--muted)}
+.back-btn{border-radius:6px;border-color:rgba(243,233,226,.24)}
+
+/* ---------- כותרות: אות תצוגה עם אופי ---------- */
+.mod-head h2,.lesson-body h2,.quiz-head h2,.sim-head h2,.a11y-doc h2,.quiz-result .big{font-family:var(--ff-display);font-weight:900;letter-spacing:-.01em}
+.mod-head h2,.lesson-body h2{font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.15}
+.lesson-body h3{font-family:var(--ff-display);font-weight:700;font-size:1.3rem;color:var(--amber)}
+.mod-head .eyebrow,.lesson-body .eyebrow,.quiz-head .eyebrow{letter-spacing:.3em;font-weight:500}
+.lesson-body p{color:var(--cream)}
+.row-head{border-bottom:1px solid var(--line);padding-bottom:8px}
+.row-head h2{font-family:var(--ff-display);font-weight:700;font-size:1.4rem;letter-spacing:-.01em}
+.row-en{letter-spacing:.24em}
+.row-arrows button{border-radius:6px;background:transparent}
+
+/* ---------- נייר: פתק ההזמנה, כרטיס תפריט וכרטיס מתכון ---------- */
+/* נייר תרמי לבן של מדפסת בונים, דיו שחור וחותמת כחולה */
+.hero-banner .hb-content,.rc-tile,.recipe-card{
+  --cream:#17171A;--muted:#5E5C63;--line:rgba(23,23,26,.16);
+  --surface:#ECEBE6;--bg-deep:#E4E3DD;--amber:#2340C8;--amber-deep:#142577;--copper:#2340C8;
+  --acc-rgb:35,64,200;--on-acc:#FFFFFF;--green:#1F6B3A;--red:#B8322A;--ok-rgb:31,107,58;
+  color:var(--ink);
+}
+html.a11y .hero-banner .hb-content,html.a11y .rc-tile,html.a11y .recipe-card{--muted:#33323A;--line:rgba(23,23,26,.45)}
+
+/* פתק "המשך ללמוד": תלוי על מסילה ויוצא מהמדפסת */
+.hero-banner{
+  background:none;border:0;box-shadow:none;min-height:0;display:block;overflow:hidden;
+  padding-top:12px;margin-top:26px;border-radius:0;
+  filter:drop-shadow(0 22px 26px rgba(0,0,0,.55));
+}
+.hero-banner::before{content:"";position:absolute;z-index:2;top:0;inset-inline:0;height:12px;border-radius:3px;background:var(--zinc);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.hero-banner .hb-bg{display:none}
+.hero-banner .hb-content{
+  background:var(--paper);padding:20px 22px 40px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
+}
+.hero-banner .hb-content.printing{animation:ticketPrint 1s steps(10) both}
+.hb-content .eyebrow{color:var(--muted);letter-spacing:.16em;font-weight:500;padding-bottom:10px;border-bottom:1px dashed rgba(23,23,26,.3);font-variant-numeric:tabular-nums}
+.hb-content h1{font-family:var(--ff-display);font-weight:900;color:var(--ink);font-size:clamp(1.9rem,7.4vw,2.9rem);line-height:1.08;margin:14px 0 6px}
+.hb-content p{color:var(--muted);font-size:.95rem}
+.hb-progress span{color:var(--ink);font-family:var(--ff-display);font-size:1.15rem}
+.hero-banner .play-btn{border-radius:4px;box-shadow:0 4px 0 #142577;background:var(--amber);color:var(--on-acc)}
+.hero-banner .play-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 #142577}
+.hero-banner .play-btn:active{transform:translateY(4px);box-shadow:0 0 0 #142577}
+.today{border-top:1px dashed rgba(23,23,26,.3)}
+.today-head b{font-family:var(--ff-display);font-size:1.05rem}
+.today-list button{border-radius:4px;background:transparent;border:1.5px solid rgba(23,23,26,.35);font-family:var(--ff-body)}
+
+/* כרטיס קוקטייל: תפריט מודפס */
+.rc-tile{
+  background:var(--paper);border:0;border-radius:3px;
+  box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px rgba(23,23,26,.28),inset 0 0 0 9px var(--paper),inset 0 0 0 10px rgba(23,23,26,.14),0 16px 28px -16px rgba(0,0,0,.85);
+  padding:22px 14px 18px;
+}
+.rc-tile .t-name{font-family:var(--ff-display);font-weight:900;font-size:1.08rem;color:var(--ink)}
+.rc-tile .t-en{color:var(--muted);letter-spacing:.2em}
+.rc-tile:hover{border-color:transparent}
+
+/* כרטיס מתכון */
+.recipe-card{background:var(--paper);border:0;border-radius:4px;box-shadow:0 26px 50px -26px rgba(0,0,0,.9)}
+.recipe-card h4,.recipe-card .rc-head h4{font-family:var(--ff-display);color:var(--ink)}
+.recipe-card .rc-tab[aria-selected="true"]{font-weight:700}
+
+#scr-sim .sim-rail .sim-target{background:var(--paper)}
+
+/* ---------- מדף הבקבוקים: התקדמות במודולים ---------- */
+#shelf{padding-bottom:26px;background:linear-gradient(180deg,#6b4628,#3b2414) bottom 14px left 0/100% 10px no-repeat}
+.mod-tile{background:transparent;border:0;box-shadow:none;border-radius:0;padding:12px 10px 18px;gap:10px}
+.mod-tile .bottle{height:118px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.mod-tile .bottle .body{border-color:rgba(243,233,226,.28);background:linear-gradient(90deg,rgba(243,233,226,.10),rgba(243,233,226,.03) 40%,rgba(243,233,226,.08))}
+.mod-tile .bottle .neck{border-color:rgba(243,233,226,.28)}
+.mod-tile .bottle .liquid::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.55) 0 1.2px,transparent 1.6px) 0 0/10px 14px,
+             radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 1.4px) 5px 7px/12px 18px;
+  animation:bubbles 3.2s linear infinite;opacity:.7;
+}
+@keyframes bubbles{to{background-position:0 -56px,5px -65px}}
+.mod-tile .m-name{font-weight:500;font-size:.82rem}
+.mod-tile .mini-bar{display:none}
+.mod-tile:hover{transform:translateY(-6px);box-shadow:none}
+.mod-tile:hover .bottle{filter:drop-shadow(0 0 18px rgba(var(--acc-rgb),.35)) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+
+/* ---------- מרכז התרגול: עמדות עבודה ---------- */
+.sim-card{position:relative;overflow:hidden;border-radius:var(--radius);background:linear-gradient(160deg,var(--surface-2),var(--surface) 60%);border-color:rgba(243,233,226,.10)}
+.sim-card::before{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:var(--zinc)}
+.sim-card h3{font-family:var(--ff-display);font-weight:700;font-size:1.2rem;color:var(--cream)}
+.sim-card .icon{color:var(--amber)}
+.sim-card button{background:var(--amber);color:var(--on-acc);border:0;border-radius:6px;font-weight:700;box-shadow:0 3px 0 #7d5f05;transition:transform .12s,box-shadow .12s}
+.sim-card button:hover{background:var(--amber);color:var(--on-acc);transform:translateY(-1px)}
+.sim-card button:active{transform:translateY(3px);box-shadow:0 0 0 #7d5f05}
+
+/* ---------- כפתורים: לחיצה שמרגישים ---------- */
+.btn,.continue-btn,.play-btn{border-radius:6px}
+.btn-primary,.continue-btn{background:var(--amber);color:var(--on-acc);box-shadow:0 3px 0 #7d5f05;transition:transform .12s,box-shadow .12s}
+.btn-primary:hover,.continue-btn:hover{filter:none;transform:translateY(-1px);box-shadow:0 4px 0 #7d5f05}
+.btn-primary:active,.continue-btn:active{transform:translateY(3px);box-shadow:0 0 0 #7d5f05}
+.btn-ghost{border-color:rgba(243,233,226,.28)}
+.recipe-card .btn-primary,.recipe-card .sim-practice-btn{box-shadow:none}
+
+/* ---------- רשימת שיעורים: תפריט עם קו נקודות ---------- */
+.lesson-list{gap:0}
+.lesson-item{background:transparent;border:0;border-bottom:1px dashed rgba(243,233,226,.18);border-radius:0;padding:16px 4px;box-shadow:none}
+.lesson-item:hover{transform:none;background:rgba(var(--acc-rgb),.05)}
+.lesson-item .li-title{font-family:var(--ff-display);font-weight:700;font-size:1.08rem}
+.lesson-item .check{border-radius:4px;border-color:rgba(243,233,226,.35);transform:rotate(-4deg)}
+.lesson-item.done .check{background:var(--amber);border-color:var(--amber);color:var(--on-acc)}
+.lesson-item.quiz-item{border-color:rgba(243,233,226,.18)}
+.lesson-item.quiz-item .li-title{color:var(--amber)}
+
+/* ---------- מבחן: תשובות בצורת כרטיסיות עם חותמת ---------- */
+.q-card{border-radius:var(--radius);background:linear-gradient(180deg,var(--surface-2),var(--surface));border-color:rgba(243,233,226,.10)}
+.q-card .q-text{font-family:var(--ff-display);font-weight:700;font-size:1.25rem;line-height:1.4}
+.q-opt{
+  position:relative;border-radius:4px;background:var(--bg-deep);border:1px solid rgba(243,233,226,.14);padding-inline:22px;
+  -webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  transition:transform .15s var(--ease-out),background .2s,border-color .2s;
+}
+.q-opt:hover:not(:disabled){transform:translateX(-3px);border-color:rgba(var(--acc-rgb),.6)}
+.q-opt:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--amber)}
+.q-opt.correct::after,.q-opt.wrong::after{
+  position:absolute;inset-inline-end:16px;top:50%;font:900 1.15rem/1 var(--ff-display);
+  border:2.5px solid currentColor;border-radius:4px;padding:3px 7px;
+  animation:qStamp .38s cubic-bezier(.2,1.6,.4,1) both;
+}
+.q-opt.correct::after{content:"✓";color:var(--green)}
+.q-opt.wrong::after{content:"✗";color:var(--red)}
+.q-opt.wrong{animation:qShake .4s var(--ease-out)}
+@keyframes qStamp{from{opacity:0;transform:translateY(-50%) scale(1.9) rotate(-10deg)}to{opacity:.95;transform:translateY(-50%) scale(1) rotate(-10deg)}}
+@keyframes qShake{0%,100%{transform:none}20%{transform:translateX(7px)}40%{transform:translateX(-6px)}60%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+.q-feedback{border-radius:6px}
+.q-dots i{border-radius:2px;transform:rotate(45deg)}
+html.a11y .q-opt{-webkit-mask:none;mask:none}
+
+/* ---------- התקדמות: נוזל נמזג ---------- */
+.bar{height:10px;border-radius:3px;background:#120507;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.bar>i{border-radius:3px;background:linear-gradient(90deg,var(--amber-deep),var(--amber))}
+.hero-banner .bar{background:#DDDCD5;box-shadow:inset 0 1px 2px rgba(23,23,26,.25)}
+
+/* ---------- ניווט תחתון ותחתית ---------- */
+.bnav{background:rgba(22,7,9,.94)}
+.bnav::before{content:"";position:absolute;top:-3px;inset-inline:0;height:3px;background:var(--zinc)}
+.bnav button{position:relative}
+.bnav button[aria-current="page"]::after{content:"";position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:navDot .35s var(--ease-out)}
+@keyframes navDot{from{transform:scale(0)}to{transform:scale(1)}}
+.foot-link{color:var(--muted)}
+
+/* ---------- הטיה בעכבר (במחשב בלבד) ---------- */
+@media (hover:hover) and (pointer:fine){
+  .rc-tile{transition:transform .25s var(--ease-out),box-shadow .25s}
+  .rc-tile:hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px) rotate(-1deg)}
+}
+
+/* ---------- גלילה: רשימות נחשפות כשהן נכנסות למסך ---------- */
+@supports (animation-timeline:view()){
+  .lesson-item,.lfig,.rv-item,.lingo-row{animation:revealUp linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+}
+@keyframes revealUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- מצב נגישות: בלי רעש רקע ובלי תנועה מיותרת ---------- */
+html.a11y body{background-image:none}
+html.a11y body::before{display:none}
+@media (prefers-reduced-motion:reduce){
+  body::before{animation:none}
+  .hero-banner .hb-content.printing,.q-opt.wrong,.q-opt.correct::after,.q-opt.wrong::after{animation:none}
+  .mod-tile .bottle .liquid::after{animation:none}
+  .lesson-item,.lfig,.rv-item,.lingo-row{animation:none}
+}
+</style>
+<script>
+/* =========================================================
+   בר בלילה: פונטים, צבע לדפדפן בטלפון, פתק שיוצא מהמדפסת,
+   הטיה בעכבר, וקונפטי בצבעי הבר. עוטף את renderDash בלבד.
+========================================================= */
+(function(){
+  const reduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("a11y");
+  const fl=document.createElement("link");
+  fl.rel="stylesheet";
+  fl.href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;600;700;800&display=swap";
+  document.head.appendChild(fl);
+  let tc=document.querySelector('meta[name="theme-color"]');
+  if(!tc){tc=document.createElement("meta");tc.name="theme-color";document.head.appendChild(tc);}
+  tc.content="#1F0A0E";
+
+  /* קונפטי בצבעי הבר: לימון, נייר, בורדו ואבץ */
+  if(typeof window.confetti==="function"){
+    const orig=window.confetti;
+    const NIGHT=["#F4C430","#F6F5F1","#B8322A","#C9CED0","#2340C8"];
+    window.confetti=function(opts){return orig(Object.assign({},opts||{},{colors:NIGHT}));};
+    Object.keys(orig).forEach(k=>{window.confetti[k]=orig[k];});
+  }
+
+  /* הפתק בבאנר יוצא מהמדפסת פעם אחת, בכניסה הראשונה לדף הבית */
+  let printed=false;
+  function printTicket(){
+    if(printed)return;
+    const t=document.querySelector("#scr-dash .hb-content");
+    if(!t)return;
+    printed=true;
+    if(reduce())return;
+    t.classList.add("printing");
+    t.addEventListener("animationend",()=>t.classList.remove("printing"),{once:true});
+  }
+  const _render=window.renderDash;
+  if(typeof _render==="function"){
+    window.renderDash=function(){const out=_render.apply(this,arguments);printTicket();return out;};
+  }
+  printTicket();
+
+  /* הטיה עדינה של כרטיסי התפריט אחרי העכבר */
+  if(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches){
+    document.addEventListener("pointermove",e=>{
+      if(reduce())return;
+      const c=e.target.closest&&e.target.closest(".rc-tile");
+      if(!c)return;
+      const r=c.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      c.style.setProperty("--ry",(x*10).toFixed(2)+"deg");
+      c.style.setProperty("--rx",(-y*10).toFixed(2)+"deg");
+    },{passive:true});
+    document.addEventListener("pointerout",e=>{
+      const c=e.target.closest&&e.target.closest(".rc-tile");
+      if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty("--rx");c.style.removeProperty("--ry");}
+    },{passive:true});
+  }
+})();
+</script>
 </body>
 </html>
