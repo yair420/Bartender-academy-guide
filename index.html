@@ -3503,5 +3503,319 @@ body.shift-on #scr-sim.jolt{animation:jolt .3s linear}
   if(docBtn)docBtn.addEventListener("click",()=>{show("a11ydoc");});
 })();
 </script>
+<!-- =========================================================
+     מאמן מזיגה חופשית (Free Pour)
+     מחזיקים את הבקבוק וסופרים. הפח אטום, כך שלא רואים כמה יוצא
+     עד שעוזבים, ואז רואים כמה מ״ל נמזגו לעומת היעד.
+     קצב אחד לכל הקורס: ספירה ("אחת-ו") = 15 מ״ל, כמו בשיעור טכניקות המזיגה.
+     תרגיל עצמאי: מסך משלו, כרטיס במרכז התרגול ושמירה ב-state.freePour.
+     לא משנה אף פונקציה קיימת, רק עוטף את show כדי לסמן את לשונית התרגול.
+========================================================= -->
+<style>
+.fp-intro{font-size:.9rem;color:var(--muted);margin:12px 0 4px}
+.fp-target-ml{font-family:'Inter','Heebo',sans-serif;font-weight:900;font-size:2.2rem;color:var(--amber);line-height:1.1;font-variant-numeric:tabular-nums}
+.fp-target-ml small{font-size:1rem;font-weight:700}
+.fp-counts{font-size:.9rem;color:var(--cream);margin-top:2px}
+.fp-prog{font-size:.8rem;color:var(--muted);margin-top:4px}
+.fp-mode{display:flex;gap:8px;margin:14px 0 4px}
+.fp-mode button{flex:1;min-height:44px;background:var(--bg-deep);border:1px solid var(--line);border-radius:10px;color:var(--cream);font-family:'Heebo';font-size:.86rem;cursor:pointer;padding:6px 8px;line-height:1.25}
+.fp-mode button small{display:block;color:var(--muted);font-size:.72rem}
+.fp-mode button[aria-pressed="true"]{border-color:var(--amber);background:rgba(127,229,143,.12);color:var(--amber);font-weight:700}
+.fp-stage{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:170px;margin:12px 0 8px;position:relative}
+.fp-stage svg{display:block}
+.fp-bottle{width:64px;height:120px;transform-origin:70% 90%;transition:transform .25s ease;align-self:flex-start}
+.fp-stage.pouring .fp-bottle{transform:rotate(-118deg) translate(18px,-8px)}
+.fp-stream{position:absolute;top:58px;width:5px;height:0;border-radius:3px;background:linear-gradient(180deg,rgba(244,196,48,.95),rgba(244,196,48,.55));left:50%;transform:translateX(-50%);transition:height .12s linear}
+.fp-stage.pouring .fp-stream{height:62px}
+.fp-tin{width:76px;height:96px}
+.fp-beat{position:absolute;top:6px;inset-inline-start:8px;min-width:56px;text-align:center;font-family:'Inter','Heebo',sans-serif;font-weight:900;font-size:2.4rem;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums}
+.fp-beat small{display:block;font-size:.7rem;font-weight:400;color:var(--muted);letter-spacing:.05em}
+.fp-beat.tick{animation:fpBeat .22s ease-out}
+@keyframes fpBeat{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.fp-hold{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;border-radius:14px;border:1px solid var(--amber);background:rgba(127,229,143,.10);color:var(--amber);font-family:'Heebo';font-weight:700;font-size:1.05rem;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fp-hold svg{width:22px;height:22px}
+.fp-hold.on{background:var(--amber);color:#0A1A0F;box-shadow:0 0 22px -4px rgba(127,229,143,.7)}
+.fp-hold:disabled{opacity:.4;cursor:default}
+.fp-hint{font-size:.78rem;color:var(--muted);text-align:center;margin-top:6px}
+.fp-res{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-deep)}
+.fp-verdict{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.fp-verdict .mk{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;flex:none;color:#0A1A0F}
+.fp-res.ok .fp-verdict{color:var(--green)}.fp-res.ok .mk{background:var(--green)}
+.fp-res.near .fp-verdict{color:var(--amber)}.fp-res.near .mk{background:var(--amber)}
+.fp-res.off .fp-verdict{color:var(--red)}.fp-res.off .mk{background:var(--red)}
+.fp-nums{margin-top:6px;font-size:.92rem;font-variant-numeric:tabular-nums}
+.fp-meter{position:relative;height:16px;margin:16px 0 22px;border-radius:99px;background:rgba(245,244,242,.08);border:1px solid var(--line)}
+.fp-meter .fill{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(270deg,var(--amber-deep),var(--amber))}
+.fp-meter .tgt{position:absolute;top:-6px;bottom:-6px;width:3px;margin-inline-start:-1px;background:var(--cream);border-radius:2px}
+.fp-meter .tgt span{position:absolute;top:100%;inset-inline-start:50%;transform:translateX(50%);margin-top:3px;font-size:.7rem;color:var(--cream);white-space:nowrap}
+.fp-tip{font-size:.86rem;color:var(--muted)}
+.fp-res .lesson-nav{margin-top:12px}
+.fp-log{list-style:none;display:grid;gap:4px;margin:10px 0 0;padding:0;font-size:.86rem;font-variant-numeric:tabular-nums}
+.fp-log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.fp-stats{font-size:.82rem;color:var(--muted);margin-top:4px}
+.practice-hub .fp-card:last-child:nth-child(odd){grid-column:1 / -1}
+html.a11y .fp-hold{min-height:72px}
+html.a11y .fp-meter .tgt{width:4px}
+@media (prefers-reduced-motion:reduce){
+  .fp-bottle,.fp-stream{transition:none}
+  .fp-beat.tick{animation:none}
+}
+html.a11y .fp-bottle,html.a11y .fp-stream{transition:none}
+html.a11y .fp-beat.tick{animation:none}
+@media (min-width:1024px){#scr-freepour{max-width:720px;margin-inline:auto}}
+</style>
+<script>
+(function(){
+  const RATE=30;          /* מ״ל לשנייה דרך פקק מזיגה */
+  const BEAT=500;         /* אלפיות שנייה לכל ספירה: 15 מ״ל */
+  const ML_PER_COUNT=RATE*BEAT/1000;
+  const TARGETS=[15,30,45,60];
+  const SET=5;            /* מזיגות בסט, כמו Pour Test */
+  const MIN_HOLD=120;     /* נגיעה קצרה יותר היא לא מזיגה */
+  const MAX_ML=120;       /* הפח מלא: עוצרים לבד */
+  const EXACT=5,NEAR=10;  /* טווחי דיוק במ״ל */
+  const now=()=>(window.performance&&performance.now)?performance.now():Date.now();
+  const sameUp=e=>e.key===" "||e.key==="Enter"||e.key==="Spacebar";
+  const countsTxt=ml=>{const c=ml/ML_PER_COUNT;return c===1?"ספירה אחת":(Number.isInteger(c)?c:c.toFixed(1))+" ספירות";};
+  const ICON_BOTTLE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v3l1.5 2.5V20a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V7.5L10 5z"/><path d="M8.5 12h7"/></svg>';
+
+  function readStats(){
+    const s=typeof state!=="undefined"&&state.freePour&&typeof state.freePour==="object"&&!Array.isArray(state.freePour)?state.freePour:{};
+    return {sets:+s.sets||0,pours:+s.pours||0,exact:+s.exact||0,best:typeof s.best==="number"?s.best:null,guide:s.guide!==false};
+  }
+  function writeStats(st){if(typeof state==="undefined")return;state.freePour=st;try{saveState();}catch(e){}}
+
+  let F=null;
+  const newSet=()=>{
+    const st=readStats();
+    F={i:0,target:0,log:[],guide:st.guide,pouring:false,t0:0,iv:null,lastBeat:0,done:false};
+    nextTarget();
+  };
+  function nextTarget(){
+    const prev=F.target;
+    let t=prev;
+    while(t===prev)t=TARGETS[Math.floor(Math.random()*TARGETS.length)];
+    F.target=t;F.done=false;
+  }
+
+  /* ---------- מסך ---------- */
+  const simScr=document.getElementById("scr-sim");
+  const scr=document.createElement("section");
+  scr.className="screen";scr.id="scr-freepour";scr.setAttribute("aria-labelledby","fpTitle");
+  scr.innerHTML=`
+    <div class="sim-head"><h2 id="fpTitle">מזיגה חופשית</h2></div>
+    <p class="fp-intro">ספירה אחת ("אחת-ו") היא בערך 15 מ״ל. מחזיקים את הכפתור, סופרים בקצב קבוע ועוזבים בסוף הספירה. הפח אטום, אז רואים כמה יצא רק אחרי שעוזבים.</p>
+    <div class="fp-mode" role="group" aria-label="רמת עזרה">
+      <button type="button" data-guide="1">עם ספירה<small>הקצב מוצג בזמן המזיגה</small></button>
+      <button type="button" data-guide="0">בלי עזרה<small>סופרים לבד, כמו בבר</small></button>
+    </div>
+    <div class="sim-target fp-ticket">
+      <div class="t-label">פתק · מזיגה <span id="fpNum"></span> מתוך ${SET}</div>
+      <div class="fp-target-ml"><span id="fpTarget"></span> <small>מ״ל</small></div>
+      <div class="fp-counts" id="fpCounts"></div>
+    </div>
+    <div class="fp-stage" id="fpStage" aria-hidden="true">
+      <div class="fp-beat" id="fpBeat"></div>
+      <svg class="fp-bottle" viewBox="0 0 64 120"><path d="M27 4h10v14l6 10v82a6 6 0 0 1-6 6H27a6 6 0 0 1-6-6V28l6-10z" fill="rgba(245,244,242,.08)" stroke="#B9BEC0" stroke-width="2.5"/><rect x="21.5" y="56" width="21" height="54" fill="#F4C430" fill-opacity=".55"/><rect x="29" y="0" width="6" height="6" rx="1" fill="#8B9294"/><path d="M23 64h18" stroke="#F5F4F2" stroke-opacity=".5"/></svg>
+      <div class="fp-stream"></div>
+      <svg class="fp-tin" viewBox="0 0 76 96"><path d="M6 6h64l-6 86H12z" fill="#8B9294" fill-opacity=".35" stroke="#B9BEC0" stroke-width="2.5"/><path d="M14 18l-2 64" stroke="#F5F4F2" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <button type="button" class="fp-hold" id="fpHold" aria-keyshortcuts="Space Enter">${ICON_BOTTLE}<span>החזיקו למזיגה</span></button>
+    <div class="fp-hint" id="fpHint">אפשר גם להחזיק רווח או Enter</div>
+    <div class="fp-live sr-only" id="fpLive" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></div>
+    <div id="fpArea"></div>`;
+  simScr.parentNode.appendChild(scr);
+  const $f=s=>scr.querySelector(s);
+  const hold=$f("#fpHold"),stage=$f("#fpStage"),beat=$f("#fpBeat"),live=$f("#fpLive");
+  const say=t=>{live.textContent="";setTimeout(()=>{live.textContent=t;},30);};
+
+  /* ---------- כרטיס במרכז התרגול ---------- */
+  const card=document.createElement("div");
+  card.className="sim-card fp-card";
+  card.innerHTML=`
+    <div class="icon">${ICON_BOTTLE.replace('<svg ','<svg class="ic" ')}</div>
+    <div>
+      <h3>מזיגה חופשית</h3>
+      <p>מחזיקים את הבקבוק וסופרים. בסוף כל מזיגה רואים כמה מ״ל יצאו לעומת היעד.</p>
+    </div>
+    <button id="fpOpenBtn">לתרגיל</button>`;
+  const hub=document.getElementById("practiceHub");
+  const dashCards=document.querySelectorAll("#scr-dash .sim-card");
+  if(hub)hub.appendChild(card);
+  else if(dashCards.length)dashCards[dashCards.length-1].after(card);
+  card.querySelector("#fpOpenBtn").addEventListener("click",()=>startFreePour());
+
+  /* ---------- לשונית התרגול בניווט התחתון ---------- */
+  const _show=window.show;
+  window.show=function(id){
+    const out=_show.apply(this,arguments);
+    if(id==="freepour"){
+      const nav=document.getElementById("bnav");
+      if(nav)nav.querySelectorAll("button[data-go]").forEach(b=>{if(b.dataset.go==="practice")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+    }
+    if(id!=="freepour"&&F&&F.pouring)stopPour(true);
+    return out;
+  };
+
+  /* ---------- מצב עזרה ---------- */
+  function paintMode(){
+    scr.querySelectorAll(".fp-mode button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.guide==="1")===F.guide)));
+  }
+  scr.querySelectorAll(".fp-mode button").forEach(b=>b.addEventListener("click",()=>{
+    if(F.pouring)return;
+    F.guide=b.dataset.guide==="1";
+    const st=readStats();st.guide=F.guide;writeStats(st);
+    paintMode();paintTicket();
+  }));
+
+  function paintTicket(){
+    $f("#fpNum").textContent=F.i+1;
+    $f("#fpTarget").textContent=F.target;
+    $f("#fpCounts").textContent=F.guide?countsTxt(F.target):"כמה ספירות? זה עליכם";
+    beat.innerHTML="";
+  }
+
+  function startFreePour(){
+    if(F&&F.pouring)stopPour(true);
+    newSet();
+    paintMode();paintTicket();
+    $f("#fpArea").innerHTML="";
+    hold.disabled=false;
+    show("freepour");
+  }
+  window.startFreePour=startFreePour;
+
+  /* ---------- מזיגה ---------- */
+  const mlOf=ms=>Math.min(MAX_ML,Math.round(ms/1000*RATE));
+  function tick(){
+    if(!F||!F.pouring)return;
+    if(cur.screen!=="freepour"){stopPour(true);return;}
+    const ms=now()-F.t0;
+    if(mlOf(ms)>=MAX_ML){stopPour();return;}
+    if(F.guide){
+      const n=Math.floor(ms/BEAT)+1;
+      if(n!==F.lastBeat){
+        F.lastBeat=n;
+        beat.innerHTML=`${n}<small>ספירה</small>`;
+        beat.classList.remove("tick");void beat.offsetWidth;beat.classList.add("tick");
+      }
+    }
+  }
+  function startPour(){
+    if(!F||F.pouring||F.done||hold.disabled)return;
+    F.pouring=true;F.t0=now();F.lastBeat=0;
+    hold.classList.add("on");stage.classList.add("pouring");
+    $f("#fpArea").innerHTML="";
+    tick();
+    F.iv=setInterval(tick,40);
+  }
+  function stopPour(cancel){
+    if(!F||!F.pouring)return;
+    const ms=now()-F.t0;
+    F.pouring=false;clearInterval(F.iv);F.iv=null;
+    hold.classList.remove("on");stage.classList.remove("pouring");
+    beat.innerHTML="";
+    if(cancel)return;
+    if(ms<MIN_HOLD){
+      $f("#fpArea").innerHTML=`<p class="fp-tip" style="margin-top:10px">זו הייתה נגיעה קצרה. מחזיקים את הכפתור לאורך כל הספירה ועוזבים בסופה.</p>`;
+      say("נגיעה קצרה מדי. החזיקו את הכפתור לאורך הספירה");
+      return;
+    }
+    record(mlOf(ms));
+  }
+
+  hold.addEventListener("pointerdown",e=>{
+    if(e.button!=null&&e.button>0)return;
+    e.preventDefault();
+    try{if(e.pointerId!=null&&hold.setPointerCapture)hold.setPointerCapture(e.pointerId);}catch(_){}
+    startPour();
+  });
+  ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{if(F&&F.pouring&&!F.key)stopPour();}));
+  hold.addEventListener("contextmenu",e=>e.preventDefault());
+  hold.addEventListener("click",e=>e.preventDefault());
+  hold.addEventListener("keydown",e=>{
+    if(!sameUp(e))return;
+    e.preventDefault();
+    if(e.repeat||(F&&F.pouring))return;
+    F.key=true;startPour();
+  });
+  hold.addEventListener("keyup",e=>{
+    if(!sameUp(e))return;
+    e.preventDefault();
+    if(F&&F.key){F.key=false;stopPour();}
+  });
+  hold.addEventListener("blur",()=>{if(F&&F.key){F.key=false;stopPour();}});
+  window.addEventListener("blur",()=>{if(F&&F.pouring){F.key=false;stopPour();}});
+
+  /* ---------- תוצאה של מזיגה ---------- */
+  function judge(ml,t){
+    const d=ml-t,a=Math.abs(d);
+    if(a<=EXACT)return{cls:"ok",mk:"✓",txt:"מדויק"};
+    if(a<=NEAR)return{cls:"near",mk:"~",txt:d>0?"קרוב, קצת יותר מדי":"קרוב, קצת פחות מדי"};
+    return{cls:"off",mk:"!",txt:d>0?"יותר מדי":"פחות מדי"};
+  }
+  function tipFor(ml,t){
+    const d=ml-t;
+    if(Math.abs(d)<=EXACT)return"הקצב שלכם יושב על 15 מ״ל לספירה. שמרו עליו.";
+    const yours=ml/(t/ML_PER_COUNT);
+    if(d<0)return`עזבתם מוקדם: יצאו בערך ${Math.round(yours)} מ״ל לספירה. כנראה הספירה מהירה מדי, נסו "אחת-ו" רגוע ושלם לכל ספירה.`;
+    return`החזקתם יותר מדי: יצאו בערך ${Math.round(yours)} מ״ל לספירה. כנראה הספירה איטית, או שהבקבוק נשאר פתוח אחרי הספירה האחרונה. מיישרים את הבקבוק מיד כשהספירה נגמרת.`;
+  }
+  function record(ml){
+    const t=F.target,d=ml-t,j=judge(ml,t);
+    F.log.push({t,ml,d});F.done=true;hold.disabled=true;
+    const scale=Math.max(90,t,ml);
+    const pct=v=>Math.min(100,v/scale*100).toFixed(1);
+    const last=F.i+1>=SET;
+    $f("#fpArea").innerHTML=`
+      <div class="fp-res ${j.cls}">
+        <div class="fp-verdict"><span class="mk" aria-hidden="true">${j.mk}</span>${j.txt}</div>
+        <div class="fp-nums">מזגתם <b>${ml} מ״ל</b> · היעד ${t} מ״ל · ${d===0?"בדיוק":(Math.abs(d)+" מ״ל "+(d>0?"יותר":"פחות"))}</div>
+        <div class="fp-meter" role="img" aria-label="נמזגו ${ml} מ״ל מתוך יעד של ${t} מ״ל">
+          <div class="fill" style="width:${pct(ml)}%"></div>
+          <div class="tgt" style="inset-inline-start:${pct(t)}%"><span>יעד ${t}</span></div>
+        </div>
+        <p class="fp-tip">${tipFor(ml,t)}</p>
+        <div class="lesson-nav"><button class="btn btn-primary" id="fpNext">${last?"לסיכום הסט":"למזיגה הבאה"}</button></div>
+      </div>`;
+    say(`${j.txt}. מזגתם ${ml} מ״ל, היעד ${t} מ״ל`);
+    const nx=$f("#fpNext");
+    nx.addEventListener("click",()=>{
+      if(last)summary();
+      else{F.i++;nextTarget();paintTicket();$f("#fpArea").innerHTML="";hold.disabled=false;try{hold.focus({preventScroll:true});}catch(_){}}
+    });
+    try{nx.focus({preventScroll:true});}catch(_){}
+  }
+
+  /* ---------- סיכום סט ---------- */
+  function summary(){
+    const n=F.log.length;
+    const avg=Math.round(F.log.reduce((s,x)=>s+Math.abs(x.d),0)/n*10)/10;
+    const exact=F.log.filter(x=>Math.abs(x.d)<=EXACT).length;
+    const st=readStats();
+    st.sets++;st.pours+=n;st.exact+=exact;st.guide=F.guide;
+    let record=false;
+    if(!F.guide&&(st.best==null||avg<st.best)){st.best=avg;record=true;}
+    writeStats(st);
+    const msg=exact===n?"סט מושלם. כל המזיגות בטווח של 5 מ״ל"
+      :exact>=3?"יד יציבה. עוד כמה סטים והקצב נכנס לגוף"
+      :"הספירה עוד לא יושבת. סט נוסף עם הקצב המוצג יעזור";
+    $f("#fpArea").innerHTML=`
+      <div class="quiz-result" style="padding-top:16px">
+        <div class="big ${exact>=3?"pass":"fail"}">${exact}/${n}</div>
+        <p>${msg}</p>
+        <p class="fp-stats">סטייה ממוצעת: ${avg} מ״ל${F.guide?" · עם ספירה מוצגת":" · בלי עזרה"}${record?" · שיא אישי חדש בלי עזרה!":(st.best!=null?` · השיא שלכם בלי עזרה: ${st.best} מ״ל`:"")} · סטים: ${st.sets}</p>
+        <ul class="fp-log" aria-label="המזיגות בסט">${F.log.map((x,i)=>`<li><span>מזיגה ${i+1} · יעד ${x.t}</span><span>${x.ml} מ״ל (${x.d>0?"+":""}${x.d})</span></li>`).join("")}</ul>
+        <div class="lesson-nav">
+          <button class="btn btn-primary" id="fpAgain">סט חדש</button>
+          <button class="btn btn-ghost" id="fpHome">חזרה למדף</button>
+        </div>
+      </div>`;
+    say(`סיכום הסט: ${exact} מתוך ${n} מדויקות. סטייה ממוצעת ${avg} מ״ל`);
+    $f("#fpAgain").addEventListener("click",()=>startFreePour());
+    $f("#fpHome").addEventListener("click",renderDash);
+  }
+})();
+</script>
 </body>
 </html>
