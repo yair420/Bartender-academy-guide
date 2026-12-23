@@ -3697,6 +3697,376 @@ body.shift-on #scr-sim.jolt{animation:jolt .3s linear}
 })();
 </script>
 <!-- =========================================================
+     משחק "בנו את העמדה" (Mise en Place)
+     מסדרים את המסילה (Speed Rail) לפי דוח המכירות: מה שנמכר הכי
+     הרבה עומד הכי קרוב לתחנת הקרח, ומה שלא שייך למסילה הולך ל-Back Bar
+     או למקרר. אחרי סידור נכון, "שליפה עיוורת": התוויות כבות ומוצאים
+     את הבקבוק לפי המקום הקבוע שלו. שלב שלישי: כלים על העמדה או במגירה.
+     תרגיל עצמאי: מסך משלו, כרטיס במרכז התרגול ושמירה ב-state.station.
+     לא משנה אף פונקציה קיימת, רק עוטף את show כדי לסמן את לשונית התרגול.
+========================================================= -->
+<style>
+.st-intro{font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+.st-steps{display:flex;gap:6px;margin:12px 0 6px;flex-wrap:wrap}
+.st-steps button{flex:1;min-width:92px;min-height:44px;background:var(--bg-deep);border:1px solid var(--line);border-radius:10px;color:var(--cream);font-family:var(--ff-body);font-size:.82rem;cursor:pointer;padding:6px 8px;line-height:1.25}
+.st-steps button small{display:block;color:var(--muted);font-size:.7rem}
+.st-steps button[aria-current="step"]{border-color:var(--amber);background:rgba(var(--acc-rgb),.12);color:var(--amber);font-weight:700}
+.st-report{background:var(--paper,#F6F5F1);color:var(--ink,#17171A);border-radius:4px;padding:12px 14px;margin:10px 0 12px;font-size:.86rem;box-shadow:0 6px 18px -8px rgba(0,0,0,.6)}
+.st-report .t{font-weight:800;font-size:.8rem;letter-spacing:.04em;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.st-report ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-variant-numeric:tabular-nums}
+.st-report li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed rgba(23,23,26,.25);padding:3px 0}
+.st-report .note{font-size:.76rem;opacity:.75;margin-top:6px}
+.st-rail-wrap{background:var(--bg-deep);border:1px solid var(--line);border-radius:14px;padding:10px 8px 12px}
+.st-rail-cap{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin:0 4px 6px}
+.st-rail{display:grid;grid-template-columns:54px repeat(var(--n),minmax(0,1fr));gap:5px;align-items:end}
+.st-well{height:104px;border-radius:8px;background:linear-gradient(180deg,rgba(200,225,235,.28),rgba(200,225,235,.08));border:1px solid rgba(200,225,235,.35);display:flex;align-items:center;justify-content:center;text-align:center;font-size:.68rem;color:var(--cream);line-height:1.2;padding:2px}
+.st-slot{position:relative;height:104px;min-height:44px;border:1px dashed rgba(243,233,226,.3);border-radius:14px 14px 6px 6px;background:rgba(245,244,242,.04);color:var(--cream);font-family:var(--ff-body);font-size:.7rem;line-height:1.15;cursor:pointer;padding:22px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;word-break:break-word}
+.st-slot .no{position:absolute;top:4px;inset-inline:0;text-align:center;font-weight:800;font-size:.74rem;color:var(--muted)}
+.st-slot.full{border-style:solid;border-color:var(--amber);background:linear-gradient(180deg,rgba(var(--acc-rgb),.06),rgba(var(--acc-rgb),.22))}
+.st-slot.full .nm{font-weight:700}
+.st-slot.ok{border-color:var(--green)}.st-slot.bad{border-color:var(--red)}
+.st-slot .mk{font-weight:900;font-size:.85rem}
+.st-slot.ok .mk{color:var(--green)}.st-slot.bad .mk{color:var(--red)}
+.st-slot.blind .nm{visibility:hidden}
+.st-slot.hit{box-shadow:0 0 0 3px var(--green) inset}
+.st-slot.miss{animation:stShake .3s ease}
+@keyframes stShake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.st-rail-bar{height:6px;margin:6px 0 0;border-radius:3px;background:var(--zinc,linear-gradient(180deg,#e4e8ea,#9aa1a3 45%,#5d6365))}
+.st-zones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.st-zone{min-height:64px;border:1px dashed rgba(243,233,226,.3);border-radius:12px;background:rgba(245,244,242,.04);color:var(--cream);font-family:var(--ff-body);font-size:.82rem;cursor:pointer;padding:8px;text-align:start;display:flex;flex-direction:column;gap:4px}
+.st-zone b{font-size:.84rem}
+.st-zone small{color:var(--muted);font-size:.72rem}
+.st-zone .chips{display:flex;flex-wrap:wrap;gap:4px}
+.st-zone .chip{background:rgba(var(--acc-rgb),.16);border:1px solid rgba(var(--acc-rgb),.5);border-radius:99px;padding:2px 8px;font-size:.74rem}
+.st-zone .chip.ok{border-color:var(--green)}.st-zone .chip.bad{border-color:var(--red)}
+.st-zone.wide{grid-column:1 / -1}
+.st-tray-t{font-size:.8rem;color:var(--muted);margin:14px 0 6px}
+.st-tray{display:flex;flex-wrap:wrap;gap:6px;min-height:44px}
+.st-item{min-height:44px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface,#2C1015);color:var(--cream);font-family:var(--ff-body);font-size:.86rem;cursor:pointer}
+.st-item[aria-pressed="true"]{border-color:var(--amber);background:var(--amber);color:var(--on-acc);font-weight:700}
+.st-slot:focus-visible,.st-zone:focus-visible,.st-item:focus-visible,.st-steps button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.st-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.st-actions .btn{flex:1;min-height:48px}
+.st-res{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-deep)}
+.st-res h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.st-res.ok h3{color:var(--green)}.st-res.part h3{color:var(--amber)}
+.st-res ul{margin:8px 0 0;padding-inline-start:18px;font-size:.88rem;display:grid;gap:4px}
+.st-rule{font-size:.86rem;color:var(--muted);margin-top:8px}
+.st-ticket{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper,#F6F5F1);color:var(--ink,#17171A);border-radius:4px;padding:10px 14px;margin:10px 0;font-weight:700}
+.st-ticket small{display:block;font-weight:400;font-size:.74rem;opacity:.7}
+.st-ticket .ask{font-family:var(--ff-display,serif);font-size:1.15rem}
+.st-stats{font-size:.82rem;color:var(--muted);margin-top:6px}
+.practice-hub .st-card .icon svg{width:26px;height:26px}
+html.a11y .st-slot{height:120px;font-size:.8rem}
+html.a11y .st-slot.miss{animation:none}
+@media (prefers-reduced-motion:reduce){.st-slot.miss{animation:none}}
+@media (max-width:420px){.st-rail{grid-template-columns:40px repeat(var(--n),minmax(0,1fr));gap:4px}.st-well{font-size:.6rem}}
+@media (min-width:1024px){#scr-station{max-width:720px;margin-inline:auto}}
+</style>
+<script>
+(function(){
+  const GRABS=5;
+  const ICON_RAIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20v-9l1-2V6h2v3l1 2v9"/><path d="M11 20v-8l1-2V7h2v3l1 2v8"/><path d="M17 20v-7l1-2V8h1.5v3l1 2v7"/></svg>';
+
+  /* שלבים. במסילה: מקום 1 הכי קרוב לתחנת הקרח, והסדר לפי המכירות בדוח. */
+  const ROUNDS=[
+    {id:"pub",name:"בר שכונתי",kind:"rail",
+     report:"דוח מכירות לשבוע · מנות",
+     rail:[
+       {n:"וודקה",v:42,drink:"וודקה סודה"},
+       {n:"בורבון",v:31,drink:"בורבון על קרח"},
+       {n:"טקילה",v:24,drink:"שוט טקילה"},
+       {n:"ג'ין",v:17,drink:"ג'ין טוניק"},
+       {n:"רום לבן",v:11,drink:"רום וקולה"}],
+     extra:[
+       {n:"סינגל מאלט 18",zone:"back",why:"בקבוק יקר שנמזג לאט ומוצג לאורח, ולכן הוא על מדף ה-Back Bar ולא במסילה."},
+       {n:"בירה בבקבוק",zone:"fridge",why:"בירה צריכה להישאר קרה, ולכן היא במקרר שמתחת לבר."}]},
+    {id:"cocktail",name:"בר קוקטיילים",kind:"rail",
+     report:"דוח מכירות לשבוע · מנות",
+     rail:[
+       {n:"ג'ין",v:38,drink:"נגרוני"},
+       {n:"רום לבן",v:33,drink:"דאקירי"},
+       {n:"טקילה",v:27,drink:"מרגריטה"},
+       {n:"וודקה",v:21,drink:"קוסמופוליטן"},
+       {n:"טריפל סק",v:19,drink:"סיידקאר"},
+       {n:"בורבון",v:14,drink:"וויסקי סאוור"}],
+     extra:[
+       {n:"קוניאק XO",zone:"back",why:"קוניאק יוקרתי שמוגש נקי ולאט, ולכן הוא על מדף ה-Back Bar."},
+       {n:"פרוסקו פתוח",zone:"fridge",why:"בקבוק מבעבע פתוח נשמר סגור בפקק ובקור, ולכן הוא במקרר."}]},
+    {id:"tools",name:"כלים",kind:"tools",
+     report:"כמה פעמים השתמשו בכל כלי במשמרת",
+     items:[
+       {n:"ג'יגר",v:140,zone:"station",why:"נכנס כמעט לכל משקה, אז הוא ליד הקרח."},
+       {n:"שייקר בוסטון",v:85,zone:"station",why:"כל קוקטייל מנוער עובר בו."},
+       {n:"סטריינר הות'ורן",v:80,zone:"station",why:"הולך יחד עם השייקר בכל ניעור וסינון."},
+       {n:"כף בר",v:40,zone:"station",why:"לערבוב ולשכבות, כמה פעמים בשעה."},
+       {n:"מגרדת לאגוז מוסקט",v:6,zone:"drawer",why:"רק לקישוטים מעטים, שולפים אותה כשצריך."},
+       {n:"פקק לבקבוק מבעבע",v:3,zone:"drawer",why:"משתמשים בו פעם או פעמיים במשמרת, בסגירת בקבוק."}]}
+  ];
+  const ZONE_NAME={back:"Back Bar · מדף התצוגה",fridge:"מקרר מתחת לבר",station:"על העמדה, ליד הקרח",drawer:"במגירה"};
+
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const now=()=>(window.performance&&performance.now)?performance.now():Date.now();
+
+  function readStats(){
+    const s=typeof state!=="undefined"&&state.station&&typeof state.station==="object"&&!Array.isArray(state.station)?state.station:{};
+    const done=s.done&&typeof s.done==="object"&&!Array.isArray(s.done)?s.done:{};
+    return {plays:+s.plays||0,perfect:+s.perfect||0,best:typeof s.best==="number"?s.best:null,done:Object.assign({},done)};
+  }
+  function writeStats(st){if(typeof state==="undefined")return;state.station=st;try{saveState();}catch(e){}}
+
+  /* G: מצב השלב הנוכחי */
+  let G=null;
+  function newRound(ri){
+    const R=ROUNDS[ri];
+    const items=R.kind==="rail"?R.rail.map(x=>({n:x.n,v:x.v,zone:"rail"})).concat(R.extra.map(x=>({n:x.n,zone:x.zone,why:x.why})))
+      :R.items.map(x=>Object.assign({},x));
+    G={ri,R,items:shuffle(items),place:{},sel:null,checked:false,firstWrong:null,phase:"build",grab:null};
+    /* place[n] = "rail:3" / "back" / "fridge" / "station" / "drawer" */
+  }
+  const railOrder=R=>R.rail.slice().sort((a,b)=>b.v-a.v);
+
+  /* ---------- מסך ---------- */
+  const simScr=document.getElementById("scr-sim");
+  const scr=document.createElement("section");
+  scr.className="screen";scr.id="scr-station";scr.setAttribute("aria-labelledby","stTitle");
+  scr.innerHTML=`
+    <div class="sim-head"><h2 id="stTitle">בנו את העמדה</h2></div>
+    <p class="st-intro">לפני המשמרת כל דבר במקום קבוע. מה שנמכר הכי הרבה עומד הכי קרוב לתחנת הקרח, ככה היד מגיעה אליו בלי לחפש. בוחרים פריט ואז לוחצים על המקום שלו.</p>
+    <div class="st-steps" role="group" aria-label="שלבים" id="stSteps"></div>
+    <div id="stBoard"></div>
+    <div class="sr-only" id="stLive" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></div>`;
+  simScr.parentNode.appendChild(scr);
+  const $s=q=>scr.querySelector(q);
+  const live=$s("#stLive");
+  const say=t=>{live.textContent="";setTimeout(()=>{live.textContent=t;},30);};
+
+  /* ---------- כרטיס במרכז התרגול ---------- */
+  const card=document.createElement("div");
+  card.className="sim-card st-card";
+  card.innerHTML=`
+    <div class="icon">${ICON_RAIL.replace('<svg ','<svg class="ic" ')}</div>
+    <div>
+      <h3>בנו את העמדה</h3>
+      <p>מסדרים בקבוקים וכלים מתחת לבר לפי מה שהכי נמכר, ואז מוצאים אותם בלי לקרוא תוויות.</p>
+    </div>
+    <button id="stOpenBtn">למשחק</button>`;
+  const hub=document.getElementById("practiceHub");
+  const dashCards=document.querySelectorAll("#scr-dash .sim-card");
+  if(hub)hub.appendChild(card);
+  else if(dashCards.length)dashCards[dashCards.length-1].after(card);
+  card.querySelector("#stOpenBtn").addEventListener("click",()=>startStation());
+
+  /* ---------- לשונית התרגול בניווט התחתון ---------- */
+  const _show=window.show;
+  window.show=function(id){
+    const out=_show.apply(this,arguments);
+    if(id==="station"){
+      const nav=document.getElementById("bnav");
+      if(nav)nav.querySelectorAll("button[data-go]").forEach(b=>{if(b.dataset.go==="practice")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+    }
+    return out;
+  };
+
+  function paintSteps(){
+    const st=readStats();
+    const box=$s("#stSteps");
+    box.innerHTML=ROUNDS.map((R,i)=>`<button type="button" data-r="${i}"${i===G.ri?' aria-current="step"':""}>שלב ${i+1}: ${R.name}<small>${st.done[R.id]?"✓ הושלם":(R.kind==="rail"?"מסילה":"עמדת כלים")}</small></button>`).join("");
+    box.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{newRound(+b.dataset.r);paint();}));
+  }
+
+  /* ---------- ציור הלוח ---------- */
+  function itemAt(where){return G.items.find(x=>G.place[x.n]===where);}
+  function itemsIn(zone){return G.items.filter(x=>G.place[x.n]===zone);}
+  function correctWhere(x){
+    if(G.R.kind==="rail"&&x.zone==="rail")return"rail:"+(railOrder(G.R).findIndex(r=>r.n===x.n)+1);
+    return x.zone;
+  }
+  const isRight=x=>{const w=G.place[x.n];if(!w)return false;return w===correctWhere(x);};
+
+  function reportHtml(){
+    const R=G.R;
+    const rows=R.kind==="rail"?R.rail:R.items;
+    return `<div class="st-report"><div class="t"><span>${R.name}</span><span>${R.report}</span></div>
+      <ol>${rows.map(x=>`<li><span>${x.n}</span><b>${x.v}</b></li>`).join("")}</ol>
+      ${R.kind==="rail"?`<div class="note">במסילה עומדים רק בקבוקי הבית שבדוח. כל השאר הולך למקום אחר.</div>`:`<div class="note">מה שנוגעים בו כל הזמן נשאר על העמדה. מה שכמעט לא צריך נכנס למגירה.</div>`}</div>`;
+  }
+
+  function slotHtml(i){
+    const w="rail:"+i,x=itemAt(w);
+    const res=G.checked&&x?(isRight(x)?"ok":"bad"):"";
+    const mk=res==="ok"?'<span class="mk" aria-hidden="true">✓</span>':res==="bad"?'<span class="mk" aria-hidden="true">✗</span>':"";
+    const blind=G.phase==="grab";
+    const label=`מקום ${i} במסילה${i===1?", הכי קרוב לקרח":""}: ${blind?"תווית כבויה":(x?x.n+(res==="ok"?", נכון":res==="bad"?", לא במקום":""):"ריק")}`;
+    return `<button type="button" class="st-slot${x?" full":""}${res?" "+res:""}${blind?" blind":""}" data-w="${w}" aria-label="${label}"><span class="no" aria-hidden="true">${i}</span>${mk}<span class="nm" aria-hidden="true">${x?x.n:""}</span></button>`;
+  }
+  function zoneHtml(z,wide){
+    const xs=itemsIn(z);
+    const chips=xs.map(x=>{const r=G.checked?(isRight(x)?"ok":"bad"):"";return `<span class="chip${r?" "+r:""}">${r==="ok"?"✓ ":r==="bad"?"✗ ":""}${x.n}</span>`;}).join("");
+    const label=`${ZONE_NAME[z]}: ${xs.length?xs.map(x=>x.n).join(", "):"ריק"}`;
+    return `<button type="button" class="st-zone${wide?" wide":""}" data-w="${z}" aria-label="${label}"${G.phase==="grab"?" disabled":""}><b>${ZONE_NAME[z]}</b><span class="chips">${chips||"<small>ריק</small>"}</span></button>`;
+  }
+
+  function paint(){
+    paintSteps();
+    const R=G.R,board=$s("#stBoard");
+    let html=reportHtml();
+    if(R.kind==="rail"){
+      const n=R.rail.length;
+      html+=`<div class="st-rail-wrap"><div class="st-rail-cap"><span>תחנת הקרח</span><span>מסילת המהירות (Speed Rail) ←</span></div>
+        <div class="st-rail" style="--n:${n}"><div class="st-well" aria-hidden="true">קרח<br>Ice Well</div>${Array.from({length:n},(_,k)=>slotHtml(k+1)).join("")}</div>
+        <div class="st-rail-bar" aria-hidden="true"></div></div>
+        <div class="st-zones">${zoneHtml("back")}${zoneHtml("fridge")}</div>`;
+    }else{
+      html+=`<div class="st-zones">${zoneHtml("station",true)}${zoneHtml("drawer",true)}</div>`;
+    }
+    if(G.phase==="build"){
+      const tray=G.items.filter(x=>!G.place[x.n]);
+      html+=`<div class="st-tray-t">${tray.length?"מה עוד צריך למקם:":"הכול במקום. אפשר לבדוק."}</div>
+        <div class="st-tray" role="group" aria-label="פריטים למקם">${tray.map(x=>`<button type="button" class="st-item" data-n="${x.n}" aria-pressed="${G.sel===x.n}">${x.n}</button>`).join("")}</div>
+        <div class="st-actions"><button class="btn btn-primary" id="stCheck"${tray.length?" disabled":""}>לבדוק את העמדה</button></div>
+        <div id="stRes"></div>`;
+    }else{
+      html+=`<div id="stGrab"></div>`;
+    }
+    board.innerHTML=html;
+    board.querySelectorAll(".st-item").forEach(b=>b.addEventListener("click",()=>{G.sel=G.sel===b.dataset.n?null:b.dataset.n;paint();focusSel();}));
+    board.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>onSpot(b.dataset.w)));
+    const ck=$s("#stCheck");if(ck)ck.addEventListener("click",check);
+    if(G.phase==="grab")paintGrab();
+  }
+  function focusSel(){const b=G.sel&&scr.querySelector(`.st-item[aria-pressed="true"]`);if(b)try{b.focus({preventScroll:true});}catch(_){}}
+
+  function onSpot(w){
+    if(G.phase==="grab"){if(w.startsWith("rail:"))grabTap(w);return;}
+    if(G.checked)G.checked=false;
+    const there=w.startsWith("rail:")?itemAt(w):null;
+    if(G.sel){
+      const x=G.items.find(i=>i.n===G.sel);
+      if(there)delete G.place[there.n];  /* מקום תפוס: הבקבוק שהיה שם חוזר לרשימה */
+      G.place[x.n]=w;
+      say(`${x.n} ב${w.startsWith("rail:")?"מקום "+w.slice(5)+" במסילה":ZONE_NAME[w]}`);
+      G.sel=null;
+    }else if(there){
+      delete G.place[there.n];say(`${there.n} חזר לרשימה`);
+    }else if(!w.startsWith("rail:")&&itemsIn(w).length){
+      const last=itemsIn(w).pop();delete G.place[last.n];say(`${last.n} חזר לרשימה`);
+    }else{say("קודם בוחרים פריט מהרשימה");return;}
+    paint();
+    const t=scr.querySelector(`[data-w="${w}"]`);if(t)try{t.focus({preventScroll:true});}catch(_){}
+  }
+
+  /* ---------- בדיקה ---------- */
+  function check(){
+    G.checked=true;
+    const wrong=G.items.filter(x=>!isRight(x));
+    if(G.firstWrong==null)G.firstWrong=wrong.length;
+    paint();
+    const R=G.R,res=$s("#stRes");
+    const lines=wrong.map(x=>{
+      const c=correctWhere(x);
+      if(c.startsWith("rail:")){const r=R.rail.find(r=>r.n===x.n);return `<li>${x.n} (${r.v} מנות) שייך למקום ${c.slice(5)} במסילה.</li>`;}
+      if(R.kind==="rail"&&x.zone!=="rail")return `<li>${x.n}: ${x.why}</li>`;
+      return `<li>${x.n} (${x.v} פעמים) ${c==="station"?"שייך לעמדה":"שייך למגירה"}: ${x.why}</li>`;
+    });
+    const rule=R.kind==="rail"?"הכלל: מקום 1, הכי קרוב לקרח, לבקבוק שנמכר הכי הרבה, ומשם לפי הסדר. כל מזיגה מתחילה ליד הקרח, אז הבקבוקים הנפוצים חוסכים הכי הרבה תנועה."
+      :"הכלל: כלי שנוגעים בו בכל משקה נשאר על העמדה ליד הקרח. כלי שכמעט לא צריך במגירה, כדי שלא יפריע.";
+    if(!wrong.length){
+      const st=readStats();st.plays++;if(G.firstWrong===0)st.perfect++;st.done[R.id]=true;writeStats(st);
+      const head=G.firstWrong===0?"עמדה מושלמת כבר בניסיון הראשון":"העמדה מסודרת";
+      const next=R.kind==="rail";
+      res.innerHTML=`<div class="st-res ok"><h3><span aria-hidden="true">✓</span>${head}</h3>
+        <p class="st-rule">${rule}</p>
+        ${next?`<p class="st-rule">עכשיו התוויות כבות. מגיעות ${GRABS} הזמנות, ומוצאים כל בקבוק לפי המקום שלו בלבד, כמו באמצע שירות.</p>`:""}
+        <div class="st-actions">${next?`<button class="btn btn-primary" id="stGo">לשליפה עיוורת</button>`:nextBtn()}</div></div>`;
+      say(head);
+      const go=$s("#stGo");if(go){go.addEventListener("click",startGrab);try{go.focus({preventScroll:true});}catch(_){}}
+      bindNext();
+    }else{
+      res.innerHTML=`<div class="st-res part"><h3><span aria-hidden="true">!</span>${wrong.length} ${wrong.length===1?"פריט לא במקום":"פריטים לא במקום"}</h3>
+        <ul>${lines.join("")}</ul><p class="st-rule">${rule}</p>
+        <div class="st-actions"><button class="btn btn-primary" id="stFix">לתקן</button></div></div>`;
+      say(`${wrong.length} לא במקום. ${wrong.map(x=>x.n).join(", ")}`);
+      const fx=$s("#stFix");
+      fx.addEventListener("click",()=>{wrong.forEach(x=>delete G.place[x.n]);G.checked=false;paint();const f=scr.querySelector(".st-item");if(f)try{f.focus({preventScroll:true});}catch(_){}});
+      try{fx.focus({preventScroll:true});}catch(_){}
+    }
+  }
+  function nextBtn(){
+    return G.ri<ROUNDS.length-1?`<button class="btn btn-primary" id="stNext">לשלב ${G.ri+2}: ${ROUNDS[G.ri+1].name}</button>`
+      :`<button class="btn btn-primary" id="stAgain">לשחק שוב משלב 1</button>`;
+  }
+  function bindNext(){
+    const n=$s("#stNext");if(n)n.addEventListener("click",()=>{newRound(G.ri+1);paint();window.scrollTo&&window.scrollTo({top:0});});
+    const a=$s("#stAgain");if(a)a.addEventListener("click",()=>{newRound(0);paint();window.scrollTo&&window.scrollTo({top:0});});
+  }
+
+  /* ---------- שליפה עיוורת ---------- */
+  function pickGrabs(){
+    /* לפי המכירות: מה שנמכר יותר מוזמן יותר, ובלי אותו בקבוק פעמיים ברצף */
+    const rail=G.R.rail,total=rail.reduce((s,x)=>s+x.v,0),out=[];
+    while(out.length<GRABS){
+      let r=Math.random()*total,p=rail[0];
+      for(const x of rail){r-=x.v;if(r<=0){p=x;break;}}
+      if(out.length&&out[out.length-1].n===p.n)continue;
+      out.push(p);
+    }
+    return out;
+  }
+  function startGrab(){
+    G.phase="grab";G.checked=false;
+    G.grab={list:pickGrabs(),i:0,t0:0,times:[],miss:0};
+    paint();
+  }
+  function paintGrab(){
+    const g=G.grab,box=$s("#stGrab");
+    if(g.i>=g.list.length)return grabDone();
+    const x=g.list[g.i];
+    box.innerHTML=`<div class="st-ticket"><div><small>הזמנה ${g.i+1} מתוך ${g.list.length}</small><span class="ask">${x.drink}</span></div><div>איפה ה${x.n}?</div></div>`;
+    g.t0=now();
+    say(`הזמנה ${g.i+1}: ${x.drink}. איפה ה${x.n}?`);
+  }
+  function grabTap(w){
+    const g=G.grab,x=g.list[g.i];if(!x)return;
+    const want="rail:"+(railOrder(G.R).findIndex(r=>r.n===x.n)+1);
+    const btn=scr.querySelector(`[data-w="${w}"]`);
+    if(w===want){
+      g.times.push((now()-g.t0)/1000);g.i++;
+      if(btn){btn.classList.add("hit");}
+      setTimeout(()=>{paint();const f=scr.querySelector(".st-slot");if(f&&g.i<g.list.length)try{f.focus({preventScroll:true});}catch(_){}},180);
+    }else{
+      g.miss++;
+      const there=itemAt(w);
+      say(`לא, שם עומד ${there?there.n:"משהו אחר"}. נסו שוב`);
+      if(btn){btn.classList.remove("miss");void btn.offsetWidth;btn.classList.add("miss");}
+    }
+  }
+  function grabDone(){
+    const g=G.grab;
+    const avg=Math.round(g.times.reduce((s,t)=>s+t,0)/g.times.length*10)/10;
+    const st=readStats();let rec=false;
+    if(g.miss===0&&(st.best==null||avg<st.best)){st.best=avg;rec=true;}
+    writeStats(st);
+    const msg=g.miss===0?"כל הבקבוקים נשלפו בלי טעות. ככה זה נראה כשהעמדה קבועה":"היד עוד מחפשת. עוד סבב, והמקומות ייכנסו לזיכרון";
+    $s("#stGrab").innerHTML=`<div class="st-res ${g.miss===0?"ok":"part"}"><h3><span aria-hidden="true">${g.miss===0?"✓":"!"}</span>${msg}</h3>
+      <p class="st-stats">זמן ממוצע לשליפה: ${avg} שניות · טעויות: ${g.miss}${rec?" · שיא אישי חדש!":(st.best!=null?` · השיא שלכם: ${st.best} שניות`:"")}</p>
+      <div class="st-actions"><button class="btn" id="stRe">עוד שליפה</button>${nextBtn()}</div></div>`;
+    say(`סיימתם. זמן ממוצע ${avg} שניות, ${g.miss} טעויות`);
+    $s("#stRe").addEventListener("click",startGrab);
+    bindNext();
+    const f=$s("#stNext")||$s("#stAgain");if(f)try{f.focus({preventScroll:true});}catch(_){}
+  }
+
+  function startStation(ri){
+    const st=readStats();
+    if(ri==null){ri=ROUNDS.findIndex(R=>!st.done[R.id]);if(ri<0)ri=0;}
+    newRound(ri);paint();
+    show("station");
+  }
+  window.startStation=startStation;
+})();
+</script>
+<!-- =========================================================
      מאמן מזיגה חופשית (Free Pour)
      מחזיקים את הבקבוק וסופרים. הפח אטום, כך שלא רואים כמה יוצא
      עד שעוזבים, ואז רואים כמה מ״ל נמזגו לעומת היעד.
