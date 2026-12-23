@@ -4489,5 +4489,237 @@ html.a11y body::before{display:none}
   }
 })();
 </script>
+<!-- =========================================================
+     תעודת סיום
+     נפתחת אחרי שכל השיעורים הושלמו וכל המבחנים עברו (80% ומעלה).
+     הלומד מקליד את השם, והוא נשמר רק במכשיר יחד עם ההתקדמות (state.cert).
+     בלוק עצמאי: עוטף את renderDash בלבד, בלי לשנות פונקציות קיימות.
+========================================================= -->
+<style id="cert">
+.cert-card{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,var(--surface-2),var(--surface) 60%)}
+.cert-card .icon{color:var(--amber);display:flex;flex:none}
+.cert-card .icon svg{width:34px;height:34px}
+.cert-card h3{font-family:var(--ff-display);font-weight:700;font-size:1.15rem;color:var(--cream);margin:0 0 2px}
+.cert-card p{font-size:.85rem;color:var(--muted);margin:0}
+.cert-card .cc-body{flex:1;min-width:0}
+.cert-card .cc-bar{height:6px;border-radius:99px;background:rgba(243,233,226,.10);margin-top:8px;overflow:hidden}
+.cert-card .cc-bar i{display:block;height:100%;background:var(--amber);border-radius:99px}
+.cert-card button{flex:none;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--amber);background:transparent;color:var(--amber);font:inherit;font-weight:700;cursor:pointer}
+.cert-card.ready{border-color:rgba(244,196,48,.55)}
+.cert-card.ready button{background:var(--amber);color:var(--on-acc);box-shadow:0 3px 0 #7d5f05}
+.cert-card.ready button:active{transform:translateY(3px);box-shadow:none}
+
+#scr-cert .cert-intro{color:var(--muted);margin:4px 0 16px}
+.cert-left{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+.cert-left li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.cert-left li .cl-name{font-weight:600;color:var(--cream)}
+.cert-left li .cl-state{font-size:.85rem;color:var(--muted)}
+.cert-left li.ok .cl-state{color:var(--green)}
+.cert-left li button{min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--amber);font:inherit;cursor:pointer}
+
+.cert-name{display:grid;gap:6px;margin:0 0 16px}
+.cert-name label{font-weight:600;color:var(--cream)}
+.cert-name input{min-height:48px;padding:0 14px;border-radius:8px;border:1px solid rgba(243,233,226,.3);background:var(--bg-deep);color:var(--cream);font:inherit;font-size:1.05rem}
+.cert-name input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.cert-name small{color:var(--muted);font-size:.82rem}
+
+.cert-paper{position:relative;background:var(--paper,#F6F5F1);color:var(--ink,#17171A);border-radius:4px;padding:34px 26px 26px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.45);
+  background-image:repeating-linear-gradient(0deg,rgba(23,23,26,.025) 0 1px,transparent 1px 4px);border:1px solid rgba(23,23,26,.08)}
+.cert-paper::before{content:"";position:absolute;inset:10px;border:1.5px dashed rgba(23,23,26,.28);border-radius:2px;pointer-events:none}
+.cert-paper .cp-eyebrow{font-size:.78rem;letter-spacing:.28em;color:#5a5a60;margin:0}
+.cert-paper .cp-title{font-family:var(--ff-display);font-weight:900;font-size:clamp(1.9rem,7vw,2.6rem);margin:6px 0 14px;color:var(--ink,#17171A)}
+.cert-paper .cp-to{font-size:.9rem;color:#4a4a50;margin:0}
+.cert-paper .cp-name{font-family:var(--ff-display);font-weight:700;font-size:clamp(1.6rem,6.5vw,2.3rem);margin:6px auto 10px;padding:0 10px 6px;border-bottom:2px solid var(--ink,#17171A);display:inline-block;min-width:60%;word-break:break-word}
+.cert-paper .cp-name.empty{color:#8a8a90;border-bottom-style:dashed;font-weight:500}
+.cert-paper .cp-for{margin:4px 0 16px;font-size:1rem}
+.cert-paper .cp-mods{list-style:none;margin:0 auto 16px;padding:0;max-width:440px;text-align:start;font-size:.88rem;font-variant-numeric:tabular-nums}
+.cert-paper .cp-mods li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted rgba(23,23,26,.35)}
+.cert-paper .cp-mods li b{font-weight:600}
+.cert-paper .cp-date{font-size:.9rem;margin:0 0 14px}
+.cert-paper .cp-stamp{display:inline-block;transform:rotate(-6deg);border:2.5px solid #2340C8;color:#2340C8;border-radius:6px;padding:4px 12px;font-weight:800;letter-spacing:.12em;font-size:.9rem;margin-bottom:14px}
+.cert-paper .cp-note{font-size:.74rem;color:#5a5a60;margin:0;line-height:1.5}
+.cert-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.cert-actions .btn[disabled]{opacity:.5;cursor:not-allowed}
+.cert-hint{font-size:.82rem;color:var(--muted);margin-top:8px}
+@media (min-width:1024px){#scr-cert{max-width:720px;margin-inline:auto}}
+html.a11y .cert-paper{background-image:none}
+html.a11y .cert-paper .cp-stamp{transform:none}
+html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
+@media print{
+  body.cert-print *{visibility:hidden!important}
+  body.cert-print #certPaper,body.cert-print #certPaper *{visibility:visible!important}
+  body.cert-print{background:#fff!important}
+  body.cert-print::before,body.cert-print::after{display:none!important}
+  body.cert-print #certPaper{position:absolute;inset-inline:0;top:0;margin:0 auto;max-width:180mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script>
+(function(){
+  if(typeof MODULES==="undefined"||typeof state==="undefined")return;
+  const NAME_MAX=40;
+  const ICON_CERT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v12H6z"/><path d="M9 7h6M9 10h4"/><circle cx="12" cy="17.5" r="3"/><path d="M10.5 20 9.5 23l2.5-1.2L14.5 23l-1-3"/></svg>';
+  const reduce=()=>(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||document.documentElement.classList.contains("a11y");
+
+  /* ---------- מצב: מה הושלם ומה נשאר ---------- */
+  function readCert(){
+    const c=state.cert&&typeof state.cert==="object"&&!Array.isArray(state.cert)?state.cert:{};
+    return {name:typeof c.name==="string"?c.name.slice(0,NAME_MAX):"",date:typeof c.date==="string"?c.date:null};
+  }
+  function writeCert(c){state.cert=c;try{saveState();}catch(e){}}
+  function progress(){
+    let lessons=0,lessonsDone=0,quizzes=0,quizzesDone=0;
+    const mods=MODULES.map((m,i)=>{
+      const n=m.lessons.length;
+      const done=new Set((state.done[m.id]||[]).filter(x=>Number.isInteger(x)&&x>=0&&x<n)).size;
+      const score=+(state.scores[m.id]||0);
+      const pass=score>=80;
+      lessons+=n;lessonsDone+=done;quizzes++;if(pass)quizzesDone++;
+      return {i,title:m.title,n,done,score,pass,complete:done>=n&&pass};
+    });
+    return {mods,lessons,lessonsDone,quizzes,quizzesDone,complete:mods.every(x=>x.complete)};
+  }
+  /* תעודה שהושגה נשארת, גם אם יתווספו לקורס שיעורים חדשים */
+  function earned(p){
+    const c=readCert();
+    if(p.complete&&!c.date){c.date=new Date().toISOString().slice(0,10);writeCert(c);return {ok:true,fresh:true};}
+    return {ok:p.complete||!!c.date,fresh:false};
+  }
+  const heDate=iso=>{try{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("he-IL",{day:"numeric",month:"long",year:"numeric"});}catch(e){return iso;}};
+  const leftTxt=p=>{
+    const l=p.lessons-p.lessonsDone,q=p.quizzes-p.quizzesDone,parts=[];
+    if(l)parts.push(l===1?"שיעור אחד":l+" שיעורים");
+    if(q)parts.push(q===1?"מבחן אחד":q+" מבחנים");
+    return "נשארו "+parts.join(" ו-");
+  };
+
+  /* ---------- הודעה לקוראי מסך ---------- */
+  const live=document.createElement("div");
+  live.id="certLive";live.setAttribute("aria-live","polite");
+  live.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+  document.body.appendChild(live);
+  const say=t=>{live.textContent="";setTimeout(()=>{live.textContent=t;},30);};
+
+  /* ---------- כרטיס בדף הבית, מתחת למדף המודולים ---------- */
+  function buildCard(){
+    const shelf=document.getElementById("shelf");
+    if(!shelf)return;
+    let card=document.getElementById("certCard");
+    if(!card){
+      card=document.createElement("div");card.id="certCard";card.className="cert-card";
+      shelf.after(card);
+    }
+    const p=progress(),e=earned(p);
+    const pct=Math.round((p.lessonsDone+p.quizzesDone)/(p.lessons+p.quizzes)*100);
+    card.classList.toggle("ready",e.ok);
+    card.innerHTML=`
+      <div class="icon">${ICON_CERT}</div>
+      <div class="cc-body">
+        <h3>תעודת סיום</h3>
+        <p>${e.ok?"סיימתם את כל הקורס. התעודה שלכם מוכנה, עם השם שתבחרו.":leftTxt(p)+". בסוף כל המודולים והמבחנים נפתחת תעודה עם השם שלכם."}</p>
+        ${e.ok?"":`<div class="cc-bar" role="img" aria-label="${pct}% מהדרך לתעודה"><i style="width:${pct}%"></i></div>`}
+      </div>
+      <button type="button" id="certOpenBtn">${e.ok?"לתעודה":"מה נשאר"}</button>`;
+    card.querySelector("#certOpenBtn").addEventListener("click",openCert);
+    if(e.fresh){
+      say("כל הכבוד, סיימתם את הקורס. תעודת הסיום נפתחה");
+      if(!reduce()&&typeof window.confetti==="function"){try{window.confetti({particleCount:140,spread:80,origin:{y:.6}});}catch(_){}}
+    }
+  }
+
+  /* ---------- מסך התעודה ---------- */
+  const simScr=document.getElementById("scr-sim");
+  const scr=document.createElement("section");
+  scr.className="screen";scr.id="scr-cert";scr.setAttribute("aria-labelledby","certTitle");
+  (simScr?simScr.parentNode:document.querySelector("main")||document.body).appendChild(scr);
+  const $c=s=>scr.querySelector(s);
+
+  function openCert(){
+    const p=progress(),e=earned(p);
+    if(!e.ok)renderLocked(p);else renderCert(p);
+    show("cert");
+    const h=$c("#certTitle");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true});}catch(_){}}
+  }
+  window.openCert=openCert;
+
+  function renderLocked(p){
+    scr.innerHTML=`
+      <div class="sim-head"><h2 id="certTitle">תעודת סיום</h2></div>
+      <p class="cert-intro">${leftTxt(p)}. התעודה נפתחת כשכל השיעורים הושלמו וכל מבחני המודולים עברו ב-80% ומעלה.</p>
+      <ul class="cert-left" aria-label="מה נשאר לפי מודול">
+        ${p.mods.map(m=>`<li class="${m.complete?"ok":""}">
+          <div><div class="cl-name">מודול ${m.i+1} · ${m.title}</div>
+          <div class="cl-state">${m.complete?"✓ הושלם":[m.done<m.n?`${m.done} מתוך ${m.n} שיעורים`:"כל השיעורים ✓",m.pass?"מבחן עבר ✓":(m.score?`מבחן: ${m.score}%, צריך 80%`:"מבחן עוד לא עבר")].join(" · ")}</div></div>
+          ${m.complete?"":`<button type="button" data-m="${m.i}">למודול</button>`}
+        </li>`).join("")}
+      </ul>
+      <div class="lesson-nav"><button class="btn btn-ghost" id="certHome">חזרה למדף</button></div>`;
+    scr.querySelectorAll(".cert-left button[data-m]").forEach(b=>b.addEventListener("click",()=>openModule(+b.dataset.m)));
+    $c("#certHome").addEventListener("click",renderDash);
+  }
+
+  function renderCert(p){
+    const c=readCert();
+    scr.innerHTML=`
+      <div class="sim-head"><h2 id="certTitle">תעודת הסיום שלכם</h2></div>
+      <p class="cert-intro">סיימתם את כל המודולים ועברתם את כל המבחנים. כתבו את השם שיופיע על התעודה.</p>
+      <div class="cert-name">
+        <label for="certNameInput">השם על התעודה</label>
+        <input id="certNameInput" type="text" maxlength="${NAME_MAX}" autocomplete="name" aria-describedby="certNameHelp">
+        <small id="certNameHelp">השם נשמר רק במכשיר הזה, יחד עם ההתקדמות שלכם.</small>
+      </div>
+      <article class="cert-paper" id="certPaper" aria-label="תעודת סיום">
+        <p class="cp-eyebrow">קורס ברמנים · שירות מאחורי הבר</p>
+        <h3 class="cp-title">תעודת סיום</h3>
+        <p class="cp-to">התעודה ניתנת ל</p>
+        <div class="cp-name" id="certName"></div>
+        <p class="cp-for">על השלמת כל ${p.mods.length} המודולים של הקורס ומעבר בכל המבחנים</p>
+        <ul class="cp-mods">
+          ${p.mods.map(m=>`<li><span>מודול ${m.i+1} · ${m.title}</span><b>${m.score?m.score+"%":"✓"}</b></li>`).join("")}
+        </ul>
+        <p class="cp-date">הושלם ב-${heDate(c.date||new Date().toISOString().slice(0,10))}</p>
+        <div class="cp-stamp" aria-hidden="true">הקורס הושלם</div>
+        <p class="cp-note">תעודה על סיום הקורס באפליקציה. היא אינה הסמכה מקצועית, רישיון או תעודה מטעם גוף רשמי.</p>
+      </article>
+      <div class="cert-actions">
+        <button class="btn btn-primary" id="certPrint">הדפסה או שמירה כ-PDF</button>
+        <button class="btn btn-ghost" id="certHome">חזרה למדף</button>
+      </div>
+      <p class="cert-hint" id="certPrintHint"></p>`;
+    const inp=$c("#certNameInput"),nameEl=$c("#certName"),btn=$c("#certPrint"),hint=$c("#certPrintHint");
+    inp.value=c.name;
+    let tm=null;
+    function paint(){
+      const v=inp.value.trim();
+      nameEl.textContent=v||"השם שלכם";
+      nameEl.classList.toggle("empty",!v);
+      btn.disabled=!v;
+      hint.textContent=v?"בחלון ההדפסה אפשר לבחור \"שמירה כ-PDF\".":"כתבו שם כדי להדפיס את התעודה.";
+    }
+    inp.addEventListener("input",()=>{
+      paint();
+      clearTimeout(tm);
+      tm=setTimeout(()=>{const cc=readCert();cc.name=inp.value.trim().slice(0,NAME_MAX);writeCert(cc);},300);
+    });
+    inp.addEventListener("change",()=>{clearTimeout(tm);const cc=readCert();cc.name=inp.value.trim().slice(0,NAME_MAX);writeCert(cc);});
+    btn.addEventListener("click",()=>{
+      if(btn.disabled)return;
+      document.body.classList.add("cert-print");
+      const off=()=>{document.body.classList.remove("cert-print");window.removeEventListener("afterprint",off);};
+      window.addEventListener("afterprint",off);
+      try{window.print();}catch(_){}
+      setTimeout(off,1500);
+    });
+    $c("#certHome").addEventListener("click",renderDash);
+    paint();
+  }
+
+  /* ---------- חיבור לדף הבית ---------- */
+  const _render=window.renderDash;
+  if(typeof _render==="function"){
+    window.renderDash=function(){const out=_render.apply(this,arguments);buildCard();return out;};
+  }
+  buildCard();
+})();
+</script>
 </body>
 </html>
