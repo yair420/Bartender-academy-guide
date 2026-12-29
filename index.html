@@ -4269,6 +4269,276 @@ html.a11y .st-slot.miss{animation:none}
 })();
 </script>
 <!-- =========================================================
+     כרטיסיות שינון של שתי דקות (Flashcards)
+     סבב של 6 כרטיסים מתוך המתכונים שכבר בקורס (RECIPES). צד אחד:
+     שם הקוקטייל. הצד השני: מרכיבים וכמויות, כוס, טכניקה וקישוט.
+     אפשר גם הפוך: רואים את המרכיבים ומנחשים איזה קוקטייל זה.
+     "ידעתי / לא ידעתי" מעדכן את אותה חזרה מרווחת של הסימולטור
+     (updateSimStats) לקוקטיילים שיש להם סבב בסימולטור, ולשאר
+     (ללא אלכוהול) משקל משלו ב-state.flash. כרטיס שלא ידעתם חוזר
+     פעם אחת בסוף הסבב. מסך משלו, כרטיס במרכז התרגול.
+     לא משנה אף פונקציה קיימת ולא נוגע בתוכן המתכונים.
+========================================================= -->
+<style>
+.fc-intro{font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+.fc-label{font-size:.8rem;color:var(--muted);margin:14px 0 6px}
+.fc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fc-chip{min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface,#2C1015);color:var(--cream);font-family:var(--ff-body);font-size:.86rem;cursor:pointer;line-height:1.2;text-align:start}
+.fc-chip small{display:block;color:var(--muted);font-size:.7rem}
+.fc-chip[aria-pressed="true"]{border-color:var(--amber);background:var(--amber);color:var(--on-acc);font-weight:700}
+.fc-chip[aria-pressed="true"] small{color:var(--on-acc);opacity:.8}
+.fc-stats{font-size:.82rem;color:var(--muted);margin-top:12px}
+.fc-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.fc-actions .btn{flex:1;min-height:52px;font-size:1rem}
+.fc-yes{background:none;border:2px solid var(--green);color:var(--green)}
+.fc-no{background:none;border:2px solid var(--red);color:var(--red)}
+.fc-yes:hover{background:rgba(var(--ok-rgb),.14)}.fc-no:hover{background:rgba(240,122,108,.12)}
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin:12px 0 6px}
+.fc-bar{height:6px;border-radius:3px;background:var(--bg-deep);overflow:hidden;margin-bottom:12px}
+.fc-bar i{display:block;height:100%;background:var(--amber);width:0;transition:width .3s var(--ease-out,ease)}
+.fc-stage{perspective:1200px}
+.fc-card{display:grid;position:relative;transform-style:preserve-3d;transition:transform .55s var(--ease-out,ease);cursor:pointer}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-face{grid-area:1 / 1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper,#F6F5F1);color:var(--ink,#17171A);border-radius:6px;padding:18px 16px 16px;min-height:250px;box-shadow:0 10px 24px -10px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:8px}
+.fc-back{transform:rotateY(180deg)}
+.fc-face .cat{font-size:.72rem;letter-spacing:.06em;opacity:.65;font-weight:700;display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed rgba(23,23,26,.3);padding-bottom:6px}
+.fc-face .nm{font-family:var(--ff-display,serif);font-weight:900;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.1;margin-top:auto}
+.fc-face .en{font-size:.85rem;opacity:.7;direction:ltr;text-align:right}
+.fc-face .ask{margin-top:auto;font-size:.86rem;color:#2340C8;font-weight:700}
+.fc-face ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-variant-numeric:tabular-nums}
+.fc-face li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(23,23,26,.22);padding:4px 0;font-size:.92rem}
+.fc-face li b{font-weight:700;white-space:nowrap}
+.fc-face .meta{display:grid;gap:2px;font-size:.8rem;opacity:.85;margin-top:4px}
+.fc-face .meta span b{font-weight:700}
+.fc-face .hint{font-size:.78rem;opacity:.7}
+.fc-flip-hint{font-size:.76rem;color:var(--muted);text-align:center;margin-top:8px}
+.fc-res{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-deep)}
+.fc-res h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.fc-res.ok h3{color:var(--green)}.fc-res.part h3{color:var(--amber)}
+.fc-res ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.fc-res li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem;border-bottom:1px dashed var(--line);padding:4px 0}
+.fc-res li .mk{font-weight:900;margin-inline-end:6px}
+.fc-res li.ok .mk{color:var(--green)}.fc-res li.bad .mk{color:var(--red)}
+.fc-res li button{min-height:44px;background:none;border:1px solid var(--amber);color:var(--amber);border-radius:99px;padding:4px 12px;font-family:var(--ff-body);font-size:.8rem;cursor:pointer;white-space:nowrap}
+.fc-chip:focus-visible,.fc-res li button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.practice-hub .fc-card-hub .icon svg{width:26px;height:26px}
+@media (prefers-reduced-motion:reduce){.fc-card{transition:none}.fc-bar i{transition:none}}
+html.a11y .fc-card,html.a11y .fc-card.flipped{transform:none;transition:none}
+html.a11y .fc-back{transform:none}
+html.a11y .fc-face[aria-hidden="true"]{visibility:hidden}
+html.a11y .fc-face{min-height:280px}
+html.a11y .fc-face li{font-size:1rem}
+@media (min-width:1024px){#scr-flash{max-width:640px;margin-inline:auto}}
+</style>
+<script>
+(function(){
+  const SET=6;
+  const ICON_CARDS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v12"/><path d="M7 12h5M7 15.5h3"/></svg>';
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const now=()=>(window.performance&&performance.now)?performance.now():Date.now();
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const simKeys=new Set(SIM_ROUNDS.map(r=>r.key));
+  const cats=[];Object.values(RECIPES).forEach(r=>{if(!cats.includes(r.cat))cats.push(r.cat);});
+  const DECKS=[{id:"due",name:"מה שהכי צריך",sub:"לפי החזרה המרווחת"}]
+    .concat(cats.map(c=>({id:c,name:HE_CAT[c]||c,sub:c})));
+  const DIRS=[{id:"name",name:"שם ← מתכון",sub:"רואים שם, נזכרים במרכיבים"},{id:"recipe",name:"מתכון ← שם",sub:"רואים מרכיבים, מנחשים קוקטייל"}];
+
+  /* ---------- שמירה: state.flash ---------- */
+  const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
+  function readF(){
+    const s=typeof state!=="undefined"&&isObj(state.flash)?state.flash:{};
+    return {sets:+s.sets||0,cards:+s.cards||0,w:Object.assign({},isObj(s.w)?s.w:{}),seen:Object.assign({},isObj(s.seen)?s.seen:{}),
+      deck:DECKS.some(d=>d.id===s.deck)?s.deck:"due",dir:DIRS.some(d=>d.id===s.dir)?s.dir:"name"};
+  }
+  function writeF(f){if(typeof state==="undefined")return;state.flash=f;try{saveState();}catch(e){}}
+  /* משקל גבוה = כדאי לחזור. קוקטיילים של הסימולטור: אותו משקל של הסימולטור */
+  function weight(k,f){
+    if(simKeys.has(k)){const st=state.simStats||{};if(st[k]!=null)return +st[k];}
+    return f.w[k]!=null?+f.w[k]:1;
+  }
+  function pickDeck(deck,f){
+    let keys=Object.keys(RECIPES);
+    if(deck!=="due")keys=keys.filter(k=>RECIPES[k].cat===deck);
+    /* ערבוב לפני מיון: משקל שווה יוצא בסדר אקראי */
+    const ranked=shuffle(keys).sort((a,b)=>weight(b,f)-weight(a,f));
+    return shuffle(ranked.slice(0,SET));
+  }
+
+  /* S: הסבב הנוכחי */
+  let S=null;
+
+  /* ---------- מסך ---------- */
+  const simScr=document.getElementById("scr-sim");
+  const scr=document.createElement("section");
+  scr.className="screen";scr.id="scr-flash";scr.setAttribute("aria-labelledby","fcTitle");
+  scr.innerHTML=`
+    <div class="sim-head"><h2 id="fcTitle">כרטיסיות שינון</h2></div>
+    <p class="fc-intro">שתי דקות של חזרה, בתור או בהפסקה. רואים צד אחד, נזכרים, הופכים ובודקים. מה שלא ידעתם חוזר בסוף הסבב, ויופיע יותר גם בסימולטור.</p>
+    <div id="fcBody"></div>
+    <p class="sr-only" id="fcLive" aria-live="polite"></p>`;
+  simScr.parentNode.appendChild(scr);
+  const $f=q=>scr.querySelector(q);
+  const body=$f("#fcBody"),live=$f("#fcLive");
+  const say=t=>{live.textContent="";setTimeout(()=>{live.textContent=t;},30);};
+  const focus=el=>{if(el)try{el.focus({preventScroll:true});}catch(_){}};
+
+  /* ---------- כרטיס במרכז התרגול ---------- */
+  const card=document.createElement("div");
+  card.className="sim-card fc-card-hub";
+  card.innerHTML=`
+    <div class="icon">${ICON_CARDS}</div>
+    <div>
+      <h3>כרטיסיות שינון</h3>
+      <p>שתי דקות: 6 קוקטיילים מהקורס, שם בצד אחד ומרכיבים וכמויות בצד השני.</p>
+    </div>
+    <button id="fcOpenBtn">לכרטיסיות</button>`;
+  const hub=document.getElementById("practiceHub");
+  const dashCards=document.querySelectorAll("#scr-dash .sim-card");
+  if(hub)hub.appendChild(card);
+  else if(dashCards.length)dashCards[dashCards.length-1].after(card);
+  card.querySelector("#fcOpenBtn").addEventListener("click",()=>startFlash());
+
+  /* ---------- לשונית התרגול בניווט התחתון ---------- */
+  const _show=window.show;
+  window.show=function(id){
+    const out=_show.apply(this,arguments);
+    if(id==="flash"){
+      const nav=document.getElementById("bnav");
+      if(nav)nav.querySelectorAll("button[data-go]").forEach(b=>{if(b.dataset.go==="practice")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+    }
+    return out;
+  };
+
+  /* ---------- מסך בחירה ---------- */
+  function paintSetup(){
+    const f=readF();S=null;
+    const chips=(list,sel,attr)=>list.map(d=>`<button type="button" class="fc-chip" data-${attr}="${esc(d.id)}" aria-pressed="${d.id===sel}">${esc(d.name)}<small>${esc(d.sub)}</small></button>`).join("");
+    body.innerHTML=`
+      <div class="fc-label" id="fcDeckL">אילו קוקטיילים</div>
+      <div class="fc-chips" role="group" aria-labelledby="fcDeckL">${chips(DECKS,f.deck,"deck")}</div>
+      <div class="fc-label" id="fcDirL">איזה צד רואים קודם</div>
+      <div class="fc-chips" role="group" aria-labelledby="fcDirL">${chips(DIRS,f.dir,"dir")}</div>
+      <div class="fc-actions"><button class="btn btn-primary" id="fcStart">להתחיל</button></div>
+      <p class="fc-stats">${f.sets?`סבבים שסיימתם: ${f.sets} · כרטיסים שעברתם: ${f.cards}`:"עוד לא עשיתם סבב. סבב אחד הוא 6 כרטיסים."}</p>`;
+    const pick=(attr,val)=>{const g=readF();g[attr]=val;writeF(g);
+      body.querySelectorAll(`[data-${attr}]`).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===val)));};
+    body.querySelectorAll("[data-deck]").forEach(b=>b.addEventListener("click",()=>pick("deck",b.dataset.deck)));
+    body.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>pick("dir",b.dataset.dir)));
+    $f("#fcStart").addEventListener("click",()=>{const g=readF();startSet(pickDeck(g.deck,g),g.dir);});
+  }
+
+  /* ---------- סבב ---------- */
+  function startSet(keys,dir){
+    S={queue:keys.slice(),total:keys.length,retried:new Set(),first:{},order:keys.slice(),dir,flipped:false,n:0,t0:now()};
+    paintCard();
+    focus($f("#fcFlip"));
+  }
+  function ingsHtml(r,amounts){
+    return `<ul>${r.ings.map(([n,a])=>`<li><span>${esc(n)}</span>${amounts?`<b>${esc(a)}</b>`:""}</li>`).join("")}</ul>`;
+  }
+  function faceHtml(k,side){
+    const r=RECIPES[k],cat=HE_CAT[r.cat]||r.cat;
+    const head=`<div class="cat"><span>${esc(cat)}</span><span>${side==="front"?"צד א'":"צד ב'"}</span></div>`;
+    const nameBlock=`<div class="nm">${esc(r.name)}</div><div class="en">${esc(r.en)}</div>`;
+    const meta=`<div class="meta"><span><b>כוס:</b> ${esc(r.glass)}</span><span><b>קרח:</b> ${esc(r.ice)}</span><span><b>הכנה:</b> ${esc(r.technique)}</span><span><b>קישוט:</b> ${esc(r.garnish)}</span></div>`;
+    if(S.dir==="name"){
+      if(side==="front")return head+nameBlock+`<div class="ask">מה נכנס לכוס, ובאיזו כמות?</div>`;
+      return head+`<div class="nm" style="margin-top:0;font-size:1.3rem">${esc(r.name)}</div>`+ingsHtml(r,true)+meta;
+    }
+    if(side==="front")return head+`<div class="hint">המרכיבים:</div>`+ingsHtml(r,false)+`<div class="meta"><span><b>כוס:</b> ${esc(r.glass)}</span></div><div class="ask">איזה קוקטייל זה?</div>`;
+    return head+nameBlock+ingsHtml(r,true)+`<div class="meta"><span><b>הכנה:</b> ${esc(r.technique)}</span><span><b>קישוט:</b> ${esc(r.garnish)}</span></div>`;
+  }
+  function paintCard(){
+    const k=S.queue[0],r=RECIPES[k];
+    const left=S.queue.length;
+    const pct=Math.round(S.n/(S.n+left)*100);
+    const again=S.retried.has(k);
+    const fl=S.flipped;
+    body.innerHTML=`
+      <div class="fc-top"><span>כרטיס ${S.n+1} · נשארו ${left}${again?" · שוב, בפעם השנייה":""}</span><button type="button" class="fc-chip" id="fcQuit" style="min-height:44px;padding:4px 12px">לסיים</button></div>
+      <div class="fc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="fc-stage"><div class="fc-card${fl?" flipped":""}" id="fcCard">
+        <div class="fc-face fc-front"${fl?' aria-hidden="true" inert':""}>${faceHtml(k,"front")}</div>
+        <div class="fc-face fc-back"${fl?"":' aria-hidden="true" inert'}>${faceHtml(k,"back")}</div>
+      </div></div>
+      <div class="fc-actions">${fl
+        ?`<button class="btn fc-no" id="fcNo"><span aria-hidden="true">✗</span> לא ידעתי</button><button class="btn fc-yes" id="fcYes"><span aria-hidden="true">✓</span> ידעתי</button>`
+        :`<button class="btn btn-primary" id="fcFlip">להפוך את הכרטיס</button>`}</div>
+      ${fl?"":`<p class="fc-flip-hint">אפשר גם ללחוץ על הכרטיס</p>`}`;
+    $f("#fcQuit").addEventListener("click",()=>{if(S.n)finish();else paintSetup();});
+    $f("#fcCard").addEventListener("click",()=>{if(!S.flipped)flip();});
+    if(fl){
+      $f("#fcNo").addEventListener("click",()=>answer(false));
+      $f("#fcYes").addEventListener("click",()=>answer(true));
+    }else $f("#fcFlip").addEventListener("click",flip);
+  }
+  function flip(){
+    if(!S||S.flipped)return;
+    S.flipped=true;paintCard();
+    const r=RECIPES[S.queue[0]];
+    say(S.dir==="name"
+      ?`צד ב'. ${r.name}: ${r.ings.map(([n,a])=>n+" "+a).join(", ")}. כוס: ${r.glass}. ידעתם?`
+      :`צד ב'. זה ${r.name}. ידעתם?`);
+    focus($f("#fcYes"));
+  }
+  function answer(ok){
+    if(!S||!S.flipped)return;
+    const k=S.queue.shift();
+    if(!(k in S.first)){
+      S.first[k]=ok;
+      const f=readF();
+      const sn=Object.assign({ok:0,miss:0},isObj(f.seen[k])?f.seen[k]:{});
+      if(ok)sn.ok++;else sn.miss++;
+      f.seen[k]=sn;f.cards++;
+      /* אותה נוסחה של הסימולטור: ידעתי = חצי משקל, לא ידעתי = פי 1.6 */
+      if(!simKeys.has(k)){
+        const c=f.w[k]!=null?+f.w[k]:1;
+        f.w[k]=ok?Math.max(.15,+(c*.5).toFixed(3)):Math.min(6,+(c*1.6).toFixed(3));
+      }
+      writeF(f);
+      if(simKeys.has(k)){try{updateSimStats(k,ok,false);}catch(e){}}
+    }
+    if(!ok&&!S.retried.has(k)){S.retried.add(k);S.queue.push(k);}
+    S.n++;S.flipped=false;
+    if(!S.queue.length)return finish();
+    paintCard();
+    say(ok?"ידעתם. הכרטיס הבא":"הכרטיס יחזור בסוף הסבב. הכרטיס הבא");
+    focus($f("#fcFlip"));
+  }
+  function finish(){
+    const sec=Math.round((now()-S.t0)/1000);
+    const keys=S.order.filter(k=>k in S.first);
+    const okN=keys.filter(k=>S.first[k]).length;
+    const f=readF();f.sets++;writeF(f);
+    const all=okN===keys.length;
+    const misses=keys.filter(k=>!S.first[k]);
+    const time=sec>=60?`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")} דקות`:`${sec} שניות`;
+    body.innerHTML=`<div class="fc-res ${all?"ok":"part"}">
+      <h3><span aria-hidden="true">${all?"✓":"!"}</span>${all?"ידעתם את כולם":"ידעתם "+okN+" מתוך "+keys.length}</h3>
+      <p class="fc-stats">זמן: ${time}${misses.length?" · מה שלא ידעתם יחזור יותר בכרטיסיות ובסימולטור":""}</p>
+      <ul>${keys.map(k=>{const r=RECIPES[k],ok=S.first[k];
+        return `<li class="${ok?"ok":"bad"}"><span><span class="mk" aria-hidden="true">${ok?"✓":"✗"}</span>${esc(r.name)}<span class="sr-only">${ok?" ידעתם":" לא ידעתם"}</span></span>${!ok&&simKeys.has(k)?`<button type="button" data-sim="${esc(k)}">לתרגל בסימולטור</button>`:""}${!ok&&!simKeys.has(k)?`<button type="button" data-rec="${esc(k)}">לכרטיס המתכון</button>`:""}</li>`;}).join("")}</ul>
+      <div class="fc-actions">${misses.length?`<button class="btn btn-primary" id="fcMiss">רק מה שלא ידעתי</button>`:""}<button class="btn ${misses.length?"btn-ghost":"btn-primary"}" id="fcAgain">עוד סבב</button><button class="btn btn-ghost" id="fcSetup">לבחור קוקטיילים</button></div>
+    </div>`;
+    const dir=S.dir;
+    S=null;
+    say(all?`סיימתם. ידעתם את כל ${keys.length} הכרטיסים`:`סיימתם. ידעתם ${okN} מתוך ${keys.length}`);
+    body.querySelectorAll("[data-sim]").forEach(b=>b.addEventListener("click",()=>startSim(b.dataset.sim)));
+    body.querySelectorAll("[data-rec]").forEach(b=>b.addEventListener("click",()=>openRecipe(b.dataset.rec)));
+    const m=$f("#fcMiss");if(m)m.addEventListener("click",()=>startSet(shuffle(misses),dir));
+    $f("#fcAgain").addEventListener("click",()=>{const g=readF();startSet(pickDeck(g.deck,g),g.dir);});
+    $f("#fcSetup").addEventListener("click",()=>{paintSetup();focus(body.querySelector(".fc-chip"));});
+    focus(m||$f("#fcAgain"));
+  }
+
+  function startFlash(){
+    paintSetup();
+    show("flash");
+  }
+  window.startFlash=startFlash;
+})();
+</script>
+<!-- =========================================================
      מאמן מזיגה חופשית (Free Pour)
      מחזיקים את הבקבוק וסופרים. הפח אטום, כך שלא רואים כמה יוצא
      עד שעוזבים, ואז רואים כמה מ״ל נמזגו לעומת היעד.
