@@ -5089,7 +5089,7 @@ html.a11y body::before{display:none}
   /* קונפטי בצבעי הבר: לימון, נייר, בורדו ואבץ */
   if(typeof window.confetti==="function"){
     const orig=window.confetti;
-    const NIGHT=["#F4C430","#F6F5F1","#B8322A","#C9CED0","#2340C8"];
+    const NIGHT=["#F4C430","#FF5A5F","#4FA3FF","#3DDC84","#B48CFF","#FF8F3D","#2ED3C4","#FF6FAE","#F6F5F1"];
     window.confetti=function(opts){return orig(Object.assign({},opts||{},{colors:NIGHT}));};
     Object.keys(orig).forEach(k=>{window.confetti[k]=orig[k];});
   }
@@ -5359,6 +5359,328 @@ html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
     window.renderDash=function(){const out=_render.apply(this,arguments);buildCard();return out;};
   }
   buildCard();
+})();
+</script>
+<!-- =========================================================
+     "קשת הליקרים": צבע ותלת מימד לכל הקורס
+     כל אזור בקורס מקבל צבע של ליקר מהמדף: קמפרי אדום, אפרול כתום,
+     לימון, שרטרז ירוק, טורקיז, בלו קוראסאו כחול, ויולט וגרנדין ורוד.
+     תנועה בתלת מימד ב-CSS ו-JS פשוט, בלי ספריות חדשות.
+     הכול נכבה במצב נגישות ולמי שביקש פחות תנועה במכשיר.
+     בלוק אחד בסוף הקובץ: הסרתו מחזירה את "בר בלילה" כמו שהיה.
+     לא משנה לוגיקה או תוכן; עוטף את show בלבד.
+========================================================= -->
+<style id="spectrum">
+:root{
+  --c-red:#FF5A5F;--c-red-rgb:255,90,95;
+  --c-orange:#FF8F3D;--c-orange-rgb:255,143,61;
+  --c-lemon:#F4C430;--c-lemon-rgb:244,196,48;
+  --c-green:#3DDC84;--c-green-rgb:61,220,132;
+  --c-teal:#2ED3C4;--c-teal-rgb:46,211,196;
+  --c-blue:#4FA3FF;--c-blue-rgb:79,163,255;
+  --c-violet:#B48CFF;--c-violet-rgb:180,140,255;
+  --c-pink:#FF6FAE;--c-pink-rgb:255,111,174;
+  /* גרסאות "דיו" כהות לטקסט על נייר */
+  --i-red:#B3261E;--i-orange:#A84A00;--i-lemon:#7A5A00;--i-green:#17703F;
+  --i-teal:#0B6E67;--i-blue:#1F45C8;--i-violet:#6A35C9;--i-pink:#A8215B;
+  --spectrum:linear-gradient(270deg,var(--c-red),var(--c-orange),var(--c-lemon),var(--c-green),var(--c-teal),var(--c-blue),var(--c-violet),var(--c-pink));
+  --gx:0;--gy:0;
+}
+
+/* ---------- רקע: שלטי ניאון צבעוניים וקוביות קרח שמסתובבות בחושך ---------- */
+body::after{
+  background:
+    radial-gradient(380px 280px at 12% 18%,rgba(var(--c-red-rgb),.10),transparent 70%),
+    radial-gradient(420px 320px at 88% 40%,rgba(var(--c-blue-rgb),.10),transparent 70%),
+    radial-gradient(460px 300px at 30% 88%,rgba(var(--c-green-rgb),.08),transparent 70%),
+    radial-gradient(300px 240px at 75% 8%,rgba(var(--c-violet-rgb),.08),transparent 70%);
+}
+.ice3d{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:900px;
+  transform:translate3d(calc(var(--gx) * -14px),calc(var(--gy) * -10px),0);transition:transform .4s ease-out}
+.ice3d .cube{position:absolute;width:var(--s);height:var(--s);transform-style:preserve-3d;
+  animation:iceSpin var(--d) linear infinite,iceFloat calc(var(--d) / 2.3) ease-in-out infinite alternate;opacity:.5}
+.ice3d .cube i{position:absolute;inset:0;border:1px solid rgba(var(--g),.55);border-radius:18%;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(var(--g),.10) 55%,rgba(255,255,255,.04));
+  box-shadow:inset 0 0 calc(var(--s) / 3) rgba(var(--g),.35),0 0 calc(var(--s) / 2) rgba(var(--g),.12)}
+.ice3d .cube i:nth-child(1){transform:translateZ(calc(var(--s) / 2))}
+.ice3d .cube i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--s) / 2))}
+.ice3d .cube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s) / 2))}
+.ice3d .cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s) / 2))}
+.ice3d .cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s) / 2))}
+.ice3d .cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s) / 2))}
+.ice3d .c1{--s:58px;--d:34s;--g:var(--c-blue-rgb);top:24%;left:-14px}
+.ice3d .c2{--s:38px;--d:26s;--g:var(--c-pink-rgb);top:58%;right:-6px;animation-direction:reverse,alternate}
+.ice3d .c3{--s:46px;--d:40s;--g:var(--c-green-rgb);bottom:9%;left:38%}
+@keyframes iceSpin{from{rotate:1 1 0 0deg}to{rotate:1 1 0 360deg}}
+@keyframes iceFloat{from{translate:0 0}to{translate:10px -34px}}
+@media (min-width:900px){.ice3d .c1{left:6%}.ice3d .c2{right:8%}}
+
+/* ---------- סרגל עליון: פס צבעי ליקרים במקום אבץ ---------- */
+.topbar::after{height:3px;background:var(--spectrum);background-size:200% 100%;animation:spectrumRun 14s linear infinite;box-shadow:0 0 12px rgba(var(--c-violet-rgb),.35)}
+@keyframes spectrumRun{to{background-position:-200% 0}}
+.bnav::before{background:var(--spectrum);background-size:200% 100%;animation:spectrumRun 14s linear infinite}
+
+/* ---------- מעבר מסך בתלת מימד: המסך מסתובב אל הבר ---------- */
+.screen.active{animation:screen3d .6s var(--ease-out) both;transform-origin:50% 0}
+@keyframes screen3d{from{opacity:0;transform:perspective(1300px) rotateX(9deg) translate3d(0,26px,-60px)}to{opacity:1;transform:none}}
+
+/* ---------- התקדמות: נוזל בכל צבעי המדף ---------- */
+.bar>i{background:var(--spectrum)}
+.hero-banner .bar>i{background:linear-gradient(270deg,var(--i-red),var(--i-orange),var(--i-green),var(--i-blue),var(--i-violet))}
+
+/* ---------- פתק "המשך ללמוד": תלוי על המסילה, מתנדנד ונוטה עם הטלפון ---------- */
+.hero-banner{transform:perspective(1000px) rotateX(calc(var(--gy) * 4deg)) rotateY(calc(var(--gx) * -6deg));transform-origin:50% 0;transition:transform .35s ease-out}
+.hero-banner .hb-content{transform-origin:50% 0;animation:ticketHang 7s ease-in-out infinite alternate}
+@keyframes ticketHang{from{transform:perspective(900px) rotateX(3deg) rotateY(-1.2deg)}to{transform:perspective(900px) rotateX(-1.5deg) rotateY(1.2deg)}}
+.hero-banner::before{background:var(--zinc)}
+.hb-content .eyebrow{border-bottom-style:solid;border-bottom-width:3px;border-image:linear-gradient(270deg,var(--i-red),var(--i-orange),var(--i-lemon),var(--i-green),var(--i-blue),var(--i-violet)) 1}
+
+/* ---------- מדף הבקבוקים: כל מודול בצבע ליקר משלו ---------- */
+#shelf{counter-reset:mod}
+#shelf .mod-tile{counter-increment:mod}
+#shelf .mod-tile:nth-child(6n+1){--liq:var(--c-red);--liq-rgb:var(--c-red-rgb)}
+#shelf .mod-tile:nth-child(6n+2){--liq:var(--c-orange);--liq-rgb:var(--c-orange-rgb)}
+#shelf .mod-tile:nth-child(6n+3){--liq:var(--c-green);--liq-rgb:var(--c-green-rgb)}
+#shelf .mod-tile:nth-child(6n+4){--liq:var(--c-blue);--liq-rgb:var(--c-blue-rgb)}
+#shelf .mod-tile:nth-child(6n+5){--liq:var(--c-violet);--liq-rgb:var(--c-violet-rgb)}
+#shelf .mod-tile:nth-child(6n+6){--liq:var(--c-pink);--liq-rgb:var(--c-pink-rgb)}
+#shelf .mod-tile .bottle{
+  filter:drop-shadow(0 0 14px rgba(var(--liq-rgb),.28)) drop-shadow(0 8px 10px rgba(0,0,0,.6));
+  transform-origin:50% 100%;animation:bottleTurn 6s ease-in-out infinite alternate;
+}
+#shelf .mod-tile:nth-child(2n) .bottle{animation-delay:-2s}
+#shelf .mod-tile:nth-child(3n) .bottle{animation-delay:-4s}
+@keyframes bottleTurn{from{transform:perspective(420px) rotateY(-16deg)}to{transform:perspective(420px) rotateY(16deg)}}
+#shelf .mod-tile .bottle .body{border-color:rgba(var(--liq-rgb),.55);background:linear-gradient(90deg,rgba(var(--liq-rgb),.22),rgba(var(--liq-rgb),.05) 42%,rgba(var(--liq-rgb),.16))}
+#shelf .mod-tile .bottle .neck{border-color:rgba(var(--liq-rgb),.55);background:rgba(var(--liq-rgb),.14);box-shadow:inset 0 5px 0 var(--liq)}
+#shelf .mod-tile .bottle .liquid{background:linear-gradient(180deg,var(--liq),color-mix(in srgb,var(--liq) 60%,#000))}
+#shelf .mod-tile .bottle .liquid::before{background:var(--liq)}
+#shelf .mod-tile .bottle .body::before{
+  content:counter(mod);position:absolute;z-index:1;inset-inline:6px;top:30%;height:26px;border-radius:3px;
+  background:var(--liq);color:#1A0A0D;font:900 .95rem/26px var(--ff-display);text-align:center;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 2px 6px rgba(0,0,0,.35);
+}
+#shelf .mod-tile:hover .bottle,#shelf .mod-tile:focus-visible .bottle{animation:none;transform:perspective(420px) rotateY(22deg) rotateZ(-5deg);filter:drop-shadow(0 0 22px rgba(var(--liq-rgb),.6)) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+#shelf .mod-tile:active .bottle{animation:none;transform:perspective(420px) rotateY(28deg) rotateZ(-16deg)}
+#shelf .mod-tile .m-pct{color:var(--liq)}
+
+/* ---------- שורות הקוקטיילים: צבע לכל קטגוריה וקרוסלה בתלת מימד ---------- */
+#cocktailRows>:nth-child(1),#cocktailRows>:nth-child(2){--cat:var(--c-red);--cat-rgb:var(--c-red-rgb);--cat-ink:var(--i-red)}
+#cocktailRows>:nth-child(3),#cocktailRows>:nth-child(4){--cat:var(--c-blue);--cat-rgb:var(--c-blue-rgb);--cat-ink:var(--i-blue)}
+#cocktailRows>:nth-child(5),#cocktailRows>:nth-child(6){--cat:var(--c-green);--cat-rgb:var(--c-green-rgb);--cat-ink:var(--i-green)}
+#cocktailRows>:nth-child(7),#cocktailRows>:nth-child(8){--cat:var(--c-teal);--cat-rgb:var(--c-teal-rgb);--cat-ink:var(--i-teal)}
+#cocktailRows>:nth-child(n+9){--cat:var(--c-violet);--cat-rgb:var(--c-violet-rgb);--cat-ink:var(--i-violet)}
+#cocktailRows .row-head{border-bottom-color:rgba(var(--cat-rgb),.35)}
+#cocktailRows .row-head h2::before,#scr-dash>.row-head h2::before{
+  content:"";display:inline-block;width:10px;height:10px;margin-inline-end:10px;border-radius:50%;vertical-align:.12em;
+  background:var(--cat,var(--c-lemon));box-shadow:0 0 10px var(--cat,var(--c-lemon)),0 0 2px #fff inset;
+}
+#scr-dash>.row-head h2::before{background:conic-gradient(var(--c-red),var(--c-orange),var(--c-lemon),var(--c-green),var(--c-blue),var(--c-violet),var(--c-red));box-shadow:0 0 10px rgba(var(--c-violet-rgb),.6)}
+#cocktailRows .row-en{color:var(--cat)}
+#cocktailRows .rc-tile{position:relative;overflow:hidden;--amber:var(--cat-ink);--acc-rgb:var(--cat-rgb)}
+#cocktailRows .rc-tile::before{content:"";position:absolute;top:0;inset-inline:0;height:7px;background:var(--cat)}
+#cocktailRows .rc-tile .t-ic{color:var(--cat-ink)}
+#cocktailRows .rc-tile .t-en{color:var(--cat-ink)}
+@supports (animation-timeline:view(inline)){
+  #cocktailRows .hrow{perspective:760px}
+  #cocktailRows .rc-tile{animation:coverflow linear both;animation-timeline:view(inline);animation-range:cover 0% cover 100%}
+}
+@keyframes coverflow{
+  0%{rotate:y -28deg;scale:.88;opacity:.6}
+  28%,72%{rotate:y 0deg;scale:1;opacity:1}
+  100%{rotate:y 28deg;scale:.88;opacity:.6}
+}
+
+/* ---------- מרכז התרגול: כל עמדה בצבע משלה, מטבע שמסתובב וכרטיס שנלחץ פנימה ---------- */
+/* כל כרטיס בצבע של מסך התרגול שלו; כרטיס חדש שעוד לא קיבל צבע יוצא כחול */
+.practice-hub .sim-card{--amber:var(--c-blue);--acc-rgb:var(--c-blue-rgb)}
+.practice-hub .sim-card:has(#simOpenBtn){--amber:var(--c-lemon);--acc-rgb:var(--c-lemon-rgb)}
+.practice-hub .sim-card.rush-card{--amber:var(--c-red);--acc-rgb:var(--c-red-rgb)}
+.practice-hub .sim-card.st-card{--amber:var(--c-green);--acc-rgb:var(--c-green-rgb)}
+.practice-hub .sim-card.fc-card-hub{--amber:var(--c-violet);--acc-rgb:var(--c-violet-rgb)}
+.practice-hub .sim-card.fp-card{--amber:var(--c-orange);--acc-rgb:var(--c-orange-rgb)}
+.practice-hub .sim-card{
+  --on-acc:#1A0A0D;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(var(--acc-rgb),.16),transparent 55%),linear-gradient(160deg,var(--surface-2),var(--surface) 60%);
+  border-color:rgba(var(--acc-rgb),.22);
+  transform:perspective(900px) rotateX(0deg) translateZ(0);transition:transform .3s var(--ease-out),box-shadow .3s,border-color .3s;
+}
+.practice-hub .sim-card::before{background:var(--amber);box-shadow:0 0 14px rgba(var(--acc-rgb),.7)}
+.practice-hub .sim-card h3{color:var(--cream)}
+.practice-hub .sim-card .icon{color:var(--amber);transform-style:preserve-3d;animation:coinFlip 9s var(--ease-out) infinite;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.45))}
+.practice-hub .sim-card:nth-child(2) .icon{animation-delay:1.3s}
+.practice-hub .sim-card:nth-child(3) .icon{animation-delay:2.6s}
+.practice-hub .sim-card:nth-child(4) .icon{animation-delay:3.9s}
+.practice-hub .sim-card:nth-child(5) .icon{animation-delay:5.2s}
+.practice-hub .sim-card:nth-child(6) .icon{animation-delay:6.5s}
+.practice-hub .sim-card:nth-child(7) .icon{animation-delay:7.8s}
+@keyframes coinFlip{0%,82%{transform:perspective(300px) rotateY(0)}100%{transform:perspective(300px) rotateY(360deg)}}
+.practice-hub .sim-card button,.sim-card .sim-btns .shift-btn{background:var(--amber);border-color:var(--amber);color:var(--on-acc);box-shadow:0 3px 0 color-mix(in srgb,var(--amber) 42%,#000)}
+.practice-hub .sim-card button:hover{background:var(--amber);color:var(--on-acc)}
+.practice-hub .sim-card button:active{box-shadow:0 0 0 color-mix(in srgb,var(--amber) 42%,#000)}
+@media (hover:hover){
+  .practice-hub .sim-card:hover{transform:perspective(900px) rotateX(5deg) translateY(-4px);border-color:rgba(var(--acc-rgb),.5);box-shadow:0 26px 40px -24px rgba(var(--acc-rgb),.5),0 20px 40px -22px rgba(0,0,0,.8)}
+}
+.practice-hub .sim-card:active{transform:perspective(900px) rotateX(-4deg) scale(.985)}
+
+/* ---------- "חזרה של היום": כפתורים צבעוניים על הנייר ---------- */
+.today-list button:nth-child(4n+1){border-color:var(--i-red);color:var(--i-red)}
+.today-list button:nth-child(4n+2){border-color:var(--i-blue);color:var(--i-blue)}
+.today-list button:nth-child(4n+3){border-color:var(--i-green);color:var(--i-green)}
+.today-list button:nth-child(4n+4){border-color:var(--i-violet);color:var(--i-violet)}
+
+/* ---------- צבע לכל מסך תרגול ---------- */
+#scr-rush{--amber:var(--c-red);--amber-deep:#C2373C;--copper:#FF7A7E;--acc-rgb:var(--c-red-rgb);--on-acc:#1A0A0D}
+#scr-station{--amber:var(--c-green);--amber-deep:#239C5A;--copper:#6BE9A3;--acc-rgb:var(--c-green-rgb);--on-acc:#0B2416}
+#scr-flash{--amber:var(--c-violet);--amber-deep:#7E57D6;--copper:#CDB3FF;--acc-rgb:var(--c-violet-rgb);--on-acc:#1A0A0D}
+#scr-freepour{--amber:var(--c-orange);--amber-deep:#C9631A;--copper:#FFAE73;--acc-rgb:var(--c-orange-rgb);--on-acc:#1A0A0D}
+/* טקסט על נייר בתוך המסכים האלה: גרסת הדיו של הצבע */
+#scr-rush :is(.sim-target,.st-report,.st-ticket,.fc-face){--amber:var(--i-red);--acc-rgb:179,38,30;--on-acc:#fff}
+#scr-station :is(.sim-target,.st-report,.st-ticket,.fc-face){--amber:var(--i-green);--acc-rgb:23,112,63;--on-acc:#fff}
+#scr-flash :is(.sim-target,.st-report,.st-ticket,.fc-face){--amber:var(--i-violet);--acc-rgb:106,53,201;--on-acc:#fff}
+#scr-freepour :is(.sim-target,.st-report,.st-ticket,.fc-face){--amber:var(--i-orange);--acc-rgb:168,74,0;--on-acc:#fff}
+
+/* ---------- מודול, שיעור ומבחן: הצבע של הבקבוק של המודול ---------- */
+body[data-mod="0"]{--mod:var(--c-red);--mod-rgb:var(--c-red-rgb);--mod-d:#C2373C}
+body[data-mod="1"]{--mod:var(--c-orange);--mod-rgb:var(--c-orange-rgb);--mod-d:#C9631A}
+body[data-mod="2"]{--mod:var(--c-green);--mod-rgb:var(--c-green-rgb);--mod-d:#239C5A}
+body[data-mod="3"]{--mod:var(--c-blue);--mod-rgb:var(--c-blue-rgb);--mod-d:#2D74C9}
+body[data-mod="4"]{--mod:var(--c-violet);--mod-rgb:var(--c-violet-rgb);--mod-d:#7E57D6}
+body[data-mod="5"]{--mod:var(--c-pink);--mod-rgb:var(--c-pink-rgb);--mod-d:#C94A82}
+body[data-mod] :is(#scr-module,#scr-lesson,#scr-quiz){--amber:var(--mod);--amber-deep:var(--mod-d);--copper:var(--mod);--acc-rgb:var(--mod-rgb);--on-acc:#1A0A0D}
+.mod-head h2::after,.quiz-head h2::after{content:"";display:block;width:72px;height:4px;margin-top:12px;border-radius:2px;background:var(--amber);box-shadow:0 0 16px rgba(var(--acc-rgb),.7)}
+.mod-head .eyebrow,.lesson-body .eyebrow,.quiz-head .eyebrow{color:var(--amber)}
+.lesson-body h3::before{content:"";display:inline-block;width:6px;height:1em;margin-inline-end:10px;vertical-align:-.12em;border-radius:2px;background:var(--amber);box-shadow:0 0 10px rgba(var(--acc-rgb),.6)}
+.lesson-item.done .check{animation:checkFlip .7s var(--ease-out) .25s backwards}
+@keyframes checkFlip{from{transform:perspective(220px) rotateY(180deg) rotate(-4deg)}to{transform:rotate(-4deg)}}
+
+/* ---------- רשימת השיעורים ואיורים: נפתחים בתלת מימד בגלילה ---------- */
+@supports (animation-timeline:view()){
+  .lesson-item{animation-name:fold3d;transform-origin:50% 0}
+  .lfig{animation-name:swing3d;transform-origin:100% 50%}
+}
+@keyframes fold3d{from{opacity:0;transform:perspective(700px) rotateX(-62deg) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes swing3d{from{opacity:0;transform:perspective(1000px) rotateY(-32deg) scale(.95)}to{opacity:1;transform:none}}
+
+/* ---------- מבחן: השאלה מתהפכת פנימה, תשובות בצבעים כמו בשעשועון ---------- */
+.q-card{animation:qFlip .45s var(--ease-out) backwards;transform-origin:50% 50%}
+@keyframes qFlip{from{opacity:0;transform:perspective(1100px) rotateY(-55deg) translateZ(-30px)}to{opacity:1;transform:none}}
+.q-opt{animation:optIn .5s var(--ease-out) backwards;--opt:var(--c-lemon)}
+.q-opt:nth-of-type(4n+1){--opt:var(--c-red);animation-delay:.12s}
+.q-opt:nth-of-type(4n+2){--opt:var(--c-blue);animation-delay:.2s}
+.q-opt:nth-of-type(4n+3){--opt:var(--c-green);animation-delay:.28s}
+.q-opt:nth-of-type(4n+4){--opt:var(--c-violet);animation-delay:.36s}
+@keyframes optIn{from{opacity:0;transform:perspective(700px) rotateX(-75deg) translateY(-6px)}to{opacity:1;transform:none}}
+.q-opt:not(:focus-visible){box-shadow:inset -5px 0 0 var(--opt)}
+.q-opt:hover:not(:disabled){border-color:var(--opt);background:color-mix(in srgb,var(--opt) 9%,var(--bg-deep))}
+.q-opt.correct{transform:perspective(700px) translateZ(22px);box-shadow:inset -5px 0 0 var(--green),0 10px 26px -12px rgba(var(--ok-rgb),.7)}
+.q-dots i{transition:transform .4s var(--ease-out),background .3s}
+.q-dots i:nth-child(5n+1){--opt:var(--c-red)}.q-dots i:nth-child(5n+2){--opt:var(--c-orange)}.q-dots i:nth-child(5n+3){--opt:var(--c-green)}.q-dots i:nth-child(5n+4){--opt:var(--c-blue)}.q-dots i:nth-child(5n+5){--opt:var(--c-violet)}
+.quiz-result .big{color:var(--amber);text-shadow:0 0 24px rgba(var(--acc-rgb),.45)}
+
+/* ---------- כרטיס מתכון: נפתח בתלת מימד, והטאבים מתהפכים ---------- */
+.recipe-card{animation:cardOpen .75s var(--ease-out) backwards;transform-origin:50% 0}
+@keyframes cardOpen{from{opacity:0;transform:perspective(1200px) rotateX(16deg) rotateY(-20deg) translateY(30px)}to{opacity:1;transform:none}}
+.rc-panel.active{animation:panelFlip .45s var(--ease-out) backwards;transform-origin:50% 0}
+@keyframes panelFlip{from{opacity:0;transform:perspective(800px) rotateX(-28deg)}to{opacity:1;transform:none}}
+.recipe-card .rc-tab[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--amber)}
+
+/* ---------- סימולטור ותרגולים: הפתק נתלה על המסילה בתנופה ---------- */
+.sim-target:not(.sim-rail .sim-target){animation:ticketSwing .9s var(--ease-out) backwards;transform-origin:50% 0}
+@keyframes ticketSwing{0%{opacity:0;transform:perspective(900px) rotateX(-80deg)}55%{opacity:1;transform:perspective(900px) rotateX(14deg)}80%{transform:perspective(900px) rotateX(-5deg)}100%{transform:none}}
+.prep-overlay svg{filter:drop-shadow(0 0 18px rgba(var(--c-blue-rgb),.55))}
+
+/* ---------- ניווט תחתון: כל לשונית בצבע, והסמל מסתובב כשנבחר ---------- */
+.bnav button:nth-child(5n+1){--nav:var(--c-lemon)}
+.bnav button:nth-child(5n+2){--nav:var(--c-red)}
+.bnav button:nth-child(5n+3){--nav:var(--c-green)}
+.bnav button:nth-child(5n+4){--nav:var(--c-blue)}
+.bnav button:nth-child(5n+5){--nav:var(--c-violet)}
+.bnav button[aria-current="page"]{color:var(--nav)}
+.bnav button[aria-current="page"]::after{background:var(--nav);box-shadow:0 0 10px var(--nav)}
+.bnav button[aria-current="page"] svg{animation:navFlip .7s var(--ease-out);filter:drop-shadow(0 0 6px var(--nav))}
+@keyframes navFlip{from{transform:perspective(200px) rotateY(-360deg) scale(.7)}to{transform:none}}
+
+/* ---------- כפתורים: צל הלחיצה בגוון של הכפתור ---------- */
+.btn-primary,.continue-btn{box-shadow:0 3px 0 color-mix(in srgb,var(--amber) 42%,#000)}
+.btn-primary:hover,.continue-btn:hover{box-shadow:0 4px 0 color-mix(in srgb,var(--amber) 42%,#000),0 8px 22px -8px rgba(var(--acc-rgb),.6)}
+.btn-primary:active,.continue-btn:active{box-shadow:0 0 0 color-mix(in srgb,var(--amber) 42%,#000)}
+.recipe-card .btn-primary,.recipe-card .sim-practice-btn{box-shadow:none}
+
+/* ---------- מצב נגישות ופחות תנועה: הצבעים נשארים, התנועה והתלת מימד נעצרים ---------- */
+html.a11y .ice3d{display:none}
+html.a11y .hero-banner,html.a11y .practice-hub .sim-card,html.a11y .q-opt.correct,html.a11y #shelf .mod-tile .bottle{transform:none!important}
+html.a11y .q-opt:not(:focus-visible){box-shadow:inset -6px 0 0 var(--opt)}
+@media (prefers-reduced-motion:reduce){
+  .ice3d{display:none}
+  .topbar::after,.bnav::before,.hero-banner .hb-content,#shelf .mod-tile .bottle,.practice-hub .sim-card .icon,
+  .screen.active,.q-card,.q-opt,.recipe-card,.rc-panel.active,.sim-target,.bnav button[aria-current="page"] svg,
+  .lesson-item,.lesson-item.done .check,.lfig,#cocktailRows .rc-tile{animation:none!important}
+  .hero-banner,.practice-hub .sim-card,.practice-hub .sim-card:hover,.practice-hub .sim-card:active,.q-opt.correct,#shelf .mod-tile:hover .bottle,#shelf .mod-tile:active .bottle{transform:none}
+}
+</style>
+<script>
+/* =========================================================
+   קשת הליקרים: צבע למודול הפתוח, קוביות קרח ברקע,
+   והטיה בתלת מימד לפי תנועת הטלפון (או העכבר במחשב).
+   עוטף את show בלבד, ולא נוגע בלוגיקה או בשמירה.
+========================================================= */
+(function(){
+  const root=document.documentElement;
+  const RMQ=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+  const calm=()=>RMQ.matches||root.classList.contains("a11y");
+
+  /* הצבע של המודול: מודול, שיעור ומבחן מקבלים את צבע הבקבוק שלו */
+  function paintMod(id){
+    const b=document.body;if(!b)return;
+    b.dataset.scr=id||"";
+    const c=(typeof cur!=="undefined")?cur:null;
+    let m=null;
+    if(id==="module"||id==="quiz"||(id==="lesson"&&!(c&&c.recipeView)))m=(c&&typeof c.mod==="number")?c.mod:null;
+    else if(id==="lesson")m=3; /* מתכון שנפתח מדף הבית: צבע מודול הקטלוג */
+    if(m===null||m<0)delete b.dataset.mod;else b.dataset.mod=String(m%6);
+  }
+  if(typeof window.show==="function"){
+    const _show=window.show;
+    window.show=function(id){const out=_show.apply(this,arguments);paintMod(id);return out;};
+    try{show=window.show;}catch(e){}
+  }
+  try{paintMod((typeof cur!=="undefined"&&cur.screen)||"dash");}catch(e){}
+
+  /* קוביות קרח שמסתובבות לאט בחושך מאחורי התוכן */
+  const ice=document.createElement("div");
+  ice.className="ice3d";ice.setAttribute("aria-hidden","true");
+  ice.innerHTML=["c1","c2","c3"].map(c=>`<div class="cube ${c}">${"<i></i>".repeat(6)}</div>`).join("");
+  document.body.appendChild(ice);
+
+  /* הטיה בתלת מימד: לפי חיישן התנועה בטלפון, או לפי העכבר במחשב */
+  /* הערכים נכתבים רק על הפתק ועל שכבת הקרח, כדי שהדפדפן לא יחשב מחדש את כל הדף */
+  let tx=0,ty=0,lx=9,ly=9,raf=0;
+  function apply(){
+    raf=0;
+    if(Math.abs(tx-lx)<.01&&Math.abs(ty-ly)<.01)return;
+    lx=tx;ly=ty;
+    [ice,document.querySelector("#scr-dash .hero-banner")].forEach(el=>{
+      if(!el)return;el.style.setProperty("--gx",tx.toFixed(2));el.style.setProperty("--gy",ty.toFixed(2));
+    });
+  }
+  function set(x,y){
+    if(calm()){x=0;y=0;}
+    tx=Math.max(-1,Math.min(1,x));ty=Math.max(-1,Math.min(1,y));
+    if(!raf)raf=requestAnimationFrame(apply);
+  }
+  let base=null;
+  window.addEventListener("deviceorientation",e=>{
+    if(e.gamma==null||e.beta==null)return;
+    if(base===null)base=e.beta;
+    base+=(e.beta-base)*.02; /* הזווית שבה מחזיקים את הטלפון הופכת לאט ל"ישר" */
+    set(e.gamma/30,(e.beta-base)/30);
+  },{passive:true});
+  if(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches){
+    window.addEventListener("pointermove",e=>{set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);},{passive:true});
+  }
+  /* כפתור הנגישות מאפס את ההטיה מיד */
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#a11yToggle"))setTimeout(()=>set(0,0),0);});
 })();
 </script>
 </body>
