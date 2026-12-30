@@ -5398,6 +5398,309 @@ html.a11y body::before{display:none}
 })();
 </script>
 <!-- =========================================================
+     מבחן מעשי לפני התעודה
+     5 משקאות אקראיים מהסימולטור, בלי רמזים: בלי משוב בין השלבים,
+     בלי מספר הרכיבים, ובמדידה בדיקה אחת בלבד. עוברים ב-80% (20 מתוך 25).
+     התוצאה נשמרת ב-state.exam, ותעודת הסיום נפתחת רק אחרי מעבר.
+     בלוק עצמאי עם מסך משלו: לא משנה את startSim, simResult או את מצב המשמרת.
+========================================================= -->
+<style id="practical-exam">
+#scr-exam .px-intro{color:var(--muted);margin:4px 0 14px;line-height:1.7}
+#scr-exam .px-rules{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+#scr-exam .px-rules li{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.92rem}
+#scr-exam .px-rules li b{color:var(--amber)}
+#scr-exam .px-best{font-size:.88rem;color:var(--muted);margin:0 0 14px}
+#scr-exam .px-best.ok{color:var(--green)}
+#scr-exam .px-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#scr-exam .px-count{font-weight:700;color:var(--cream)}
+#scr-exam .px-dots{display:flex;gap:6px}
+#scr-exam .px-dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted)}
+#scr-exam .px-dots i.done{background:var(--muted)}
+#scr-exam .px-dots i.now{border-color:var(--amber);background:var(--amber)}
+#scr-exam .px-order{background:var(--paper,#F6F5F1);color:var(--ink,#17171A);border-radius:4px;padding:12px 16px;margin-bottom:12px;text-align:center}
+#scr-exam .px-order small{display:block;font-size:.72rem;letter-spacing:.2em;color:#5a5a60}
+#scr-exam .px-order b{font-family:var(--ff-display);font-weight:900;font-size:1.45rem}
+#scr-exam .sim-step-label:focus{outline:none}
+#scr-exam .chip[aria-pressed="true"]{border-color:var(--amber);background:rgba(var(--acc-rgb),.12)}
+#scr-exam .px-go{width:100%;margin-top:14px}
+#scr-exam .px-go[disabled]{opacity:.5;cursor:not-allowed}
+#scr-exam .px-exit{min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+#scr-exam .px-score{text-align:center;padding:10px 0 6px}
+#scr-exam .px-score .big{font-family:var(--ff-display);font-weight:900;font-size:3rem;line-height:1}
+#scr-exam .px-score .big.pass{color:var(--green)}
+#scr-exam .px-score .big.fail{color:var(--red)}
+#scr-exam .px-sum{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+#scr-exam .px-sum>li{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+#scr-exam .px-sum .ps-head{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--cream)}
+#scr-exam .px-sum ul{list-style:none;margin:6px 0 0;padding:0;font-size:.86rem;display:grid;gap:3px}
+#scr-exam .px-sum ul li.ok{color:var(--muted)}
+#scr-exam .px-sum ul li.no{color:var(--cream)}
+#scr-exam .px-sum ul li.no b{color:var(--red)}
+html.a11y #scr-exam .px-dots i{width:14px;height:14px}
+html.a11y #scr-exam .fine{width:52px;height:52px}
+html.a11y #scr-exam .hold-btn{min-height:52px}
+</style>
+<script>
+(function(){
+  if(typeof SIM_ROUNDS==="undefined"||typeof RECIPES==="undefined"||typeof state==="undefined")return;
+  const DRINKS=5,STEPS=5,MAX=DRINKS*STEPS,PASS=80;
+  const STEP_NAMES=["כוס","קרח","רכיבים","מדידה","טכניקה"];
+  const reduce=()=>(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||document.documentElement.classList.contains("a11y");
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const nm=k=>RECIPES[k]?RECIPES[k].name:k;
+
+  /* ---------- מה נשמר: התוצאה הטובה, מעבר, תאריך ומספר ניסיונות ---------- */
+  function read(){
+    const e=state.exam&&typeof state.exam==="object"&&!Array.isArray(state.exam)?state.exam:{};
+    const best=Number.isInteger(e.best)&&e.best>=0&&e.best<=MAX?e.best:0;
+    return {best,passed:e.passed===true,date:typeof e.date==="string"?e.date:null,tries:Number.isInteger(e.tries)&&e.tries>=0?e.tries:0};
+  }
+  function write(e){state.exam=e;try{saveState();}catch(_){}}
+  window.PracticalExam={
+    status(){const e=read();return {passed:e.passed,best:e.best,tries:e.tries,date:e.date,max:MAX,pct:Math.round(e.best/MAX*100)};},
+    open(){openExam();}
+  };
+
+  /* ---------- הודעות לקוראי מסך ---------- */
+  const live=document.createElement("p");
+  live.className="sr-only";live.id="examLive";live.setAttribute("aria-live","polite");
+  document.body.appendChild(live);
+  const say=t=>{live.textContent="";setTimeout(()=>{live.textContent=t;},30);};
+
+  /* ---------- מסך ---------- */
+  const simScr=document.getElementById("scr-sim");
+  const scr=document.createElement("section");
+  scr.className="screen";scr.id="scr-exam";scr.setAttribute("aria-labelledby","examTitle");
+  (simScr?simScr.parentNode:document.querySelector("main")||document.body).appendChild(scr);
+  const $x=s=>scr.querySelector(s);
+
+  let X=null,timer=null;
+  const stopPour=()=>{if(timer){clearInterval(timer);timer=null;}};
+
+  function focusHead(sel){
+    const h=$x(sel);if(!h)return;
+    h.setAttribute("tabindex","-1");
+    try{h.focus({preventScroll:true});}catch(_){}
+  }
+
+  function openExam(){
+    X=null;stopPour();
+    const e=read();
+    scr.innerHTML=`
+      <div class="sim-head"><h2 id="examTitle">מבחן מעשי</h2></div>
+      <p class="px-intro">השלב האחרון לפני תעודת הסיום: מכינים 5 משקאות שנבחרים באקראי מהסימולטור, הפעם בלי שום רמז.</p>
+      <ul class="px-rules">
+        <li>בכל משקה <b>5 שלבים</b>: כוס, קרח, רכיבים, מדידה וטכניקה. כל שלב נכון שווה נקודה.</li>
+        <li><b>בלי רמזים:</b> אין משוב בין השלבים, לא כתוב כמה רכיבים צריך, והמדידה נבדקת פעם אחת בלבד.</li>
+        <li><b>עוברים ב-80%</b>, כלומר 20 נקודות מתוך 25. את הטעויות והתשובות הנכונות רואים בסוף.</li>
+        <li>יציאה באמצע המבחן לא נשמרת ולא נספרת. אפשר לנסות שוב כמה פעמים שרוצים.</li>
+      </ul>
+      ${e.tries?`<p class="px-best ${e.passed?"ok":""}">${e.passed?"✓ עברתם את המבחן המעשי. ":""}התוצאה הטובה שלכם: ${e.best} מתוך ${MAX} (${Math.round(e.best/MAX*100)}%).</p>`:""}
+      <div class="lesson-nav">
+        <button class="btn btn-primary" id="examStart">${e.tries?"מבחן חדש":"להתחיל את המבחן"}</button>
+        <button class="btn btn-ghost" id="examHome">חזרה למדף</button>
+      </div>`;
+    $x("#examStart").addEventListener("click",start);
+    $x("#examHome").addEventListener("click",renderDash);
+    show("exam");
+    focusHead("#examTitle");
+  }
+
+  function start(){
+    const drinks=shuffle(SIM_ROUNDS).slice(0,DRINKS);
+    X={drinks,i:0,step:0,ans:drinks.map(()=>({})),done:false};
+    renderStep();
+  }
+
+  function head(){
+    const r=X.drinks[X.i],R=RECIPES[r.key];
+    return `
+      <div class="sim-head"><h2 id="examTitle">מבחן מעשי</h2></div>
+      <div class="px-top">
+        <span class="px-count">משקה ${X.i+1} מתוך ${DRINKS}</span>
+        <span class="px-dots" aria-hidden="true">${X.drinks.map((_,k)=>`<i class="${k<X.i?"done":k===X.i?"now":""}"></i>`).join("")}</span>
+        <button type="button" class="px-exit" id="examExit">יציאה מהמבחן</button>
+      </div>
+      <div class="px-order"><small>הזמנה</small><b>${esc(R.name)}</b>${R.en?` · <span lang="en">${esc(R.en)}</span>`:""}</div>`;
+  }
+  function label(t){return `<div class="sim-step-label" id="examStep">שלב ${X.step+1} מתוך ${STEPS} · ${t}</div>`;}
+  function next(){
+    stopPour();
+    X.step++;
+    if(X.step>=STEPS){X.step=0;X.i++;}
+    if(X.i>=DRINKS){finish();return;}
+    renderStep();
+  }
+
+  function renderStep(){
+    stopPour();
+    const r=X.drinks[X.i];
+    if(X.step===0)choice("באיזו כוס נגיש?",SIM_GLASSES,"glass");
+    else if(X.step===1)choice("איזה קרח?",SIM_ICE,"ice");
+    else if(X.step===2)ingredients(r);
+    else if(X.step===3)pour(r);
+    else choice("באיזו טכניקה נכין?",SIM_TECH,"tech");
+    $x("#examExit").addEventListener("click",()=>{X=null;stopPour();say("יצאתם מהמבחן. הניסיון לא נשמר.");renderDash();});
+    say(`משקה ${X.i+1} מתוך ${DRINKS}, ${nm(r.key)}. שלב ${X.step+1}: ${STEP_NAMES[X.step]}`);
+    focusHead("#examStep");
+  }
+
+  /* כוס, קרח וטכניקה: בוחרים, אפשר להתחרט, ומאשרים. בלי סימון נכון או שגוי */
+  function choice(t,options,field){
+    const a=X.ans[X.i];
+    scr.innerHTML=head()+`
+      <div class="q-card">
+        ${label(t)}
+        <div class="chip-grid" role="group" aria-labelledby="examStep">
+          ${options.map(o=>`<button type="button" class="chip" data-n="${esc(o.n)}" aria-pressed="false"><span class="c-ic">${o.ic}</span>${esc(o.n)}</button>`).join("")}
+        </div>
+        <button type="button" class="btn btn-primary px-go" id="examGo" disabled>אישור והמשך</button>
+      </div>`;
+    const go=$x("#examGo");
+    scr.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+      scr.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",String(x===c)));
+      a[field]=c.dataset.n;go.disabled=false;
+    }));
+    go.addEventListener("click",()=>{if(!go.disabled&&a[field])next();});
+  }
+
+  /* רכיבים: הסדר מעורבב ולא כתוב כמה רכיבים צריך */
+  function ingredients(r){
+    const a=X.ans[X.i];a.ings=[];
+    const picked=new Set();
+    scr.innerHTML=head()+`
+      <div class="q-card">
+        ${label("בחרו את כל הרכיבים")}
+        <div class="chip-grid" role="group" aria-labelledby="examStep">
+          ${shuffle(r.pool).map(n=>`<button type="button" class="chip" data-n="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join("")}
+        </div>
+        <button type="button" class="btn btn-primary px-go" id="examGo" disabled>אישור והמשך</button>
+        <p class="sim-note">אפשר ללחוץ שוב על רכיב כדי להסיר אותו.</p>
+      </div>`;
+    const go=$x("#examGo");
+    scr.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+      const n=c.dataset.n;
+      if(picked.has(n))picked.delete(n);else picked.add(n);
+      c.setAttribute("aria-pressed",String(picked.has(n)));
+      c.classList.toggle("picked",picked.has(n));
+      go.disabled=!picked.size;
+    }));
+    go.addEventListener("click",()=>{if(go.disabled)return;a.ings=[...picked];next();});
+  }
+
+  /* מדידה: כמו בסימולטור, אבל בלי "יותר מדי" או "חסר", ובדיקה אחת בלבד */
+  function pour(r){
+    const a=X.ans[X.i];
+    const vals=r.pours.map(()=>0);a.pours=vals;
+    const rows=r.pours.map((p,i)=>{
+      const U=UNITS[p[2]];
+      const nums=Array.from({length:U.segs+1},(_,k)=>Math.round(U.max*k/U.segs));
+      const act=U.hold
+        ?`<button type="button" class="hold-btn" data-kind="hold" aria-label="החזיקו למזיגה של ${esc(p[0])}. במקלדת: כל לחיצה מוסיפה 1 מ״ל">${ICON.bottle} החזיקו למזיגה</button>`
+        :`<button type="button" class="hold-btn" data-kind="add" aria-label="${esc(U.btn)}: ${esc(p[0])}">${ICON[U.ic]} ${esc(U.btn)}</button>`;
+      return `
+      <div class="pour-row" data-i="${i}">
+        <div class="pour-top"><span class="p-name">${esc(p[0])} <span class="p-unit">· ${U.label}</span></span><span class="p-cur">0 ${U.label}</span></div>
+        <div class="pour-bar ticks" style="--segs:${U.segs}"><i class="p-fill"></i></div>
+        <div class="p-scale" aria-hidden="true">${nums.map(x=>`<span>${x}</span>`).join("")}</div>
+        <div class="pour-ctrl">
+          <button type="button" class="fine" data-d="-1" aria-label="הפחתה של ${esc(p[0])}">−</button>
+          <button type="button" class="fine" data-d="1" aria-label="הוספה של ${esc(p[0])}">+</button>
+          ${act}
+        </div>
+      </div>`;
+    }).join("");
+    scr.innerHTML=head()+`
+      <div class="q-card">
+        ${label("מדדו כל רכיב מהזיכרון")}
+        ${rows}
+        <button type="button" class="btn btn-primary px-go" id="examGo">אישור והמשך</button>
+        <p class="sim-note">המדידה נבדקת פעם אחת, כשמאשרים. הנקודה ניתנת רק כשכל הכמויות מדויקות.</p>
+      </div>`;
+    const paint=i=>{
+      const U=UNITS[r.pours[i][2]],row=scr.querySelector(`.pour-row[data-i="${i}"]`);
+      row.querySelector(".p-cur").textContent=vals[i]+" "+U.label;
+      row.querySelector(".p-fill").style.width=(vals[i]/U.max*100)+"%";
+    };
+    const add=(i,d)=>{const U=UNITS[r.pours[i][2]];vals[i]=Math.max(0,Math.min(U.max,vals[i]+d));paint(i);};
+    scr.querySelectorAll(".pour-row").forEach(row=>{
+      const i=+row.dataset.i,U=UNITS[r.pours[i][2]],act=row.querySelector(".hold-btn");
+      if(U.hold){
+        act.addEventListener("pointerdown",e=>{
+          e.preventDefault();stopPour();
+          timer=setInterval(()=>add(i,1),70);
+        });
+        ["pointerup","pointerleave","pointercancel"].forEach(ev=>act.addEventListener(ev,stopPour));
+        act.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();add(i,1);}});
+      }else{
+        act.addEventListener("click",()=>add(i,1));
+      }
+      row.querySelectorAll(".fine").forEach(b=>b.addEventListener("click",()=>add(i,+b.dataset.d)));
+    });
+    $x("#examGo").addEventListener("click",()=>{a.pours=vals.slice();next();});
+  }
+
+  /* ---------- ניקוד ---------- */
+  function grade(r,a){
+    const ings=new Set(a.ings||[]),want=new Set(r.ings);
+    const ingOk=ings.size===want.size&&[...ings].every(x=>want.has(x));
+    const pours=r.pours.map((p,k)=>({n:p[0],got:(a.pours||[])[k]||0,want:p[1],u:UNITS[p[2]].label}));
+    const pourOk=pours.every(p=>p.got===p.want);
+    const steps=[
+      {n:"כוס",ok:a.glass===r.glass,got:a.glass,want:r.glass},
+      {n:"קרח",ok:a.ice===r.ice,got:a.ice,want:r.ice},
+      {n:"רכיבים",ok:ingOk,got:(a.ings||[]).join(", "),want:r.ings.join(", ")},
+      {n:"מדידה",ok:pourOk,pours},
+      {n:"טכניקה",ok:a.tech===r.tech,got:a.tech,want:r.tech}
+    ];
+    return {key:r.key,steps,score:steps.filter(s=>s.ok).length};
+  }
+
+  function finish(){
+    stopPour();
+    const res=X.drinks.map((r,k)=>grade(r,X.ans[k]));
+    const total=res.reduce((s,x)=>s+x.score,0),pct=Math.round(total/MAX*100),pass=pct>=PASS;
+    const prev=read(),first=pass&&!prev.passed;
+    const e={best:Math.max(prev.best,total),passed:prev.passed||pass,date:prev.date||(pass?new Date().toISOString().slice(0,10):null),tries:prev.tries+1};
+    write(e);
+    X.done=true;
+    const certReady=pass&&window.PracticalExam&&typeof window.certEarned==="function"?window.certEarned():false;
+    const line=s=>{
+      if(s.ok)return `<li class="ok">✓ ${s.n}</li>`;
+      if(s.pours)return `<li class="no"><b>✗ ${s.n}:</b> ${s.pours.filter(p=>p.got!==p.want).map(p=>`${esc(p.n)} ${p.got} במקום ${p.want} ${p.u}`).join(" · ")}</li>`;
+      return `<li class="no"><b>✗ ${s.n}:</b> בחרתם ${esc(s.got||"כלום")}, הנכון: ${esc(s.want)}</li>`;
+    };
+    scr.innerHTML=`
+      <div class="sim-head"><h2 id="examTitle">תוצאת המבחן המעשי</h2></div>
+      <div class="px-score">
+        <div class="big ${pass?"pass":"fail"}">${total}/${MAX}</div>
+        <p>${pass?`עברתם, ${pct}%. ${certReady?"תעודת הסיום שלכם מחכה.":"נשאר להשלים את השיעורים והמבחנים כדי לפתוח את התעודה."}`:`${pct}%. צריך 80% (20 נקודות) כדי לעבור. עברו על הטעויות ונסו שוב.`}</p>
+      </div>
+      <ul class="px-sum" aria-label="פירוט לפי משקה">
+        ${res.map((x,k)=>`<li><div class="ps-head"><span>${k+1}. ${esc(nm(x.key))}</span><span>${x.score}/${STEPS}</span></div><ul>${x.steps.map(line).join("")}</ul></li>`).join("")}
+      </ul>
+      <div class="lesson-nav">
+        ${pass?`<button class="btn btn-primary" id="examCert">${certReady?"לתעודה":"מה נשאר לתעודה"}</button>`:`<button class="btn btn-primary" id="examAgain">מבחן חדש</button><button class="btn btn-ghost" id="examSim">לתרגל בסימולטור</button>`}
+        <button class="btn btn-ghost" id="examHome">חזרה למדף</button>
+      </div>`;
+    const b=(id,f)=>{const el=$x(id);if(el)el.addEventListener("click",f);};
+    b("#examCert",()=>{if(typeof window.openCert==="function")window.openCert();else renderDash();});
+    b("#examAgain",start);
+    b("#examSim",()=>startSim());
+    b("#examHome",renderDash);
+    say(pass?`עברתם את המבחן המעשי: ${total} מתוך ${MAX}.`:`${total} מתוך ${MAX}. צריך 20 כדי לעבור.`);
+    if(first&&!reduce()&&typeof window.confetti==="function"){try{window.confetti({particleCount:120,spread:75,origin:{y:.6}});}catch(_){}}
+    focusHead("#examTitle");
+    window.scrollTo({top:0});
+  }
+
+  /* יוצאים מהמסך באמצע: הניסיון נמחק ולא נספר */
+  const _show=window.show;
+  window.show=function(id){if(id!=="exam"&&X&&!X.done){X=null;stopPour();}return _show.apply(this,arguments);};
+})();
+</script>
+<!-- =========================================================
      תעודת סיום
      נפתחת אחרי שכל השיעורים הושלמו וכל המבחנים עברו (80% ומעלה).
      הלומד מקליד את השם, והוא נשמר רק במכשיר יחד עם ההתקדמות (state.cert).
@@ -5484,7 +5787,9 @@ html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
       lessons+=n;lessonsDone+=done;quizzes++;if(pass)quizzesDone++;
       return {i,title:m.title,n,done,score,pass,complete:done>=n&&pass};
     });
-    return {mods,lessons,lessonsDone,quizzes,quizzesDone,complete:mods.every(x=>x.complete)};
+    /* המבחן המעשי (בלוק "מבחן מעשי לפני התעודה") הוא השלב האחרון */
+    const exam=window.PracticalExam?window.PracticalExam.status():{passed:true,best:0,tries:0,max:25,pct:0};
+    return {mods,lessons,lessonsDone,quizzes,quizzesDone,exam,complete:mods.every(x=>x.complete)&&exam.passed};
   }
   /* תעודה שהושגה נשארת, גם אם יתווספו לקורס שיעורים חדשים */
   function earned(p){
@@ -5497,7 +5802,10 @@ html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
     const l=p.lessons-p.lessonsDone,q=p.quizzes-p.quizzesDone,parts=[];
     if(l)parts.push(l===1?"שיעור אחד":l+" שיעורים");
     if(q)parts.push(q===1?"מבחן אחד":q+" מבחנים");
-    return "נשארו "+parts.join(" ו-");
+    if(!p.exam.passed)parts.push("המבחן המעשי");
+    if(parts.length===1&&!p.exam.passed)return "נשאר רק המבחן המעשי";
+    const last=parts.pop();
+    return "נשארו "+(parts.length?parts.join(", ")+(/^\d/.test(last)?" ו-":" ו"):"")+last;
   };
 
   /* ---------- הודעה לקוראי מסך ---------- */
@@ -5517,13 +5825,13 @@ html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
       shelf.after(card);
     }
     const p=progress(),e=earned(p);
-    const pct=Math.round((p.lessonsDone+p.quizzesDone)/(p.lessons+p.quizzes)*100);
+    const pct=Math.round((p.lessonsDone+p.quizzesDone+(p.exam.passed?1:0))/(p.lessons+p.quizzes+1)*100);
     card.classList.toggle("ready",e.ok);
     card.innerHTML=`
       <div class="icon">${ICON_CERT}</div>
       <div class="cc-body">
         <h3>תעודת סיום</h3>
-        <p>${e.ok?"סיימתם את כל הקורס. התעודה שלכם מוכנה, עם השם שתבחרו.":leftTxt(p)+". בסוף כל המודולים והמבחנים נפתחת תעודה עם השם שלכם."}</p>
+        <p>${e.ok?"סיימתם את כל הקורס. התעודה שלכם מוכנה, עם השם שתבחרו.":leftTxt(p)+". בסוף כל המודולים, המבחנים והמבחן המעשי נפתחת תעודה עם השם שלכם."}</p>
         ${e.ok?"":`<div class="cc-bar" role="img" aria-label="${pct}% מהדרך לתעודה"><i style="width:${pct}%"></i></div>`}
       </div>
       <button type="button" id="certOpenBtn">${e.ok?"לתעודה":"מה נשאר"}</button>`;
@@ -5548,20 +5856,27 @@ html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
     const h=$c("#certTitle");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true});}catch(_){}}
   }
   window.openCert=openCert;
+  window.certEarned=()=>progress().complete||!!readCert().date;
 
   function renderLocked(p){
     scr.innerHTML=`
       <div class="sim-head"><h2 id="certTitle">תעודת סיום</h2></div>
-      <p class="cert-intro">${leftTxt(p)}. התעודה נפתחת כשכל השיעורים הושלמו וכל מבחני המודולים עברו ב-80% ומעלה.</p>
+      <p class="cert-intro">${leftTxt(p)}. התעודה נפתחת כשכל השיעורים הושלמו, כל מבחני המודולים עברו ב-80% ומעלה, ועברתם את המבחן המעשי.</p>
       <ul class="cert-left" aria-label="מה נשאר לפי מודול">
         ${p.mods.map(m=>`<li class="${m.complete?"ok":""}">
           <div><div class="cl-name">מודול ${m.i+1} · ${m.title}</div>
           <div class="cl-state">${m.complete?"✓ הושלם":[m.done<m.n?`${m.done} מתוך ${m.n} שיעורים`:"כל השיעורים ✓",m.pass?"מבחן עבר ✓":(m.score?`מבחן: ${m.score}%, צריך 80%`:"מבחן עוד לא עבר")].join(" · ")}</div></div>
           ${m.complete?"":`<button type="button" data-m="${m.i}">למודול</button>`}
         </li>`).join("")}
+        <li class="${p.exam.passed?"ok":""}" id="certExamRow">
+          <div><div class="cl-name">מבחן מעשי · 5 משקאות בלי רמזים</div>
+          <div class="cl-state">${p.exam.passed?"✓ עבר":p.exam.tries?`התוצאה הטובה: ${p.exam.best} מתוך ${p.exam.max}, צריך 20`:"עוד לא נעשה"}</div></div>
+          ${p.exam.passed?"":`<button type="button" id="certExamBtn">למבחן</button>`}
+        </li>
       </ul>
       <div class="lesson-nav"><button class="btn btn-ghost" id="certHome">חזרה למדף</button></div>`;
     scr.querySelectorAll(".cert-left button[data-m]").forEach(b=>b.addEventListener("click",()=>openModule(+b.dataset.m)));
+    const xb=$c("#certExamBtn");if(xb)xb.addEventListener("click",()=>window.PracticalExam.open());
     $c("#certHome").addEventListener("click",renderDash);
   }
 
@@ -5580,9 +5895,10 @@ html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
         <h3 class="cp-title">תעודת סיום</h3>
         <p class="cp-to">התעודה ניתנת ל</p>
         <div class="cp-name" id="certName"></div>
-        <p class="cp-for">על השלמת כל ${p.mods.length} המודולים של הקורס ומעבר בכל המבחנים</p>
+        <p class="cp-for">על השלמת כל ${p.mods.length} המודולים של הקורס ומעבר בכל המבחנים${p.exam.passed&&p.exam.tries?" ובמבחן המעשי":""}</p>
         <ul class="cp-mods">
           ${p.mods.map(m=>`<li><span>מודול ${m.i+1} · ${m.title}</span><b>${m.score?m.score+"%":"✓"}</b></li>`).join("")}
+          ${p.exam.passed&&p.exam.tries?`<li><span>מבחן מעשי · 5 משקאות</span><b>${p.exam.pct}%</b></li>`:""}
         </ul>
         <p class="cp-date">הושלם ב-${heDate(c.date||new Date().toISOString().slice(0,10))}</p>
         <div class="cp-stamp" aria-hidden="true">הקורס הושלם</div>
