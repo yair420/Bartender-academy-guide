@@ -6212,13 +6212,13 @@ html.a11y .q-opt:not(:focus-visible){box-shadow:inset -6px 0 0 var(--opt)}
 
 
   /* הטיה בתלת מימד: לפי חיישן התנועה בטלפון, או לפי העכבר במחשב */
-  /* הערכים נכתבים רק על הפתק, כדי שהדפדפן לא יחשב מחדש את כל הדף */
+  /* הערכים נכתבים רק על הפתק ועל קיר הבקבוקים, כדי שהדפדפן לא יחשב מחדש את כל הדף */
   let tx=0,ty=0,lx=9,ly=9,raf=0;
   function apply(){
     raf=0;
     if(Math.abs(tx-lx)<.01&&Math.abs(ty-ly)<.01)return;
     lx=tx;ly=ty;
-    [document.querySelector("#scr-dash .hero-banner")].forEach(el=>{
+    [document.querySelector("#scr-dash .hero-banner"),document.querySelector("#scr-dash .backbar")].forEach(el=>{
       if(!el)return;el.style.setProperty("--gx",tx.toFixed(2));el.style.setProperty("--gy",ty.toFixed(2));
     });
   }
@@ -6872,6 +6872,51 @@ html.a11y .bnav button svg.tool{opacity:1}
   }
   paint();
   new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<!-- =========================================================
+     שיפור עיצוב 5: קיר בקבוקים עם עומק
+     מאחורי פתק "המשך ללמוד": קיר מראה של בר עם שני מדפים מוארים ובקבוקים צבעוניים.
+     המדף הרחוק קטן וכהה יותר, הקרוב גדול ובהיר, ושניהם זזים במהירות שונה כשמטים
+     את הטלפון (או מזיזים את העכבר במחשב), כך שנוצר עומק. שרשרת הנורות תלויה לפניהם.
+     דקורטיבי בלבד ומוסתר מקוראי מסך. במצב נגישות ובהפחתת תנועה הקיר עומד במקום.
+========================================================= -->
+<style id="back-bar">
+.backbar{position:relative;z-index:0;height:170px;margin:12px -6px -120px;border-radius:10px 10px 0 0;overflow:hidden;pointer-events:none;
+  background:
+    linear-gradient(115deg,transparent 0 30%,rgba(255,255,255,.05) 34%,transparent 40%,transparent 62%,rgba(255,255,255,.035) 66%,transparent 72%),
+    radial-gradient(80% 60% at 50% 20%,rgba(255,190,110,.10),transparent 70%),
+    linear-gradient(180deg,#2a1216,#1a080b 70%,#140608);
+  box-shadow:inset 0 0 0 1px rgba(243,233,226,.06),inset 0 -30px 40px -20px rgba(0,0,0,.6)}
+.backbar .bb-layer{position:absolute;inset:0;transition:transform .45s ease-out}
+.backbar .bb-far{transform:translate3d(calc(var(--gx,0) * -5px),calc(var(--gy,0) * -3px),0);filter:saturate(.75) brightness(.72) blur(.4px)}
+.backbar .bb-near{transform:translate3d(calc(var(--gx,0) * -15px),calc(var(--gy,0) * -7px),0)}
+.backbar .bb-row{position:absolute;inset-inline:-20px;display:flex;justify-content:space-around;align-items:flex-end}
+.backbar .bb-far .bb-row{top:20px;height:44px}
+.backbar .bb-near .bb-row{top:52px;height:68px}
+.backbar .bb-row svg{flex:0 0 auto;height:100%;width:auto;overflow:visible}
+.backbar .bb-shelf{position:absolute;inset-inline:-20px;height:7px;border-radius:2px;
+  background:linear-gradient(180deg,#9a6a3e,#5b3a1f);box-shadow:0 3px 0 rgba(0,0,0,.4),0 10px 18px rgba(255,170,80,.18)}
+.backbar .bb-shelf::after{content:"";position:absolute;inset-inline:0;top:100%;height:14px;background:linear-gradient(180deg,rgba(255,196,120,.28),transparent)}
+.backbar .bb-far .bb-shelf{top:64px}
+.backbar .bb-near .bb-shelf{top:120px;height:9px}
+.backbar~.garland,.backbar~.hero-banner{position:relative;z-index:1}
+.backbar svg text{display:none}
+html.a11y .backbar .bb-layer{transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.backbar .bb-layer{transform:none;transition:none}.backbar .bub{animation:none}}
+</style>
+<script>
+(function(){
+  const dash=document.querySelector("#scr-dash");
+  const first=dash&&(dash.querySelector(".garland")||dash.querySelector(".hero-banner"));
+  if(!first||document.querySelector(".backbar")||typeof window.bottleArt!=="function")return;
+  /* גובה הנוזל קבוע לכל בקבוק, כדי שהקיר ייראה אותו דבר בכל כניסה */
+  const row=(count,seed)=>{let h="";for(let k=0;k<count;k++){const i=(k*5+seed)%6,fill=45+((k*37+seed*11)%50);h+=window.bottleArt(i,fill);}return h;};
+  const bb=document.createElement("div");
+  bb.className="backbar";bb.setAttribute("aria-hidden","true");
+  bb.innerHTML=`<div class="bb-layer bb-far"><div class="bb-row">${row(11,2)}</div><div class="bb-shelf"></div></div>
+    <div class="bb-layer bb-near"><div class="bb-row">${row(7,3)}</div><div class="bb-shelf"></div></div>`;
+  first.before(bb);
 })();
 </script>
 </body>
