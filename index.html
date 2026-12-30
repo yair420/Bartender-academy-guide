@@ -4269,6 +4269,274 @@ html.a11y .st-slot.miss{animation:none}
 })();
 </script>
 <!-- =========================================================
+     חיפוש קוקטייל לפי מרכיב
+     בוחרים בקבוק או מרכיב (למשל ג'ין או ליים) ורואים את כל
+     הקוקטיילים בקורס שמשתמשים בו. אפשר לבחור כמה מרכיבים יחד
+     ("ג'ין וגם ליים"), או להקליד בעברית או באנגלית.
+     הכול נבנה מהמתכונים שכבר בקורס (RECIPES), בלי להוסיף או לשנות
+     מתכונים. מרכיב שמופיע רק בקישוט מסומן "רק בקישוט".
+     מסך משלו, כרטיס במרכז התרגול. לא משנה אף פונקציה קיימת:
+     עוטף את show כדי לסמן את לשונית התרגול, וכפתור "חזרה" מכרטיס
+     מתכון שנפתח מהחיפוש מחזיר לחיפוש.
+========================================================= -->
+<style>
+.ig-intro{font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+.ig-search{display:flex;gap:8px;margin:12px 0 4px}
+.ig-search input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg-deep);color:var(--cream);font-family:var(--ff-body);font-size:1rem;padding:8px 14px}
+.ig-search input::placeholder{color:var(--muted)}
+.ig-search button{min-height:48px;min-width:48px}
+.ig-group{margin-top:12px}
+.ig-group h3{font-size:.8rem;color:var(--muted);font-weight:500;margin:0 0 6px}
+.ig-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ig-chip{min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface,#2C1015);color:var(--cream);font-family:var(--ff-body);font-size:.88rem;cursor:pointer;line-height:1.2;display:inline-flex;align-items:center;gap:6px}
+.ig-chip .n{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ig-chip[aria-pressed="true"]{border-color:var(--amber);background:var(--amber);color:var(--on-acc);font-weight:700}
+.ig-chip[aria-pressed="true"] .n{color:var(--on-acc);opacity:.85}
+.ig-chip[aria-pressed="true"]::before{content:"✓";font-weight:900}
+.ig-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px;font-size:.92rem;color:var(--cream)}
+.ig-sum b{color:var(--amber)}
+.ig-sum button{min-height:44px;background:none;border:1px solid var(--line);color:var(--cream);border-radius:99px;padding:4px 14px;font-family:var(--ff-body);font-size:.82rem;cursor:pointer}
+.ig-empty{padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.9rem}
+.ig-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ig-res{background:var(--paper,#F6F5F1);color:var(--ink,#17171A);border-radius:6px;padding:14px 14px 12px;box-shadow:0 8px 20px -10px rgba(0,0,0,.7)}
+.ig-res .cat{font-size:.72rem;letter-spacing:.04em;opacity:.65;font-weight:700;display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed rgba(23,23,26,.3);padding-bottom:6px;margin-bottom:6px}
+.ig-res h4{font-family:var(--ff-display,serif);font-weight:900;font-size:1.3rem;line-height:1.15;margin:0}
+.ig-res .en{font-size:.82rem;opacity:.7;direction:ltr;text-align:right;margin-bottom:6px}
+.ig-res ul{list-style:none;margin:0;padding:0;display:grid;gap:1px;font-variant-numeric:tabular-nums}
+.ig-res li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(23,23,26,.2);padding:3px 0;font-size:.88rem}
+.ig-res li.hit{font-weight:700}
+.ig-res li.hit span::before{content:"● ";color:#2340C8}
+.ig-res .meta{font-size:.8rem;opacity:.85;margin-top:6px;display:grid;gap:2px}
+.ig-res .meta b{font-weight:700}
+.ig-res .gar{color:#2340C8;font-weight:700}
+.ig-res .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ig-res .acts button{flex:1 1 140px;min-height:44px;border-radius:99px;border:1.5px solid #2340C8;background:none;color:#2340C8;font-family:var(--ff-body);font-size:.85rem;font-weight:700;cursor:pointer;padding:4px 12px}
+.ig-res .acts button.pri{background:#2340C8;color:#F6F5F1}
+.ig-chip:focus-visible,.ig-sum button:focus-visible,.ig-res .acts button:focus-visible,.ig-search input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.practice-hub .ig-card-hub .icon svg{width:26px;height:26px}
+html.a11y .ig-chip{min-height:52px;font-size:1rem}
+html.a11y .ig-res li{font-size:1rem}
+html.a11y .ig-res .acts button{min-height:52px}
+@media (min-width:1024px){#scr-ingr{max-width:760px;margin-inline:auto}.ig-list{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+(function(){
+  const ICON_SEARCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h6l-1 5c2 1 3 2.5 3 4.5V21H5v-8.5C5 10.5 6 9 8 8z"/><circle cx="17.5" cy="16.5" r="3"/><path d="m22 21-2.3-2.3"/></svg>';
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  /* נרמול לחיפוש חופשי: בלי גרשיים, רווחים כפולים ואותיות גדולות */
+  const norm=s=>String(s).toLowerCase().replace(/[’'`׳"״]/g,"").replace(/[-–]/g," ").replace(/\s+/g," ").trim();
+  const simKeys=new Set((typeof SIM_ROUNDS!=="undefined"?SIM_ROUNDS:[]).map(r=>r.key));
+
+  /* קבוצות המרכיבים. re בודק את שם המרכיב כפי שהוא כתוב במתכון.
+     al = מילים לחיפוש (עברית ואנגלית). "ג'ין" לא תופס "ג'ינג'ר". */
+  const GROUPS=[
+    {title:"אלכוהול בסיס",items:[
+      {id:"gin",name:"ג'ין",re:/ג['׳]ין(?!ג)/,al:["גין","gin"]},
+      {id:"vodka",name:"וודקה",re:/וודקה/,al:["וודקה","ודקה","vodka"]},
+      {id:"rum",name:"רום",re:/(^|\s)רום/,al:["רום","rum"]},
+      {id:"tequila",name:"טקילה",re:/טקילה/,al:["טקילה","tequila"]},
+      {id:"whisky",name:"וויסקי (בורבון, ריי, סקוץ')",re:/וויסקי|בורבון|סקוץ['׳]/,al:["וויסקי","ויסקי","בורבון","סקוץ","ריי","whisky","whiskey","bourbon","scotch","rye"]},
+      {id:"zeroproof",name:"תזקיק ללא אלכוהול",re:/תזקיק ללא אלכוהול/,al:["תזקיק","ללא אלכוהול","zero proof","non alcoholic"]}
+    ]},
+    {title:"ליקרים, ורמוט וביטרס",items:[
+      {id:"vermouth",name:"ורמוט",re:/ורמוט/,al:["ורמוט","vermouth"]},
+      {id:"campari",name:"קמפרי",re:/קמפרי/,al:["קמפרי","campari"]},
+      {id:"aperol",name:"אפרול",re:/אפרול/,al:["אפרול","aperol"]},
+      {id:"triplesec",name:"טריפל סק / קואנטרו",re:/טריפל סק|קואנטרו/,al:["טריפל סק","קואנטרו","cointreau","triple sec"]},
+      {id:"coffeeliq",name:"ליקר קפה",re:/ליקר קפה/,al:["ליקר קפה","קפה","coffee liqueur","kahlua","coffee"]},
+      {id:"amaro",name:"אמארו",re:/אמארו/,al:["אמארו","amaro","nonino"]},
+      {id:"bitters",name:"ביטרס",re:/ביטרס/,al:["ביטרס","אנגוסטורה","bitters","angostura"]}
+    ]},
+    {title:"חמוץ ומתוק",items:[
+      {id:"lime",name:"ליים",re:/ליים/,al:["ליים","lime"]},
+      {id:"lemon",name:"לימון",re:/לימון/,al:["לימון","lemon"]},
+      {id:"sugar",name:"סוכר וסירופ סוכר",re:/(^|\s)סוכר/,al:["סוכר","סירופ סוכר","sugar","simple syrup","syrup"]},
+      {id:"agave",name:"סירופ אגבה",re:/סירופ אגבה/,al:["אגבה","agave"]},
+      {id:"honey",name:"דבש",re:/דבש/,al:["דבש","honey"]}
+    ]},
+    {title:"משלימים",items:[
+      {id:"soda",name:"סודה",re:/סודה/,al:["סודה","soda"]},
+      {id:"mint",name:"נענע",re:/נענע/,al:["נענע","mint"]},
+      {id:"ginger",name:"ג'ינג'ר",re:/ג['׳]ינג['׳]ר/,al:["גינגר","ginger"]},
+      {id:"cranberry",name:"מיץ חמוציות",re:/חמוציות/,al:["חמוציות","cranberry"]},
+      {id:"espresso",name:"אספרסו",re:/אספרסו/,al:["אספרסו","קפה","espresso","coffee"]},
+      {id:"tea",name:"תה שחור",re:/תה שחור/,al:["תה","tea"]},
+      {id:"foam",name:"חלבון ביצה / אקוופבה",re:/חלבון ביצה|אקוופבה/,al:["ביצה","חלבון","אקוופבה","egg","aquafaba"]}
+    ]},
+    {title:"קישוט",items:[
+      {id:"orange",name:"תפוז",re:/תפוז/,al:["תפוז","orange"]},
+      {id:"cherry",name:"דובדבן",re:/דובדבן/,al:["דובדבן","cherry"]},
+      {id:"salt",name:"שולי מלח",re:/מלח/,al:["מלח","salt"]}
+    ]}
+  ];
+  const ALL=[];GROUPS.forEach(g=>g.items.forEach(it=>{it.al=it.al.map(norm);ALL.push(it);}));
+  const byId=id=>ALL.find(x=>x.id===id);
+
+  /* התאמה של מתכון לפונקציית בדיקה: אילו שורות מרכיבים, והאם בקישוט */
+  function matchRecipe(k,test){
+    const r=RECIPES[k];
+    const rows=r.ings.map((g,i)=>test(g[0])?i:-1).filter(i=>i>=0);
+    const gar=test(r.garnish||"");
+    return {rows,gar,any:rows.length>0||gar};
+  }
+  const groupTest=it=>name=>it.re.test(name);
+  /* חיפוש חופשי: קודם לפי קבוצות (כדי ש"גין" לא יתפוס ג'ינג'ר), אחרת לפי טקסט */
+  function textTest(q){
+    const nq=norm(q);if(!nq)return null;
+    /* מילה מלאה גוברת על התחלה של מילה: "gin" הוא ג'ין ולא ginger */
+    const exact=ALL.filter(it=>it.al.includes(nq)||norm(it.name)===nq);
+    const hits=exact.length?exact:(nq.length>=2?ALL.filter(it=>it.al.some(a=>a.startsWith(nq))||norm(it.name).startsWith(nq)):[]);
+    if(hits.length)return name=>hits.some(it=>it.re.test(name));
+    return name=>norm(name).includes(nq);
+  }
+
+  /* מצב החיפוש (בזיכרון בלבד, כדי לחזור אליו מכרטיס מתכון) */
+  const Q={sel:[],text:""};
+  let fromSearch=false;
+
+  function results(){
+    const tests=Q.sel.map(id=>groupTest(byId(id)));
+    const tt=textTest(Q.text);if(tt)tests.push(tt);
+    if(!tests.length)return null;
+    const out=[];
+    Object.keys(RECIPES).forEach(k=>{
+      const ms=tests.map(t=>matchRecipe(k,t));
+      if(!ms.every(m=>m.any))return;
+      const rows=new Set();ms.forEach(m=>m.rows.forEach(i=>rows.add(i)));
+      const garOnly=ms.some(m=>!m.rows.length&&m.gar);
+      out.push({k,rows,gar:ms.some(m=>m.gar),garOnly});
+    });
+    /* קודם מה שהמרכיב בתוך המשקה, אחר כך רק בקישוט; בתוך כל אחד לפי סדר הקורס */
+    out.sort((a,b)=>(a.garOnly-b.garOnly));
+    return out;
+  }
+  function countFor(it){return Object.keys(RECIPES).filter(k=>matchRecipe(k,groupTest(it)).any).length;}
+
+  /* ---------- מסך ---------- */
+  const simScr=document.getElementById("scr-sim");
+  const scr=document.createElement("section");
+  scr.className="screen";scr.id="scr-ingr";scr.setAttribute("aria-labelledby","igTitle");
+  scr.innerHTML=`
+    <div class="sim-head"><h2 id="igTitle">חיפוש לפי מרכיב</h2></div>
+    <p class="ig-intro">אורח מבקש "משהו עם ג'ין"? בוחרים בקבוק או מרכיב ורואים את כל הקוקטיילים בקורס שמשתמשים בו. אפשר לבחור כמה מרכיבים יחד.</p>
+    <form class="ig-search" role="search" id="igForm">
+      <label class="sr-only" for="igInput">חיפוש מרכיב</label>
+      <input id="igInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="להקליד מרכיב, למשל ליים או gin">
+    </form>
+    <div id="igChips"></div>
+    <div id="igOut"></div>
+    <p class="sr-only" id="igLive" aria-live="polite"></p>`;
+  simScr.parentNode.appendChild(scr);
+  const $i=q=>scr.querySelector(q);
+  const input=$i("#igInput"),live=$i("#igLive");
+  let liveT=null;
+  const say=t=>{clearTimeout(liveT);live.textContent="";liveT=setTimeout(()=>{live.textContent=t;},250);};
+
+  $i("#igForm").addEventListener("submit",e=>{e.preventDefault();paintOut(true);});
+  input.addEventListener("input",()=>{Q.text=input.value;paintOut(true);});
+
+  function paintChips(){
+    $i("#igChips").innerHTML=GROUPS.map((g,gi)=>{
+      const items=g.items.map(it=>({it,n:countFor(it)})).filter(x=>x.n>0);
+      if(!items.length)return "";
+      return `<div class="ig-group" role="group" aria-labelledby="igG${gi}"><h3 id="igG${gi}">${esc(g.title)}</h3><div class="ig-chips">${
+        items.map(({it,n})=>`<button type="button" class="ig-chip" data-ing="${it.id}" aria-pressed="${Q.sel.includes(it.id)}">${esc(it.name)}<span class="n" aria-label="${n} קוקטיילים">${n}</span></button>`).join("")
+      }</div></div>`;
+    }).join("");
+    $i("#igChips").querySelectorAll("[data-ing]").forEach(b=>b.addEventListener("click",()=>{
+      const id=b.dataset.ing;
+      Q.sel=Q.sel.includes(id)?Q.sel.filter(x=>x!==id):Q.sel.concat(id);
+      b.setAttribute("aria-pressed",String(Q.sel.includes(id)));
+      paintOut(true);
+    }));
+  }
+
+  function label(){
+    const parts=Q.sel.map(id=>byId(id).name);
+    if(norm(Q.text))parts.push(`"${Q.text.trim()}"`);
+    return parts.join(" וגם ");
+  }
+  function cardHtml(x){
+    const r=RECIPES[x.k],cat=HE_CAT[r.cat]||r.cat;
+    return `<li><article class="ig-res" aria-labelledby="igR-${x.k}">
+      <div class="cat"><span>${esc(cat)}</span>${x.garOnly?`<span class="gar">רק בקישוט</span>`:""}</div>
+      <h4 id="igR-${x.k}">${esc(r.name)}</h4><div class="en">${esc(r.en)}</div>
+      <ul>${r.ings.map(([n,a],i)=>`<li class="${x.rows.has(i)?"hit":""}"><span>${esc(n)}${x.rows.has(i)?'<span class="sr-only"> (המרכיב שחיפשתם)</span>':""}</span><b>${esc(a)}</b></li>`).join("")}</ul>
+      <div class="meta"><span><b>כוס:</b> ${esc(r.glass)}</span><span><b>הכנה:</b> ${esc(r.technique)}</span><span${x.gar?' class="gar"':""}><b>קישוט:</b> ${esc(r.garnish)}</span></div>
+      <div class="acts"><button type="button" class="pri" data-rec="${x.k}">לכרטיס המתכון</button>${simKeys.has(x.k)?`<button type="button" data-sim="${x.k}">לתרגל בסימולטור</button>`:""}</div>
+    </article></li>`;
+  }
+  function paintOut(announce){
+    const out=$i("#igOut");
+    const res=results();
+    if(!res){
+      out.innerHTML=`<p class="ig-empty">בחרו מרכיב אחד או יותר, או הקלידו מרכיב. המספר ליד כל מרכיב הוא כמה קוקטיילים בקורס משתמשים בו.</p>`;
+      if(announce)say("לא נבחר מרכיב");
+      return;
+    }
+    const total=Object.keys(RECIPES).length,lb=label();
+    const clear=`<button type="button" id="igClear">לנקות</button>`;
+    if(!res.length){
+      out.innerHTML=`<div class="ig-sum"><span>אין בקורס קוקטייל עם ${esc(lb)}</span>${clear}</div>
+        <p class="ig-empty">${Q.sel.length+(norm(Q.text)?1:0)>1?"אפשר להוריד אחד מהמרכיבים.":"אפשר לנסות מילה אחרת, או לבחור מהרשימה."}</p>`;
+      if(announce)say(`אין בקורס קוקטייל עם ${lb}`);
+    }else{
+      const n=res.length;
+      out.innerHTML=`<div class="ig-sum"><span><b>${n}</b> ${n===1?"קוקטייל":"קוקטיילים"} עם ${esc(lb)} <small style="color:var(--muted)">מתוך ${total} בקורס</small></span>${clear}</div>
+        <ul class="ig-list">${res.map(cardHtml).join("")}</ul>`;
+      if(announce)say(`${n===1?"קוקטייל אחד":n+" קוקטיילים"} עם ${lb}: ${res.map(x=>RECIPES[x.k].name).join(", ")}`);
+    }
+    $i("#igClear").addEventListener("click",()=>{Q.sel=[];Q.text="";input.value="";paintChips();paintOut(true);try{input.focus({preventScroll:true});}catch(_){}});
+    out.querySelectorAll("[data-rec]").forEach(b=>b.addEventListener("click",()=>{openRecipe(b.dataset.rec);fromSearch=true;}));
+    out.querySelectorAll("[data-sim]").forEach(b=>b.addEventListener("click",()=>startSim(b.dataset.sim)));
+  }
+
+  /* ---------- כרטיס במרכז התרגול ---------- */
+  const card=document.createElement("div");
+  card.className="sim-card ig-card-hub";
+  card.innerHTML=`
+    <div class="icon">${ICON_SEARCH}</div>
+    <div>
+      <h3>חיפוש לפי מרכיב</h3>
+      <p>בוחרים בקבוק או מרכיב, למשל ג'ין או ליים, ורואים את כל הקוקטיילים בקורס שמשתמשים בו.</p>
+    </div>
+    <button id="igOpenBtn">לחיפוש</button>`;
+  const hub=document.getElementById("practiceHub");
+  const dashCards=document.querySelectorAll("#scr-dash .sim-card");
+  if(hub)hub.appendChild(card);
+  else if(dashCards.length)dashCards[dashCards.length-1].after(card);
+  card.querySelector("#igOpenBtn").addEventListener("click",()=>startIngredientSearch());
+
+  /* ---------- לשונית התרגול, וחזרה מכרטיס מתכון לחיפוש ---------- */
+  const _show=window.show;
+  window.show=function(id){
+    const out=_show.apply(this,arguments);
+    if(id!=="lesson")fromSearch=false;
+    if(id==="ingr"){
+      const nav=document.getElementById("bnav");
+      if(nav)nav.querySelectorAll("button[data-go]").forEach(b=>{if(b.dataset.go==="practice")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+    }
+    return out;
+  };
+  /* בשלב הלכידה, לפני המאזין של כפתור החזרה */
+  document.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("#backBtn");
+    if(!b||!fromSearch||typeof cur==="undefined"||cur.screen!=="lesson"||!cur.recipeView)return;
+    e.stopPropagation();e.preventDefault();
+    cur.recipeView=false;
+    const nav=document.querySelector("#scr-lesson .lesson-nav");if(nav)nav.style.display="";
+    show("ingr");
+  },true);
+
+  function startIngredientSearch(ids){
+    if(Array.isArray(ids)){Q.sel=ids.filter(byId);Q.text="";input.value="";}
+    paintChips();paintOut(false);
+    show("ingr");
+  }
+  window.startIngredientSearch=startIngredientSearch;
+})();
+</script>
+<!-- =========================================================
      כרטיסיות שינון של שתי דקות (Flashcards)
      סבב של 6 כרטיסים מתוך המתכונים שכבר בקורס (RECIPES). צד אחד:
      שם הקוקטייל. הצד השני: מרכיבים וכמויות, כוס, טכניקה וקישוט.
