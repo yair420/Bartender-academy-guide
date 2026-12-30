@@ -5655,7 +5655,7 @@ html.a11y .cert-paper .cp-note,html.a11y .cert-paper .cp-eyebrow{color:#3a3a40}
   --gx:0;--gy:0;
 }
 
-/* ---------- רקע: שלטי ניאון צבעוניים וקוביות קרח שמסתובבות בחושך ---------- */
+/* ---------- רקע: שלטי ניאון צבעוניים ---------- */
 body::after{
   background:
     radial-gradient(380px 280px at 12% 18%,rgba(var(--c-red-rgb),.10),transparent 70%),
@@ -5663,25 +5663,6 @@ body::after{
     radial-gradient(460px 300px at 30% 88%,rgba(var(--c-green-rgb),.08),transparent 70%),
     radial-gradient(300px 240px at 75% 8%,rgba(var(--c-violet-rgb),.08),transparent 70%);
 }
-.ice3d{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:900px;
-  transform:translate3d(calc(var(--gx) * -14px),calc(var(--gy) * -10px),0);transition:transform .4s ease-out}
-.ice3d .cube{position:absolute;width:var(--s);height:var(--s);transform-style:preserve-3d;
-  animation:iceSpin var(--d) linear infinite,iceFloat calc(var(--d) / 2.3) ease-in-out infinite alternate;opacity:.5}
-.ice3d .cube i{position:absolute;inset:0;border:1px solid rgba(var(--g),.55);border-radius:18%;
-  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(var(--g),.10) 55%,rgba(255,255,255,.04));
-  box-shadow:inset 0 0 calc(var(--s) / 3) rgba(var(--g),.35),0 0 calc(var(--s) / 2) rgba(var(--g),.12)}
-.ice3d .cube i:nth-child(1){transform:translateZ(calc(var(--s) / 2))}
-.ice3d .cube i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--s) / 2))}
-.ice3d .cube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s) / 2))}
-.ice3d .cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s) / 2))}
-.ice3d .cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s) / 2))}
-.ice3d .cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s) / 2))}
-.ice3d .c1{--s:58px;--d:34s;--g:var(--c-blue-rgb);top:24%;left:-14px}
-.ice3d .c2{--s:38px;--d:26s;--g:var(--c-pink-rgb);top:58%;right:-6px;animation-direction:reverse,alternate}
-.ice3d .c3{--s:46px;--d:40s;--g:var(--c-green-rgb);bottom:9%;left:38%}
-@keyframes iceSpin{from{rotate:1 1 0 0deg}to{rotate:1 1 0 360deg}}
-@keyframes iceFloat{from{translate:0 0}to{translate:10px -34px}}
-@media (min-width:900px){.ice3d .c1{left:6%}.ice3d .c2{right:8%}}
 
 /* ---------- סרגל עליון: פס צבעי ליקרים במקום אבץ ---------- */
 .topbar::after{height:3px;background:var(--spectrum);background-size:200% 100%;animation:spectrumRun 14s linear infinite;box-shadow:0 0 12px rgba(var(--c-violet-rgb),.35)}
@@ -5876,11 +5857,9 @@ body[data-mod] :is(#scr-module,#scr-lesson,#scr-quiz){--amber:var(--mod);--amber
 .recipe-card .btn-primary,.recipe-card .sim-practice-btn{box-shadow:none}
 
 /* ---------- מצב נגישות ופחות תנועה: הצבעים נשארים, התנועה והתלת מימד נעצרים ---------- */
-html.a11y .ice3d{display:none}
 html.a11y .hero-banner,html.a11y .practice-hub .sim-card,html.a11y .q-opt.correct,html.a11y #shelf .mod-tile .bottle{transform:none!important}
 html.a11y .q-opt:not(:focus-visible){box-shadow:inset -6px 0 0 var(--opt)}
 @media (prefers-reduced-motion:reduce){
-  .ice3d{display:none}
   .topbar::after,.bnav::before,.hero-banner .hb-content,#shelf .mod-tile .bottle,.practice-hub .sim-card .icon,
   .screen.active,.q-card,.q-opt,.recipe-card,.rc-panel.active,.sim-target,.bnav button[aria-current="page"] svg,
   .lesson-item,.lesson-item.done .check,.lfig,#cocktailRows .rc-tile{animation:none!important}
@@ -5889,7 +5868,7 @@ html.a11y .q-opt:not(:focus-visible){box-shadow:inset -6px 0 0 var(--opt)}
 </style>
 <script>
 /* =========================================================
-   קשת הליקרים: צבע למודול הפתוח, קוביות קרח ברקע,
+   קשת הליקרים: צבע למודול הפתוח,
    והטיה בתלת מימד לפי תנועת הטלפון (או העכבר במחשב).
    עוטף את show בלבד, ולא נוגע בלוגיקה או בשמירה.
 ========================================================= */
@@ -5915,20 +5894,15 @@ html.a11y .q-opt:not(:focus-visible){box-shadow:inset -6px 0 0 var(--opt)}
   }
   try{paintMod((typeof cur!=="undefined"&&cur.screen)||"dash");}catch(e){}
 
-  /* קוביות קרח שמסתובבות לאט בחושך מאחורי התוכן */
-  const ice=document.createElement("div");
-  ice.className="ice3d";ice.setAttribute("aria-hidden","true");
-  ice.innerHTML=["c1","c2","c3"].map(c=>`<div class="cube ${c}">${"<i></i>".repeat(6)}</div>`).join("");
-  document.body.appendChild(ice);
 
   /* הטיה בתלת מימד: לפי חיישן התנועה בטלפון, או לפי העכבר במחשב */
-  /* הערכים נכתבים רק על הפתק ועל שכבת הקרח, כדי שהדפדפן לא יחשב מחדש את כל הדף */
+  /* הערכים נכתבים רק על הפתק, כדי שהדפדפן לא יחשב מחדש את כל הדף */
   let tx=0,ty=0,lx=9,ly=9,raf=0;
   function apply(){
     raf=0;
     if(Math.abs(tx-lx)<.01&&Math.abs(ty-ly)<.01)return;
     lx=tx;ly=ty;
-    [ice,document.querySelector("#scr-dash .hero-banner")].forEach(el=>{
+    [document.querySelector("#scr-dash .hero-banner")].forEach(el=>{
       if(!el)return;el.style.setProperty("--gx",tx.toFixed(2));el.style.setProperty("--gy",ty.toFixed(2));
     });
   }
@@ -5949,6 +5923,312 @@ html.a11y .q-opt:not(:focus-visible){box-shadow:inset -6px 0 0 var(--opt)}
   }
   /* כפתור הנגישות מאפס את ההטיה מיד */
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#a11yToggle"))setTimeout(()=>set(0,0),0);});
+})();
+</script>
+<!-- =========================================================
+     "קשת הליקרים", סבב 2: פרטים קטנים ומוחשיים
+     במקום צורות מופשטות: בקבוקים אמיתיים על מדף עץ עם השתקפות,
+     כוסות מאוירות עם המשקה, הקרח והקישוט של כל קוקטייל,
+     שרשרת נורות מעל הבר, פתק הזמנה עם קליפס וברקוד,
+     תחתיות שעם במרכז התרגול ולוח גיר במבחן.
+     הכול SVG ו-CSS בתוך הקובץ, בלי ספריות. לא משנה מתכונים או לוגיקה.
+     במצב נגישות ולמי שביקש פחות תנועה האיורים נשארים והתנועה נעצרת.
+========================================================= -->
+<style id="spectrum-details">
+/* ---------- שרשרת נורות מעל הבר ---------- */
+.garland{position:relative;height:54px;margin:10px -6px -14px;pointer-events:none}
+.garland svg.wire{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.garland .bulb{position:absolute;top:var(--y);left:var(--x);width:14px;margin-left:-7px;transform-origin:50% 0;animation:bulbSwing 4.6s ease-in-out infinite alternate;animation-delay:var(--dl)}
+.garland .bulb::before{content:"";display:block;width:8px;height:7px;margin:0 auto;border-radius:2px 2px 1px 1px;background:linear-gradient(90deg,#2b2b2e,#6b6f73 45%,#2b2b2e)}
+.garland .bulb::after{content:"";display:block;width:14px;height:18px;margin-top:-1px;border-radius:50% 50% 46% 46% / 40% 40% 60% 60%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 12%,rgba(255,255,255,.0) 32%),radial-gradient(circle at 50% 55%,var(--b) 0 55%,color-mix(in srgb,var(--b) 70%,#000) 100%);
+  box-shadow:0 0 10px 2px rgba(var(--br),.75),0 0 26px 6px rgba(var(--br),.28);animation:bulbGlow 5s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes bulbSwing{from{transform:perspective(200px) rotateZ(-7deg) rotateY(-18deg)}to{transform:perspective(200px) rotateZ(7deg) rotateY(18deg)}}
+@keyframes bulbGlow{0%,100%{filter:brightness(1)}46%{filter:brightness(1)}50%{filter:brightness(.72)}54%{filter:brightness(1.08)}}
+.garland+.hero-banner{margin-top:0}
+
+/* ---------- פתק ההזמנה: קליפס מתכת, שורת שולחן וברקוד ---------- */
+.hero-banner::after{content:"";position:absolute;z-index:3;top:-2px;left:50%;width:46px;height:24px;margin-left:-23px;border-radius:3px 3px 8px 8px;
+  background:linear-gradient(180deg,#f0f2f3,#a8aeb1 40%,#6e7477 70%,#9aa0a3);box-shadow:0 2px 3px rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.25)}
+.hero-banner .hb-content{background-image:
+  repeating-linear-gradient(90deg,#17171A 0 2px,transparent 2px 3px,#17171A 3px 4px,transparent 4px 7px,#17171A 7px 10px,transparent 10px 11px,#17171A 11px 12px,transparent 12px 15px);
+  background-repeat:no-repeat;background-size:132px 16px;background-position:22px calc(100% - 14px)}
+html.a11y .hero-banner .hb-content{background-image:none}
+
+/* ---------- מדף הבקבוקים: עץ, זכוכית אמיתית והשתקפות ---------- */
+#shelf{
+  padding-bottom:30px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 2px) bottom 14px left 0/100% 14px no-repeat,
+    repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 23px,rgba(255,255,255,.05) 23px 24px,transparent 24px 61px) bottom 14px left 0/100% 14px no-repeat,
+    linear-gradient(180deg,#8a5a33,#5b3a1f 55%,#3a2414) bottom 14px left 0/100% 14px no-repeat,
+    linear-gradient(180deg,rgba(0,0,0,.55),transparent) bottom 0 left 0/100% 14px no-repeat,
+    radial-gradient(60% 40px at 50% calc(100% - 26px),rgba(255,190,110,.16),transparent);
+}
+.bottle[data-art]{width:56px;height:140px}
+.bottle[data-art]>.neck,.bottle[data-art]>.body{display:none}
+.bottle[data-art] svg{display:block;width:100%;height:100%;overflow:visible}
+.bottle .bub{animation:bubRise 3.4s linear infinite;transform-box:fill-box}
+.bottle .bub:nth-of-type(2){animation-delay:-1.1s;animation-duration:2.8s}
+.bottle .bub:nth-of-type(3){animation-delay:-2.2s;animation-duration:4s}
+@keyframes bubRise{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-60px);opacity:0}}
+
+/* בקבוק גדול בראש מסך המודול */
+.mod-art{float:left;width:74px;height:180px;margin:4px 0 8px 18px;transform-origin:50% 100%;animation:bottleTurn 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 18px rgba(var(--acc-rgb),.35)) drop-shadow(0 12px 12px rgba(0,0,0,.6))}
+.mod-art svg{width:100%;height:100%;overflow:visible}
+@media (max-width:380px){.mod-art{width:60px;height:146px}}
+
+/* ---------- כוסות מאוירות בכרטיסי הקוקטיילים ובכרטיס המתכון ---------- */
+.rc-tile .t-ic[data-art]{width:74px;height:92px;display:block}
+.dart{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 92%;animation:glassSway 6s ease-in-out infinite alternate}
+.rc-tile:nth-child(2n) .dart{animation-delay:-2s}.rc-tile:nth-child(3n) .dart{animation-delay:-4s}
+@keyframes glassSway{from{transform:perspective(300px) rotateY(-14deg)}to{transform:perspective(300px) rotateY(14deg)}}
+.rc-tile:hover .dart,.rc-tile:active .dart{animation:glassClink .5s var(--ease-out)}
+@keyframes glassClink{0%{transform:rotate(0)}30%{transform:rotate(-9deg) translateY(-3px)}60%{transform:rotate(5deg)}100%{transform:none}}
+.dart .ice{animation:iceBob 3.2s ease-in-out infinite alternate;transform-box:fill-box}
+.dart .ice:nth-of-type(2n){animation-delay:-1.4s}
+@keyframes iceBob{from{transform:translateY(0) rotate(0)}to{transform:translateY(1.6px) rotate(4deg)}}
+.dart .bub{animation:bubRise 2.6s linear infinite;transform-box:fill-box}
+.dart .bub:nth-of-type(2){animation-delay:-.9s}.dart .bub:nth-of-type(3){animation-delay:-1.7s}
+.rc-head[data-art]{position:relative;padding-inline-end:104px;min-height:118px}
+.rc-head .rc-art{position:absolute;inset-inline-end:10px;top:4px;width:92px;height:114px;animation:glassIn .9s var(--ease-out) .15s backwards}
+@keyframes glassIn{from{opacity:0;transform:perspective(500px) rotateY(-70deg) translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- מרכז התרגול: תחתיות שעם מודפסות ---------- */
+.practice-hub .sim-card .icon{
+  flex:0 0 auto;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#2A1608;
+  background:
+    radial-gradient(circle,transparent 0 21px,rgba(var(--acc-rgb),.95) 21px 23px,transparent 23px),
+    radial-gradient(circle at 20% 30%,#7d5230 0 1px,transparent 1.6px) 0 0/7px 9px,
+    radial-gradient(circle at 70% 60%,#9b6a40 0 1px,transparent 1.5px) 0 0/9px 6px,
+    radial-gradient(circle at 40% 35%,#d9a774,#b98552 60%,#a06f42);
+  box-shadow:0 0 0 2px rgba(0,0,0,.25),0 6px 10px -4px rgba(0,0,0,.7),inset 0 -2px 3px rgba(0,0,0,.25);
+}
+.practice-hub .sim-card .icon svg{width:28px!important;height:28px!important;stroke:#2A1608}
+.practice-hub .sim-card .icon svg :is(path,circle,rect,ellipse,polygon){fill:rgba(var(--acc-rgb),.55)}
+
+/* ---------- מבחן: לוח גיר במסגרת עץ ---------- */
+#scr-quiz .q-card{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 30% 20%,#2f3b36,#1d2623);
+  border:10px solid #6b4628;border-image:linear-gradient(135deg,#9a6a3e,#5b3a1f 35%,#8a5a33 60%,#4a2e18) 1;
+  box-shadow:0 22px 40px -20px rgba(0,0,0,.9),inset 0 0 30px rgba(0,0,0,.45);
+}
+#scr-quiz .q-card .q-text{color:#F4F1E8;text-shadow:0 0 1px rgba(255,255,255,.55),0 0 8px rgba(255,255,255,.12)}
+#scr-quiz .q-card .q-opt{background:rgba(10,14,12,.55);border-color:rgba(244,241,232,.22);color:#F4F1E8}
+html.a11y #scr-quiz .q-card{background:#1d2623}
+
+/* ---------- חיפוש לפי מרכיב: טורקיז ---------- */
+.practice-hub .sim-card.ig-card-hub{--amber:var(--c-teal);--acc-rgb:var(--c-teal-rgb)}
+#scr-ingr{--amber:var(--c-teal);--amber-deep:#1E9A8E;--copper:#7FE6DC;--acc-rgb:var(--c-teal-rgb);--on-acc:#062420}
+
+/* ---------- בלי תנועה במצב נגישות ובהפחתת תנועה ---------- */
+@media (prefers-reduced-motion:reduce){
+  .garland .bulb,.garland .bulb::after,.dart,.dart .ice,.dart .bub,.bottle .bub,.mod-art,.rc-head .rc-art{animation:none!important}
+}
+</style>
+<script>
+/* =========================================================
+   פרטים קטנים: איורי בקבוקים וכוסות, שרשרת נורות.
+   האיורים נוספים לכרטיסים אחרי שהם נבנים, בלי לשנות את הפונקציות שבונות אותם.
+========================================================= */
+(function(){
+  let uid=0;
+  const NS='xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"';
+
+  /* ---------- בקבוקים: צורה וצבע לכל מודול ---------- */
+  const BOTTLES=[
+    {c:"#FF5A5F",d:"#A8152A",path:"M25 6H35V40C35 50 48 54 48 66V138Q48 144 42 144H18Q12 144 12 138V66C12 54 25 50 25 40Z",top:64,cap:"metal",lab:[16,86,28,34]},
+    {c:"#FF8F3D",d:"#9A4E12",path:"M24 12H36V32C36 40 50 40 50 48V138Q50 144 44 144H16Q10 144 10 138V48C10 40 24 40 24 32Z",top:48,cap:"cork",lab:[14,78,32,40]},
+    {c:"#3DDC84",d:"#17703F",path:"M25 8H35V36C35 46 46 50 47 60L50 136Q50 144 42 144H18Q10 144 10 136L13 60C14 50 25 46 25 36Z",top:60,cap:"metal",lab:[15,84,30,36]},
+    {c:"#4FA3FF",d:"#1F45C8",path:"M26 4H34V48C34 58 46 60 46 72V138Q46 144 40 144H20Q14 144 14 138V72C14 60 26 58 26 48Z",top:72,cap:"metal",lab:[18,92,24,32]},
+    {c:"#B48CFF",d:"#6A35C9",path:"M25 10H35V46C35 54 52 62 52 92C52 126 46 144 30 144C14 144 8 126 8 92C8 62 25 54 25 46Z",top:66,cap:"cork",lab:[14,88,32,30]},
+    {c:"#FF6FAE",d:"#A8215B",path:"M26 4H34V44C34 54 47 56 47 70V138Q47 144 41 144H19Q13 144 13 138V70C13 56 26 54 26 44Z",top:70,cap:"foil",lab:[17,90,26,32]}
+  ];
+  function bottleArt(i,fill){
+    const b=BOTTLES[((i%6)+6)%6],id="ba"+(++uid),f=Math.max(0,Math.min(100,fill||0))/100;
+    const liqTop=142-(142-b.top)*f;
+    const [lx,ly,lw,lh]=b.lab;
+    const cap=b.cap==="cork"
+      ?`<rect x="25" y="${b.cap==="cork"&&i===1?4:2}" width="10" height="11" rx="2" fill="#C8955A" stroke="#7a5230" stroke-width=".8"/><line x1="26" y1="7" x2="34" y2="7" stroke="#9c6b3d" stroke-width=".6"/>`
+      :b.cap==="foil"
+      ?`<path d="M25.5 2H34.5V30H25.5Z" fill="${b.d}"/><path d="M25.5 26H34.5V30H25.5Z" fill="rgba(255,255,255,.25)"/>`
+      :`<rect x="24.5" y="1" width="11" height="10" rx="1.5" fill="url(#${id}m)"/><line x1="24.5" y1="8" x2="35.5" y2="8" stroke="rgba(0,0,0,.35)" stroke-width=".7"/>`;
+    return `<svg viewBox="0 0 60 150" ${NS}><defs>
+      <clipPath id="${id}c"><path d="${b.path}"/></clipPath>
+      <linearGradient id="${id}l" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${b.c}"/><stop offset="1" stop-color="${b.d}"/></linearGradient>
+      <linearGradient id="${id}m" x1="0" x2="1"><stop offset="0" stop-color="#6e7477"/><stop offset=".45" stop-color="#e9ecee"/><stop offset="1" stop-color="#5d6365"/></linearGradient>
+      <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".3" stop-color="#fff" stop-opacity=".02"/><stop offset=".8" stop-color="#000" stop-opacity=".18"/></linearGradient>
+    </defs>
+    <path d="${b.path}" fill="${b.c}" fill-opacity=".13"/>
+    <g clip-path="url(#${id}c)">
+      ${f>0?`<rect x="0" y="${liqTop.toFixed(1)}" width="60" height="150" fill="url(#${id}l)"/>
+      <rect x="0" y="${liqTop.toFixed(1)}" width="60" height="1.6" fill="#fff" fill-opacity=".45"/>
+      <circle class="bub" cx="22" cy="138" r="1.2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".6"/>
+      <circle class="bub" cx="33" cy="140" r=".9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".6"/>
+      <circle class="bub" cx="40" cy="136" r="1.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".6"/>`:""}
+      <rect x="0" y="0" width="60" height="150" fill="url(#${id}g)"/>
+      <path d="M16 70Q15 104 17 132" stroke="#fff" stroke-opacity=".38" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="${b.path}" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.1"/>
+    <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="1.5" fill="#F6F1E4" stroke="${b.d}" stroke-width="1"/>
+    <rect x="${lx+2}" y="${ly+2}" width="${lw-4}" height="4" fill="${b.c}"/>
+    <text x="30" y="${ly+lh-8}" text-anchor="middle" font-family="Frank Ruhl Libre,serif" font-weight="900" font-size="15" fill="${b.d}">${i+1}</text>
+    <rect x="${lx+2}" y="${ly+lh-5}" width="${lw-4}" height="1.4" fill="${b.d}" fill-opacity=".5"/>
+    ${cap}
+    </svg>`;
+  }
+
+  /* ---------- כוסות: צורת הכוס, צבע המשקה, הקרח והקישוט ---------- */
+  const DRINK={
+    negroni:{g:"rocks",c1:"#E8503A",c2:"#A8152A",lvl:.72,ice:"cubes",gar:["orangewheel"]},
+    martini:{g:"martini",c1:"#F4F7EC",c2:"#D7E0C4",lvl:.78,gar:["olive"]},
+    oldfashioned:{g:"rocks",c1:"#DB8B2C",c2:"#94480F",lvl:.6,ice:"big",gar:["peel","cherry"]},
+    daiquiri:{g:"coupe",c1:"#F2F3D2",c2:"#D4D894",lvl:.84,gar:["limewheel"]},
+    whiskeysour:{g:"rocks",c1:"#EDB04E",c2:"#BF7418",lvl:.74,ice:"cubes",foam:"#FFF6E2",gar:["orangewheel","cherry"]},
+    margarita:{g:"coupe",c1:"#EFF2B9",c2:"#CCD478",lvl:.82,salt:1,gar:["limewedge"]},
+    mojito:{g:"highball",c1:"#EAF6D6",c2:"#B9DE98",lvl:.86,ice:"crushed",mint:1,bub:1,gar:["mint","limewedge"]},
+    cosmopolitan:{g:"martini",c1:"#FF7C9C",c2:"#D02C58",lvl:.78,gar:["twist"]},
+    espressomartini:{g:"martini",c1:"#4E2916",c2:"#1C0D06",lvl:.78,foam:"#C99A66",gar:["beans"]},
+    tommys:{g:"rocks",c1:"#EFEEB3",c2:"#C9C56B",lvl:.72,ice:"cubes",gar:["limewedge"]},
+    penicillin:{g:"rocks",c1:"#F2C05C",c2:"#C7871F",lvl:.72,ice:"big",float:"#8F4F12",gar:["ginger"]},
+    paperplane:{g:"coupe",c1:"#FFA552",c2:"#DD5E1A",lvl:.84,gar:["plane"]},
+    nojito:{g:"highball",c1:"#F3F1C6",c2:"#D6CF7C",lvl:.86,ice:"crushed",mint:1,bub:1,gar:["mint"]},
+    aquafabasour:{g:"coupe",c1:"#EBD9A2",c2:"#C9AD62",lvl:.84,foam:"#FFFDF4",gar:["thyme"]},
+    arnoldpalmer:{g:"highball",c1:"#CC843E",c2:"#8A4A18",lvl:.84,ice:"cubes",bub:1,gar:["lemonwheel"]}
+  };
+  /* צורות הכוסות: קו החוץ, תוך הכוס, גובה הנוזל, השפה ונקודת הקישוט */
+  const GLASS={
+    rocks:{out:"M13 36L17 90Q17 95 22 95H58Q63 95 63 90L67 36Z",inn:"M16 38L19.5 86H60.5L64 38Z",y0:86,y1:40,rim:[40,36,27,3.4],gx:63,gy:36,stem:""},
+    highball:{out:"M23 10L25.5 92Q25.6 96 29.5 96H50.5Q54.4 96 54.5 92L57 10Z",inn:"M25.8 12L27.8 89H52.2L54.2 12Z",y0:89,y1:14,rim:[40,10,17,2.6],gx:55,gy:10,stem:""},
+    martini:{out:"M7 22H73L42 55H38Z",inn:"M11 24H69L40 52.5Z",y0:52.5,y1:24,rim:[40,22,33,3],gx:66,gy:23,stem:'<rect x="38.6" y="54" width="2.8" height="33" fill="url(#ID_s)"/><ellipse cx="40" cy="89" rx="16" ry="3.6" fill="url(#ID_s)" stroke="rgba(60,70,80,.45)" stroke-width=".8"/>'},
+    coupe:{out:"M9 26Q9 53 40 55Q71 53 71 26Z",inn:"M12.5 28Q13.5 50 40 52Q66.5 50 67.5 28Z",y0:52,y1:28,rim:[40,26,31,3],gx:67,gy:27,stem:'<rect x="38.6" y="54" width="2.8" height="33" fill="url(#ID_s)"/><ellipse cx="40" cy="89" rx="16" ry="3.6" fill="url(#ID_s)" stroke="rgba(60,70,80,.45)" stroke-width=".8"/>'}
+  };
+  function wheel(cx,cy,r,a,b){
+    let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${a}"/><circle cx="${cx}" cy="${cy}" r="${r*.8}" fill="${b}"/>`;
+    for(let k=0;k<8;k++){const t=k*Math.PI/4;s+=`<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(t)*r*.78).toFixed(1)}" y2="${(cy+Math.sin(t)*r*.78).toFixed(1)}" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/>`;}
+    return s+`<circle cx="${cx}" cy="${cy}" r="${r*.16}" fill="#fff" fill-opacity=".85"/>`;
+  }
+  function garnish(kind,G){
+    const x=G.gx,y=G.gy;
+    switch(kind){
+      case "orangewheel":return `<g transform="rotate(-12 ${x} ${y})">${wheel(x,y-1,9,"#F07A12","#FFB547")}</g>`;
+      case "limewheel":return `<g transform="rotate(-12 ${x} ${y})">${wheel(x,y-1,8.5,"#4E9A1E","#A9DB5C")}</g>`;
+      case "lemonwheel":return `<g transform="rotate(-12 ${x} ${y})">${wheel(x-1,y,8.5,"#E8B910","#FFE36E")}</g>`;
+      case "limewedge":return `<path d="M${x-9} ${y+1}A9 9 0 0 1 ${x+9} ${y+1}Z" fill="#A9DB5C" stroke="#4E9A1E" stroke-width="2.2" transform="rotate(-24 ${x} ${y})"/><path d="M${x-4} ${y-3}L${x} ${y+1}L${x+4} ${y-4}" stroke="#fff" stroke-opacity=".7" stroke-width=".7" fill="none" transform="rotate(-24 ${x} ${y})"/>`;
+      case "peel":return `<path d="M${x-3} ${y-2}C${x+6} ${y-10} ${x+10} ${y+4} ${x+3} ${y+10}C${x-2} ${y+15} ${x+7} ${y+20} ${x+2} ${y+26}" stroke="#E96F10" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+      case "twist":return `<path d="M${x-4} ${y-1}C${x+5} ${y-9} ${x+10} ${y+3} ${x+3} ${y+8}C${x-3} ${y+12} ${x+5} ${y+17} ${x+1} ${y+22}" stroke="#F1C40F" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      case "cherry":return `<path d="M${x-10} ${y-14}Q${x-12} ${y-6} ${x-13} ${y}" stroke="#4E7A1E" stroke-width="1.1" fill="none"/><circle cx="${x-13}" cy="${y+3}" r="4.4" fill="#B3122E"/><circle cx="${x-14.4}" cy="${y+1.6}" r="1.2" fill="#fff" fill-opacity=".7"/>`;
+      case "olive":return `<line x1="${x+4}" y1="${y-12}" x2="${x-20}" y2="${y+20}" stroke="#7a5a3a" stroke-width="1.2"/><ellipse cx="${x-13}" cy="${y+11}" rx="4.6" ry="3.8" fill="#6E8B2E" transform="rotate(-50 ${x-13} ${y+11})"/><circle cx="${x-14.6}" cy="${y+10}" r="1.4" fill="#D63A2C"/>`;
+      case "mint":return `<g transform="translate(${x-22} ${y-2})">${[[-6,-10,-30],[0,-14,0],[6,-10,30],[-2,-6,-12]].map(([dx,dy,r])=>`<path d="M${dx} ${dy+8}C${dx-5} ${dy+2} ${dx-2} ${dy-5} ${dx} ${dy-8}C${dx+2} ${dy-5} ${dx+5} ${dy+2} ${dx} ${dy+8}Z" fill="#3FA34D" stroke="#24702F" stroke-width=".6" transform="rotate(${r} ${dx} ${dy+8})"/>`).join("")}<line x1="0" y1="0" x2="0" y2="10" stroke="#24702F" stroke-width="1"/></g>`;
+      case "beans":return [0,1,2].map(k=>`<g transform="translate(${30+k*9} ${G.y1+7}) rotate(${k*35-30})"><ellipse rx="3" ry="2" fill="#3B1E0E"/><line x1="-2.2" y1="0" x2="2.2" y2="0" stroke="#C99A66" stroke-width=".5"/></g>`).join("");
+      case "ginger":return `<line x1="${x+2}" y1="${y-10}" x2="${x-14}" y2="${y+16}" stroke="#7a5a3a" stroke-width="1.1"/><rect x="${x-10}" y="${y+1}" width="7" height="7" rx="1.4" fill="#E9B44C" transform="rotate(20 ${x-6} ${y+4})"/><circle cx="${x-8}" cy="${y+3}" r=".6" fill="#fff"/><circle cx="${x-5}" cy="${y+6}" r=".6" fill="#fff"/>`;
+      case "thyme":return `<path d="M${x-14} ${y-14}Q${x-10} ${y-4} ${x-6} ${y+2}" stroke="#56702A" stroke-width="1" fill="none"/>${[0,1,2,3,4].map(k=>`<ellipse cx="${x-13+k*1.6}" cy="${y-11+k*2.8}" rx="1.6" ry=".9" fill="#6B8E3A" transform="rotate(${k%2?40:-40} ${x-13+k*1.6} ${y-11+k*2.8})"/>`).join("")}`;
+      case "plane":return `<g transform="translate(${x-6} ${y-10}) rotate(-18)"><path d="M0 0L20 6L4 9Z" fill="#fff" stroke="#8a8f98" stroke-width=".8"/><path d="M4 9L7 6L20 6" fill="none" stroke="#8a8f98" stroke-width=".6"/></g>`;
+    }
+    return "";
+  }
+  function drinkArt(key,cls){
+    const d=DRINK[key];
+    if(!d)return "";
+    const G=GLASS[d.g],id="da"+(++uid);
+    const top=G.y0-(G.y0-G.y1)*d.lvl;
+    let ice="";
+    if(d.ice==="big")ice=`<rect class="ice" x="29" y="${(top-3).toFixed(1)}" width="22" height="22" rx="3.5" fill="#fff" fill-opacity=".42" stroke="#8fb4c8" stroke-opacity=".8" stroke-width=".9"/><path d="M32 ${(top).toFixed(1)}h8" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>`;
+    else if(d.ice==="cubes"){
+      const cs=d.g==="highball"?[[30,top+2,0],[41,top+6,14],[32,top+20,-10],[42,top+30,8],[31,top+44,-6]]:[[22,top+1,-12],[36,top-2,10],[47,top+3,-6]];
+      ice=cs.map(([cx,cy,r])=>`<rect class="ice" x="${cx}" y="${cy.toFixed(1)}" width="11.5" height="11.5" rx="2.2" fill="#fff" fill-opacity=".4" stroke="#8fb4c8" stroke-opacity=".85" stroke-width=".8" transform="rotate(${r} ${cx+6} ${(cy+6).toFixed(1)})"/>`).join("");
+    }else if(d.ice==="crushed"){
+      for(let k=0;k<26;k++){const cx=28+((k*37)%24),cy=top+2+((k*53)%Math.max(8,(G.y0-top-6)));ice+=`<path d="M${cx} ${cy.toFixed(1)}l3 -1.4l1.6 2.6l-2.4 2l-2.8 -1z" fill="#fff" fill-opacity=".55" stroke="#9cc0d2" stroke-opacity=".7" stroke-width=".4"/>`;}
+    }
+    let mint="";
+    if(d.mint)for(let k=0;k<5;k++){const cx=30+(k*7)%20,cy=G.y0-6-(k*13)%30;mint+=`<ellipse cx="${cx}" cy="${cy}" rx="3.4" ry="1.7" fill="#3FA34D" fill-opacity=".85" transform="rotate(${k*37} ${cx} ${cy})"/>`;}
+    const bub=d.bub?`<circle class="bub" cx="33" cy="${G.y0-3}" r="1" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".6"/><circle class="bub" cx="45" cy="${G.y0-6}" r=".8" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".6"/><circle class="bub" cx="39" cy="${G.y0-2}" r="1.2" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".6"/>`:"";
+    const foam=d.foam?`<rect x="0" y="${top.toFixed(1)}" width="80" height="${d.g==="rocks"||d.g==="highball"?6:5}" fill="${d.foam}"/>${[0,1,2,3,4,5].map(k=>`<circle cx="${18+k*9}" cy="${(top+2.2).toFixed(1)}" r=".7" fill="#fff"/>`).join("")}`:"";
+    const flo=d.float?`<rect x="0" y="${top.toFixed(1)}" width="80" height="3.4" fill="${d.float}" fill-opacity=".85"/>`:"";
+    const [rx,ry,rw,rh]=G.rim;
+    let salt="";
+    if(d.salt)for(let k=0;k<22;k++){const t=k/21,sx=rx-rw+t*rw*2,sy=ry+Math.sin(t*Math.PI)*rh*.6+(k%2?-1:1)*.8;salt+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.05" fill="#fff" stroke="#b5b5ad" stroke-width=".35"/>`;}
+    const stem=G.stem.replace(/ID_s/g,id+"s");
+    const back=g=>g==="mint"||g==="thyme";
+    const behind=(d.gar||[]).filter(back).map(g=>garnish(g,G)).join("");
+    const front=(d.gar||[]).filter(g=>!back(g)).map(g=>garnish(g,G)).join("");
+    return `<svg class="${cls||"dart"}" viewBox="0 0 80 100" ${NS}><defs>
+      <clipPath id="${id}c"><path d="${G.inn}"/></clipPath>
+      <linearGradient id="${id}l" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${d.c1}"/><stop offset="1" stop-color="${d.c2}"/></linearGradient>
+      <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#c9d3da"/><stop offset=".5" stop-color="#f4f7f9"/><stop offset="1" stop-color="#aab6bf"/></linearGradient>
+      <linearGradient id="${id}h" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".2" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+    </defs>
+    <ellipse cx="40" cy="${d.g==="coupe"||d.g==="martini"?91:97}" rx="${d.g==="highball"?19:24}" ry="3" fill="#000" fill-opacity=".16"/>
+    ${stem}
+    ${behind}
+    <path d="${G.out}" fill="#dfe8ee" fill-opacity=".35"/>
+    <g clip-path="url(#${id}c)">
+      <rect x="0" y="${top.toFixed(1)}" width="80" height="100" fill="url(#${id}l)" fill-opacity="${d.g==="martini"&&!d.foam&&d.c1==="#F4F7EC"?.6:.94}"/>
+      <rect x="0" y="${top.toFixed(1)}" width="80" height="1.4" fill="#fff" fill-opacity=".5"/>
+      ${flo}${foam}${mint}${ice}${bub}
+    </g>
+    <path d="${G.out}" fill="url(#${id}h)"/>
+    <path d="${G.out}" fill="none" stroke="#4b5561" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/>
+    <ellipse cx="${rx}" cy="${ry}" rx="${rw}" ry="${rh}" fill="none" stroke="#4b5561" stroke-opacity=".5" stroke-width="1"/>
+    ${salt}${front}
+    </svg>`;
+  }
+  window.drinkArt=drinkArt;window.bottleArt=bottleArt;
+
+  /* ---------- הוספת האיורים לכרטיסים שנבנים ---------- */
+  function fillOf(el){const m=/--fill:\s*([\d.]+)%/.exec(el.getAttribute("style")||"");return m?+m[1]:0;}
+  function decorate(){
+    if(typeof document==="undefined"||!document||!document.body)return; /* חלון שנסגר */
+    document.querySelectorAll("#shelf .mod-tile .bottle:not([data-art])").forEach(b=>{
+      const tile=b.closest(".mod-tile"),i=[...tile.parentNode.children].indexOf(tile);
+      b.insertAdjacentHTML("afterbegin",bottleArt(i,fillOf(b)));b.setAttribute("data-art","1");
+    });
+    document.querySelectorAll(".rc-tile[data-k] .t-ic:not([data-art])").forEach(t=>{
+      const k=t.closest(".rc-tile").dataset.k,a=drinkArt(k);
+      if(a){t.innerHTML=a;}t.setAttribute("data-art","1");
+    });
+    document.querySelectorAll(".recipe-card[data-r] .rc-head:not([data-art])").forEach(h=>{
+      const a=drinkArt(h.closest(".recipe-card").dataset.r,"dart rc-art");
+      if(a)h.insertAdjacentHTML("beforeend",a);h.setAttribute("data-art","1");
+    });
+  }
+  /* המשקיף כבר מאגד שינויים, ואיור שנוסף לא נבנה פעמיים (data-art) */
+  const mo=new MutationObserver(decorate);
+  mo.observe(document.body,{childList:true,subtree:true});
+  decorate();
+
+  /* בקבוק גדול בראש מסך המודול, בצבע ובצורה של המודול */
+  function modBottle(id){
+    if(id!=="module")return;
+    const head=document.querySelector("#scr-module .mod-head");if(!head)return;
+    const c=(typeof cur!=="undefined")?cur:null;if(!c||typeof c.mod!=="number")return;
+    let pct=0;try{pct=modPct(MODULES[c.mod]);}catch(e){}
+    let box=head.querySelector(".mod-art");
+    if(!box){box=document.createElement("div");box.className="mod-art";box.setAttribute("aria-hidden","true");head.prepend(box);}
+    box.innerHTML=bottleArt(c.mod,pct);
+  }
+  if(typeof window.show==="function"){
+    const _show=window.show;
+    window.show=function(id){const out=_show.apply(this,arguments);modBottle(id);decorate();return out;};
+  }
+
+  /* ---------- שרשרת נורות מעל פתק ההזמנה ---------- */
+  const hero=document.querySelector("#scr-dash .hero-banner");
+  if(hero&&!document.querySelector(".garland")){
+    const COLS=[["#FF5A5F","255,90,95"],["#F4C430","244,196,48"],["#4FA3FF","79,163,255"],["#3DDC84","61,220,132"],["#FF8F3D","255,143,61"],["#B48CFF","180,140,255"],["#FF6FAE","255,111,174"],["#2ED3C4","46,211,196"]];
+    const N=9,sag=26;
+    let bulbs="";
+    for(let k=0;k<N;k++){
+      const t=(k+.5)/N,y=4+sag*(1-Math.pow(2*t-1,2)),[b,br]=COLS[k%COLS.length];
+      bulbs+=`<span class="bulb" style="--x:${(t*100).toFixed(2)}%;--y:${(y-1).toFixed(1)}px;--b:${b};--br:${br};--dl:${(-k*.7).toFixed(1)}s"></span>`;
+    }
+    const g=document.createElement("div");
+    g.className="garland";g.setAttribute("aria-hidden","true");
+    g.innerHTML=`<svg class="wire" viewBox="0 0 100 54" preserveAspectRatio="none"><path d="M-2 2Q50 ${4+sag*2} 102 2" fill="none" stroke="#1a1416" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`+bulbs;
+    hero.before(g);
+  }
 })();
 </script>
 </body>
