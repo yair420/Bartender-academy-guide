@@ -6511,6 +6511,7 @@ html.a11y #scr-quiz .q-card{background:#1d2623}
     });
   }
   /* המשקיף כבר מאגד שינויים, ואיור שנוסף לא נבנה פעמיים (data-art) */
+  window.__barDecorate=decorate;
   const mo=new MutationObserver(decorate);
   mo.observe(document.body,{childList:true,subtree:true});
   decorate();
@@ -6544,6 +6545,89 @@ html.a11y #scr-quiz .q-card{background:#1d2623}
     g.className="garland";g.setAttribute("aria-hidden","true");
     g.innerHTML=`<svg class="wire" viewBox="0 0 100 54" preserveAspectRatio="none"><path d="M-2 2Q50 ${4+sag*2} 102 2" fill="none" stroke="#1a1416" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`+bulbs;
     hero.before(g);
+  }
+})();
+</script>
+<!-- =========================================================
+     שיפור עיצוב 1: הכוס עפה למתכון, והבקבוק עובר למסך המודול
+     מעבר בין מסכים עם View Transitions של הדפדפן, בלי ספריות.
+     בדפדפן שלא תומך, או במצב נגישות ובהפחתת תנועה, המסך מתחלף כמו קודם.
+     עוטף את openRecipe, את openModule ואת renderDash בלבד.
+========================================================= -->
+<style id="vt-glass">
+::view-transition-group(bar-glass),::view-transition-group(bar-bottle){animation-duration:.6s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(bar-glass),::view-transition-new(bar-glass),::view-transition-old(bar-bottle),::view-transition-new(bar-bottle){height:100%;object-fit:contain}
+::view-transition-group(bar-glass),::view-transition-group(bar-bottle){z-index:50}
+::view-transition-old(root){animation:vtOut .32s ease both}
+::view-transition-new(root){animation:vtIn .42s .08s cubic-bezier(.22,1,.36,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.985)}}
+@keyframes vtIn{from{opacity:0}}
+/* בזמן המעבר המסך עצמו לא מסתובב, כדי שהכוס תנחת במקום הנכון */
+html.vt-run .screen.active{animation:none}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+<script>
+(function(){
+  const root=document.documentElement;
+  const RMQ=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+  const can=()=>typeof document.startViewTransition==="function"&&!RMQ.matches&&!root.classList.contains("a11y")&&!root.classList.contains("vt-run");
+  const shown=el=>el&&el.getClientRects().length>0;
+  function name(el,n){if(el)el.style.viewTransitionName=n;}
+  function clear(){document.querySelectorAll("[style*='view-transition-name']").forEach(el=>el.style.viewTransitionName="");root.classList.remove("vt-run");}
+  /* מריצים את המעבר: האלמנט הישן מקבל שם, הפונקציה המקורית בונה את המסך, והאלמנט החדש מקבל את אותו שם */
+  function fly(n,fromEl,run,findTo){
+    if(!can()||!shown(fromEl)){return run();}
+    let out;
+    name(fromEl,n);
+    root.classList.add("vt-run");
+    try{
+      const t=document.startViewTransition(()=>{
+        name(fromEl,"");
+        out=run();
+        if(typeof window.__barDecorate==="function")window.__barDecorate();
+        name(findTo(),n);
+      });
+      t.finished.then(clear,clear);
+    }catch(e){clear();out=run();}
+    return out;
+  }
+  window.__barFly=fly;
+
+  const _openRecipe=window.openRecipe;
+  if(typeof _openRecipe==="function"){
+    window.openRecipe=function(key){
+      const tile=document.querySelector(`#scr-dash .rc-tile[data-k="${key}"] .dart`);
+      const args=arguments,self=this;
+      return fly("bar-glass",tile,()=>_openRecipe.apply(self,args),()=>document.querySelector(`#scr-lesson .recipe-card[data-r="${key}"] .rc-art`));
+    };
+  }
+  const _openModule=window.openModule;
+  if(typeof _openModule==="function"){
+    window.openModule=function(i){
+      const tiles=document.querySelectorAll("#scr-dash #shelf .mod-tile");
+      const from=tiles[i]&&tiles[i].querySelector(".bottle svg");
+      const args=arguments,self=this;
+      return fly("bar-bottle",from,()=>_openModule.apply(self,args),()=>document.querySelector("#scr-module .mod-head .mod-art"));
+    };
+  }
+  /* חזרה לדף הבית: הכוס חוזרת לכרטיס שלה, והבקבוק חוזר למדף */
+  const _renderDash=window.renderDash;
+  if(typeof _renderDash==="function"){
+    window.renderDash=function(){
+      const args=arguments,self=this;
+      const c=(typeof cur!=="undefined")?cur:null;
+      const scr=c&&c.screen;
+      if(scr==="lesson"&&c.recipeView){
+        const card=document.querySelector("#scr-lesson .recipe-card[data-r]");
+        const key=card&&card.dataset.r;
+        if(key)return fly("bar-glass",card.querySelector(".rc-art"),()=>_renderDash.apply(self,args),()=>document.querySelector(`#scr-dash .rc-tile[data-k="${key}"] .dart`));
+      }
+      if(scr==="module"&&typeof c.mod==="number"){
+        const m=c.mod;
+        return fly("bar-bottle",document.querySelector("#scr-module .mod-head .mod-art svg"),()=>_renderDash.apply(self,args),()=>{const t=document.querySelectorAll("#scr-dash #shelf .mod-tile")[m];return t&&t.querySelector(".bottle svg");});
+      }
+      return _renderDash.apply(self,args);
+    };
   }
 })();
 </script>
