@@ -768,6 +768,7 @@ html.a11y .foot-link{font-size:.9rem}
 .lfig .lside{margin-top:10px;font-size:.84rem;color:var(--muted)}
 .lfig .lside b{color:var(--amber)}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <a class="skip-link" href="#main">דילוג לתוכן</a>
@@ -6986,5 +6987,162 @@ html.a11y .backbar .bb-layer{transform:none;transition:none}
   first.before(bb);
 })();
 </script>
+<style id="tray">
+/* ===== מגש צבעוני (DESIGN.md) · שכבת תצוגה מקדימה =====
+   שכבה אחרונה בקובץ: משנה רק מראה. לא נוגעת בלוגיקה, בתוכן או במפתחות השמירה.
+   כבויה במצב נגישות? לא: מצב הנגישות ממשיך לעבוד מעליה. */
+:root,html:root{
+  --bg:#FFFFFF;--bg-deep:#F7F3EC;--surface:#FFFFFF;--surface-2:#F6E3BF;
+  --line:#E4DED4;--cream:#141110;--muted:#5E5650;--paper:#FFFFFF;--ink:#141110;
+  --amber:#8E1B2B;--amber-deep:#561019;--copper:#8E1B2B;--on-acc:#FFFFFF;
+  --acc-rgb:142,27,43;--acc2-rgb:212,149,43;--ok-rgb:31,122,77;--bg-hero:#D4952B;
+  --green:#1F7A4D;--red:#8E1B2B;--radius:22px;
+  --ff-head:'Fredoka','Rubik',sans-serif;--ff-body:'Rubik','Heebo',sans-serif;--ff-display:'Fredoka','Rubik',sans-serif;
+  --zinc:#141110;--spectrum:#D4952B;
+  --c-red:#8E1B2B;--c-orange:#8E1B2B;--c-lemon:#8E1B2B;--c-green:#8E1B2B;--c-teal:#8E1B2B;--c-blue:#8E1B2B;--c-violet:#8E1B2B;--c-pink:#8E1B2B;
+  --c-red-rgb:142,27,43;--c-orange-rgb:142,27,43;--c-lemon-rgb:142,27,43;--c-green-rgb:142,27,43;--c-teal-rgb:142,27,43;--c-blue-rgb:142,27,43;--c-violet-rgb:142,27,43;--c-pink-rgb:142,27,43;
+  --i-red:#8E1B2B;--i-orange:#8E1B2B;--i-lemon:#8E1B2B;--i-green:#8E1B2B;--i-teal:#8E1B2B;--i-blue:#8E1B2B;--i-violet:#8E1B2B;--i-pink:#8E1B2B;
+  --t-amber:#D4952B;--t-amber-soft:#F6E3BF;--t-red:#8E1B2B;--t-red-press:#561019;--t-ink:#141110;--t-line:#E4DED4;
+}
+html,body{background:#FFFFFF!important;color:#141110}
+body{font-family:'Rubik','Heebo',sans-serif}
+body::before,body::after{display:none!important}
+h1,h2,h3,.eyebrow,.row-head h2{font-family:'Fredoka','Rubik',sans-serif!important;letter-spacing:0!important}
+.row-en,.brand small,.garland,.hero-banner::before,.hero-banner::after,.hero-banner .hb-content::before,.hero-banner .hb-content::after,.topbar::after,.bnav::before{display:none!important}
+/* פס עליון */
+.topbar,body.sim-on .topbar{background:#FFFFFF!important;border-bottom:2px solid #EDE7DD!important;box-shadow:none!important;backdrop-filter:none!important}
+.brand,.brand b,.brand span{color:#141110!important;font-family:'Fredoka','Rubik',sans-serif!important;font-weight:700}
+.a11y-toggle,.back-btn{background:#FFFFFF!important;color:#141110!important;border:2px solid #141110!important;border-radius:14px!important;box-shadow:0 3px 0 #141110!important}
+/* כפתורים */
+.btn-primary,.play-btn,#lessonDoneBtn,#qNext,#sNext,#simAgain,.lesson-nav .btn-primary{background:#8E1B2B!important;color:#FFFFFF!important;border:0!important;border-radius:18px!important;box-shadow:0 6px 0 #561019!important;font-family:'Fredoka','Rubik',sans-serif!important;font-weight:700!important;text-shadow:none!important}
+.btn-primary:active,.play-btn:active,#lessonDoneBtn:active{transform:translateY(6px)!important;box-shadow:none!important}
+.btn-ghost,.btn-secondary,#lessonBackBtn,.lesson-nav .btn-ghost{background:#FFFFFF!important;color:#141110!important;border:2px solid #141110!important;border-radius:18px!important;box-shadow:0 4px 0 #141110!important;font-family:'Fredoka','Rubik',sans-serif!important;font-weight:600!important}
+/* מסך הבית: הרצועה הענברית והכרטיס */
+#scr-dash .hero-banner{background:#D4952B!important;transform:none!important;margin:0 calc(50% - 50vw) 8px!important;padding:20px max(20px,calc(50vw - 340px)) 28px!important;border-radius:0 0 28px 28px!important;box-shadow:none!important;min-height:0!important;overflow:visible!important}
+#scr-dash .hero-banner .hb-content{background:#FFFFFF!important;color:#141110!important;border:2.5px solid #141110!important;border-radius:22px!important;box-shadow:0 5px 0 #141110!important;animation:none!important;transform:none!important;padding:20px!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important}
+#scr-dash .hero-banner .hb-content .eyebrow{color:#8E1B2B!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+#scr-dash .hero-banner h1{color:#141110!important;font-size:30px!important;line-height:1.1!important;font-weight:700!important}
+#scr-dash .hero-banner p{color:#5E5650!important;font-size:16px!important}
+#scr-dash .hero-banner .bar{background:#EDE7DD!important;box-shadow:none!important;height:12px!important;border-radius:99px!important}
+#scr-dash .hero-banner .bar>i{background:#D4952B!important;border-radius:99px!important}
+#dashPct{font-family:'Fredoka','Rubik',sans-serif!important;color:#141110!important;font-weight:700!important}
+#continueBtn{width:100%!important;justify-content:center!important;padding:16px!important;font-size:20px!important;min-height:58px}
+.today{background:#F6E3BF!important;border:0!important;border-radius:18px!important;padding:14px!important;margin-top:20px!important}
+.today::before,.today::after{display:none!important}
+.today-head,.today-head *{color:#141110!important;font-family:'Fredoka','Rubik',sans-serif!important}
+.today-list button{background:#FFFFFF!important;color:#141110!important;border:2px solid #141110!important;border-radius:14px!important;box-shadow:0 3px 0 #141110!important}
+.today-list button b,.today-list button span{color:#141110!important}
+/* כותרות אזורים */
+.row-head{border:0!important;margin-top:28px!important}
+.row-head h2{color:#141110!important;font-size:22px!important;font-weight:700!important}
+.row-head h2::before,.row-head h2::after{display:none!important}
+.row-head::after{display:none!important}
+/* מרכז התרגול: רשימה במקום כרטיסים זהים */
+.practice-hub{display:flex!important;flex-direction:column!important;gap:0!important;border:2px solid #EDE7DD;border-radius:22px;overflow:hidden}
+.practice-hub .sim-card{background:#FFFFFF!important;border:0!important;border-bottom:2px solid #EDE7DD!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:14px 16px!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;min-height:0!important}
+.practice-hub .sim-card:last-child{border-bottom:0!important}
+.practice-hub .sim-card::before,.practice-hub .sim-card::after{display:none!important}
+.practice-hub .sim-card .icon{width:44px!important;height:44px!important;border-radius:14px!important;background:#F6E3BF!important;color:#141110!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important;grid-row:auto!important;margin:0!important}
+.practice-hub .sim-card .icon::before,.practice-hub .sim-card .icon::after{display:none!important}
+.practice-hub .sim-card .icon svg{width:24px!important;height:24px!important;color:#141110!important;stroke:#141110!important}
+.practice-hub .sim-card h3{font-size:17px!important;color:#141110!important;margin:0!important}
+.practice-hub .sim-card p{font-size:14px!important;color:#5E5650!important;margin:2px 0 0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.practice-hub .sim-card button,.practice-hub .sim-btns button{background:#FFFFFF!important;color:#141110!important;border:2px solid #141110!important;border-radius:14px!important;box-shadow:0 3px 0 #141110!important;font-family:'Fredoka','Rubik',sans-serif!important;font-weight:600!important;min-height:44px!important;padding:0 14px!important;white-space:nowrap}
+.practice-hub .sim-btns{display:flex!important;flex-direction:column!important;gap:8px!important}
+/* מודולים: מסלול */
+#shelf{display:flex!important;flex-direction:column!important;overflow:visible!important;gap:6px!important;padding:6px 0 0!important;counter-reset:mod;scroll-snap-type:none!important}
+#shelf .mod-tile{counter-increment:mod;display:flex!important;align-items:center!important;gap:14px!important;width:auto!important;min-width:0!important;background:none!important;border:0!important;box-shadow:none!important;padding:6px 0!important;text-align:start!important;flex:none!important}
+#shelf .mod-tile:nth-child(4n+2){margin-inline-start:48px!important}
+#shelf .mod-tile:nth-child(4n+3){margin-inline-start:96px!important}
+#shelf .mod-tile:nth-child(4n+4){margin-inline-start:48px!important}
+#shelf .mod-tile::before{content:counter(mod);flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 24px 'Fredoka','Rubik',sans-serif;background:#FFFFFF;color:#141110;border:3px solid #141110;box-shadow:0 5px 0 #141110}
+#shelf .mod-tile .bottle,#shelf .mod-tile .mini-bar{display:none!important}
+#shelf .mod-tile .m-name{color:#141110!important;font:700 16px/1.25 'Fredoka','Rubik',sans-serif!important;text-align:start!important}
+#shelf .mod-tile .m-pct{color:#5E5650!important;font-size:13px!important;margin-inline-start:auto}
+#shelf .mod-tile .m-name br{display:none}
+.row-arrows{display:none!important}
+/* תעודה */
+.cert-card{background:#FFFFFF!important;border:2.5px solid #141110!important;border-radius:22px!important;box-shadow:0 5px 0 #141110!important}
+.cert-card .icon{color:#D4952B!important}
+.cert-card h3{color:#141110!important;font-family:'Fredoka','Rubik',sans-serif!important}
+.cert-card p{color:#5E5650!important}
+.cert-card .cc-bar{background:#EDE7DD!important}.cert-card .cc-bar i{background:#D4952B!important}
+.cert-card button{background:#FFFFFF!important;color:#141110!important;border:2px solid #141110!important;box-shadow:0 3px 0 #141110!important;border-radius:14px!important}
+/* קרוסלות קוקטיילים */
+.rc-tile,.c-tile,.hrow>button:not(.mod-tile){background:#FFFFFF!important;border:2px solid #141110!important;border-radius:18px!important;box-shadow:0 4px 0 #141110!important;transform:none!important}
+.rc-tile *,.c-tile *{color:#141110}
+/* ניווט תחתון */
+.bnav{background:#FFFFFF!important;border-top:2px solid #EDE7DD!important;box-shadow:none!important;backdrop-filter:none!important}
+.bnav button,.bnav a{color:#6E655D!important;font-family:'Fredoka','Rubik',sans-serif!important;font-weight:600!important}
+.bnav [aria-current="page"],.bnav .on,.bnav .active{color:#8E1B2B!important}
+.bnav [aria-current="page"] svg,.bnav .on svg,.bnav .active svg{background:#F6E3BF;border-radius:10px;padding:3px;box-sizing:content-box}
+.bnav button::after,.bnav a::after{background:#8E1B2B!important}
+.site-foot{border:0!important}.foot-link{color:#5E5650!important}
+/* מסך מודול */
+#scr-module .mod-head,#scr-module>div:first-child{background:none!important}
+#modEyebrow{color:#8E1B2B!important;font-size:14px!important;letter-spacing:0!important;text-transform:none!important}
+#modTitle{color:#141110!important;font-size:30px!important;font-weight:700!important;border:0!important}
+#modTitle::after,#modTitle::before{display:none!important}
+#modDesc{color:#5E5650!important;font-size:16px!important}
+#scr-module .mod-head svg,#scr-module .mod-bottle,#scr-module .bottle{display:none!important}
+.lesson-item{background:#FFFFFF!important;border:2px solid #EDE7DD!important;border-radius:18px!important;box-shadow:0 4px 0 #EDE7DD!important;margin-bottom:12px!important;padding:14px 16px!important}
+.lesson-item *{color:#141110}
+.lesson-item small,.lesson-item .l-sub{color:#5E5650!important}
+.lesson-item .check,.lesson-item .l-check{border:2.5px solid #141110!important;border-radius:10px!important;background:#FFFFFF!important}
+.lesson-item.done .check,.lesson-item.done .l-check{background:#141110!important;color:#D4952B!important}
+/* מסך שיעור */
+.lesson-body{color:#141110!important;font-size:17px!important;line-height:1.6!important}
+.lesson-body .eyebrow{color:#8E1B2B!important;font-size:14px!important;letter-spacing:0!important;text-transform:none!important}
+.lesson-body h2{color:#141110!important;font-size:30px!important;line-height:1.1!important;font-weight:700!important;border:0!important}
+.lesson-body h2::after,.lesson-body h2::before{display:none!important}
+.lesson-body h3{color:#141110!important;font-size:21px!important;font-weight:700!important;border:0!important;padding:0!important}
+.lesson-body h3::before{display:none!important}
+.lesson-body p,.lesson-body li{color:#141110!important;font-size:17px!important}
+.lesson-body strong{color:#8E1B2B!important}
+.lfig{background:#F6E3BF!important;border:0!important;border-radius:22px!important;box-shadow:none!important;color:#141110!important}
+.lfig *{color:#141110}
+.lfig-title{font-family:'Fredoka','Rubik',sans-serif!important;color:#141110!important}
+.ltable th{background:#141110!important;color:#FFFFFF!important;font-family:'Fredoka','Rubik',sans-serif!important}
+.ltable td{background:#FFFFFF!important;color:#141110!important;border-color:#E4DED4!important}
+.ltl li::before{background:#8E1B2B!important;box-shadow:none!important}
+.ltl li b{color:#8E1B2B!important}
+.lesson-nav{position:sticky!important;bottom:calc(64px + env(safe-area-inset-bottom));background:#FFFFFF!important;border-top:2px solid #EDE7DD!important;padding:12px 0 14px!important;z-index:5;gap:10px!important}
+/* מבחן: בלי לוח גיר */
+.q-card,.quiz-card{background:#FFFFFF!important;border:0!important;box-shadow:none!important;border-image:none!important;padding:0!important;color:#141110!important}
+.q-card::before,.q-card::after{display:none!important}
+.q-card h3,.q-text{color:#141110!important;font-family:'Fredoka','Rubik',sans-serif!important}
+.q-opt{background:#FFFFFF!important;color:#141110!important;border:2.5px solid #E4DED4!important;border-radius:16px!important;box-shadow:0 4px 0 #E4DED4!important}
+.q-opt::before{display:none!important}
+.q-opt.correct{border-color:#1F7A4D!important;box-shadow:0 4px 0 #1F7A4D!important}
+.q-opt.wrong{border-color:#8E1B2B!important;box-shadow:0 4px 0 #8E1B2B!important}
+#qDots span,#qDots i{background:#EDE7DD!important}
+#qDots .on,#qDots .done,#qDots .cur{background:#D4952B!important}
+@media (min-width:1024px){
+  #scr-dash .hero-banner{margin:0 0 8px!important;padding:24px!important;border-radius:28px!important}
+}
+@media (prefers-reduced-motion:reduce){.btn-primary,.play-btn{transition:none!important}}
+/* תיקוני תאימות במסכים שעוד לא עוצבו מחדש (עד שיגיע תורם) */
+#shelf .mod-tile .m-name br{display:inline!important}
+#shelf::before,#shelf::after{display:none!important}
+#shelf .mod-tile{flex-wrap:nowrap!important}
+#shelf .mod-tile .m-pct{position:static!important;order:3}
+.practice-hub .sim-card .icon{filter:none!important}
+.chip,body.sim-on #scr-sim .chip,.chip-grid .chip{background:#FFFFFF!important;color:#141110!important;border:2.5px solid #E4DED4!important;border-radius:16px!important;box-shadow:0 4px 0 #E4DED4!important}
+.chip .c-ic,.chip svg{color:#141110!important;stroke:#141110!important}
+.chip.sel,.chip.on,.chip[aria-pressed="true"],.chip.picked{border-color:#141110!important;box-shadow:0 4px 0 #141110!important;background:#F6E3BF!important}
+.q-card,body.sim-on #scr-sim .q-card{background:#FFFFFF!important;color:#141110!important}
+.sim-step-label{color:#5E5650!important}
+.sim-guest .g-say{background:#F6E3BF!important;color:#141110!important;border:0!important}
+.sim-guest .g-say::before,.sim-guest .g-say::after{border-color:#F6E3BF transparent!important}
+.sim-guest .g-name{color:#5E5650!important}
+.sim-rail{background:none!important}
+.sim-rail::before,.sim-rail::after{background:#141110!important;box-shadow:none!important}
+.sim-head h2,body.sim-on #scr-sim .sim-head h2{color:#141110!important;font-family:'Fredoka','Rubik',sans-serif!important}
+.shift-end h3{color:#141110!important}
+.shift-end p{color:#5E5650!important}
+.shift-levels button{background:#FFFFFF!important;color:#141110!important;border:2.5px solid #141110!important;border-radius:18px!important;box-shadow:0 4px 0 #141110!important}
+.shift-levels button:disabled,.shift-levels button[aria-disabled="true"],.shift-levels button.locked{border-color:#E4DED4!important;box-shadow:0 4px 0 #E4DED4!important;color:#5E5650!important;background:#F7F3EC!important}
+.shift-levels button b{color:inherit!important}.shift-levels button span{color:#5E5650!important}
+</style>
 </body>
 </html>
