@@ -6478,17 +6478,21 @@ html.a11y #scr-quiz .q-card{background:#1d2623}
     </defs>
     <ellipse cx="40" cy="${d.g==="coupe"||d.g==="martini"?91:97}" rx="${d.g==="highball"?19:24}" ry="3" fill="#000" fill-opacity=".16"/>
     ${stem}
-    ${behind}
+    <g class="gar gar-b">${behind}</g>
     <path d="${G.out}" fill="#dfe8ee" fill-opacity=".35"/>
+    <rect class="stream" opacity="0" x="38.6" y="-24" width="2.8" height="${(top+24).toFixed(1)}" rx="1.4" fill="${d.c1}"/>
     <g clip-path="url(#${id}c)">
+      <g class="lq" style="--rise:${(G.y0-top+4).toFixed(1)}px">
       <rect x="0" y="${top.toFixed(1)}" width="80" height="100" fill="url(#${id}l)" fill-opacity="${d.g==="martini"&&!d.foam&&d.c1==="#F4F7EC"?.6:.94}"/>
       <rect x="0" y="${top.toFixed(1)}" width="80" height="1.4" fill="#fff" fill-opacity=".5"/>
-      ${flo}${foam}${mint}${ice}${bub}
+      ${flo}${foam}${mint}${bub}
+      </g>
+      <g class="ic">${ice}</g>
     </g>
     <path d="${G.out}" fill="url(#${id}h)"/>
     <path d="${G.out}" fill="none" stroke="#4b5561" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/>
     <ellipse cx="${rx}" cy="${ry}" rx="${rw}" ry="${rh}" fill="none" stroke="#4b5561" stroke-opacity=".5" stroke-width="1"/>
-    ${salt}${front}
+    ${salt}<g class="gar">${front}</g>
     </svg>`;
   }
   window.drinkArt=drinkArt;window.bottleArt=bottleArt;
@@ -6506,7 +6510,8 @@ html.a11y #scr-quiz .q-card{background:#1d2623}
       if(a){t.innerHTML=a;}t.setAttribute("data-art","1");
     });
     document.querySelectorAll(".recipe-card[data-r] .rc-head:not([data-art])").forEach(h=>{
-      const a=drinkArt(h.closest(".recipe-card").dataset.r,"dart rc-art");
+      /* כוס שנוחתת אחרי מעבר מדף הבית מתחילה למזוג קצת יותר מאוחר */
+      const a=drinkArt(h.closest(".recipe-card").dataset.r,"dart rc-art"+(document.documentElement.classList.contains("vt-run")?" fresh-pour":""));
       if(a)h.insertAdjacentHTML("beforeend",a);h.setAttribute("data-art","1");
     });
   }
@@ -6629,6 +6634,51 @@ html.vt-run .screen.active{animation:none}
       return _renderDash.apply(self,args);
     };
   }
+})();
+</script>
+<!-- =========================================================
+     שיפור עיצוב 2: מזיגה שממלאת את הכוס
+     כשנפתח כרטיס מתכון: זרם נוזל יורד לכוס הריקה, הנוזל עולה עד הגובה של המשקה,
+     הקרח נופל פנימה עם ניתור קטן, ובסוף הקישוט נוחת על השפה. כשתי שניות בסך הכול.
+     רק בכרטיס המתכון. בכרטיסים בדף הבית, בשירות עמוס ובמשמרת אין מזיגה, כדי לא לעכב.
+     במצב נגישות ובהפחתת תנועה הכוס מוצגת מלאה מיד.
+========================================================= -->
+<style id="pour-fill">
+.dart .stream{opacity:0}
+.rc-art .stream{transform-origin:50% 0;animation:pourStream 1.15s .45s ease-in-out both}
+.rc-art .lq{animation:pourRise 1s .55s cubic-bezier(.33,.9,.4,1) backwards}
+.rc-art .ic{animation:iceDrop .55s 1.35s cubic-bezier(.3,1.6,.5,1) backwards}
+.rc-art .gar{transform-box:view-box;transform-origin:80% 20%;animation:garLand .55s 1.7s cubic-bezier(.3,1.5,.5,1) backwards}
+.rc-art .gar-b{animation-delay:1.55s}
+@keyframes pourStream{0%{opacity:0;transform:scaleY(0)}18%{opacity:1;transform:scaleY(1)}80%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:translateY(8px) scaleY(.2)}}
+@keyframes pourRise{from{transform:translateY(var(--rise,40px))}to{transform:none}}
+@keyframes iceDrop{from{opacity:0;transform:translateY(-34px)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes garLand{from{opacity:0;transform:translateY(-26px) rotate(-25deg)}to{opacity:1;transform:none}}
+/* כוס שעפה מדף הבית (שיפור 1) נוחתת ריקה, ומתמלאת מיד אחרי הנחיתה */
+.rc-art.fresh-pour .stream{animation-delay:.6s}.rc-art.fresh-pour .lq{animation-delay:.7s}
+.rc-art.fresh-pour .ic{animation-delay:1.5s}.rc-art.fresh-pour .gar{animation-delay:1.85s}.rc-art.fresh-pour .gar-b{animation-delay:1.7s}
+.dart.vt-empty .lq,.dart.vt-empty .ic,.dart.vt-empty .gar{opacity:0}
+/* בלי מזיגה במשמרת ובשירות עמוס */
+body.shift-on .rc-art *,#scr-rush .rc-art *{animation:none!important}
+html.a11y .rc-art .stream{display:none}
+@media (prefers-reduced-motion:reduce){.rc-art *{animation:none!important}.rc-art .stream{display:none}}
+</style>
+<script>
+(function(){
+  /* כשהכוס עפה מדף הבית, היא נלקחת ריקה ונמזגת בכרטיס המתכון */
+  const _openRecipe=window.openRecipe;
+  if(typeof _openRecipe!=="function")return;
+  window.openRecipe=function(key){
+    const tile=document.querySelector(`#scr-dash .rc-tile[data-k="${key}"] .dart`);
+    const root=document.documentElement;
+    const calm=root.classList.contains("a11y")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const flying=!calm&&typeof document.startViewTransition==="function"&&tile&&tile.getClientRects().length>0;
+    if(flying)tile.classList.add("vt-empty");
+    const out=_openRecipe.apply(this,arguments);
+    /* הכרטיס בדף הבית מתמלא שוב אחרי שהמעבר נגמר */
+    if(flying)setTimeout(()=>tile.classList.remove("vt-empty"),1400);
+    return out;
+  };
 })();
 </script>
 </body>
