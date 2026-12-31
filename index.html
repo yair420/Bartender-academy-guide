@@ -4712,11 +4712,14 @@ html.a11y .fc-face li{font-size:1rem}
     const meta=`<div class="meta"><span><b>כוס:</b> ${esc(r.glass)}</span><span><b>קרח:</b> ${esc(r.ice)}</span><span><b>הכנה:</b> ${esc(r.technique)}</span><span><b>קישוט:</b> ${esc(r.garnish)}</span></div>`;
     if(S.dir==="name"){
       if(side==="front")return head+nameBlock+`<div class="ask">מה נכנס לכוס, ובאיזו כמות?</div>`;
-      return head+`<div class="nm" style="margin-top:0;font-size:1.3rem">${esc(r.name)}</div>`+ingsHtml(r,true)+meta;
+      return head+`<div class="nm" style="margin-top:0;font-size:1.3rem">${esc(r.name)}</div>`+ingsHtml(r,true)+meta+mhintHtml(k);
     }
     if(side==="front")return head+`<div class="hint">המרכיבים:</div>`+ingsHtml(r,false)+`<div class="meta"><span><b>כוס:</b> ${esc(r.glass)}</span></div><div class="ask">איזה קוקטייל זה?</div>`;
-    return head+nameBlock+ingsHtml(r,true)+`<div class="meta"><span><b>הכנה:</b> ${esc(r.technique)}</span><span><b>קישוט:</b> ${esc(r.garnish)}</span></div>`;
+    return head+nameBlock+ingsHtml(r,true)+`<div class="meta"><span><b>הכנה:</b> ${esc(r.technique)}</span><span><b>קישוט:</b> ${esc(r.garnish)}</span></div>`+mhintHtml(k);
   }
+  /* רמז זיכרון (בלוק memory-hints): בצד ב' תמיד, ובצד א' בכפתור כשמנחשים את המרכיבים */
+  function mhint(k){return (window.MEMORY_HINTS&&window.MEMORY_HINTS[k])||"";}
+  function mhintHtml(k){const h=mhint(k);return h?`<div class="mhint"><b>רמז זיכרון:</b> ${esc(h)}</div>`:"";}
   function paintCard(){
     const k=S.queue[0],r=RECIPES[k];
     const left=S.queue.length;
@@ -4732,14 +4735,19 @@ html.a11y .fc-face li{font-size:1rem}
       </div></div>
       <div class="fc-actions">${fl
         ?`<button class="btn fc-no" id="fcNo"><span aria-hidden="true">✗</span> לא ידעתי</button><button class="btn fc-yes" id="fcYes"><span aria-hidden="true">✓</span> ידעתי</button>`
-        :`<button class="btn btn-primary" id="fcFlip">להפוך את הכרטיס</button>`}</div>
+        :`<button class="btn btn-primary" id="fcFlip">להפוך את הכרטיס</button>`+(S.dir==="name"&&mhint(k)?`<button type="button" class="btn fc-hint-btn" id="fcHint" aria-expanded="false" aria-controls="fcHintTxt">רמז</button>`:"")}</div>
+      ${!fl&&S.dir==="name"&&mhint(k)?`<p class="fc-mhint" id="fcHintTxt" hidden><b>רמז זיכרון:</b> ${esc(mhint(k))}</p>`:""}
       ${fl?"":`<p class="fc-flip-hint">אפשר גם ללחוץ על הכרטיס</p>`}`;
     $f("#fcQuit").addEventListener("click",()=>{if(S.n)finish();else paintSetup();});
     $f("#fcCard").addEventListener("click",()=>{if(!S.flipped)flip();});
     if(fl){
       $f("#fcNo").addEventListener("click",()=>answer(false));
       $f("#fcYes").addEventListener("click",()=>answer(true));
-    }else $f("#fcFlip").addEventListener("click",flip);
+    }else{
+      $f("#fcFlip").addEventListener("click",flip);
+      const hb=$f("#fcHint");
+      if(hb)hb.addEventListener("click",()=>{const t=$f("#fcHintTxt");t.hidden=false;hb.setAttribute("aria-expanded","true");hb.disabled=true;say("רמז זיכרון: "+mhint(k));});
+    }
   }
   function flip(){
     if(!S||S.flipped)return;
@@ -4805,6 +4813,65 @@ html.a11y .fc-face li{font-size:1rem}
     show("flash");
   }
   window.startFlash=startFlash;
+})();
+</script>
+<!-- =========================================================
+     רמז זיכרון לכל מתכון (Memory hints)
+     משפט או דימוי קצר לכל מתכון בקורס, שעוזר לזכור את המרכיבים
+     והיחסים. מוצג בכרטיס המתכון (מתחת לסיפור) ובכרטיסיות השינון.
+     הרמזים נשמרים בטבלה נפרדת (MEMORY_HINTS) ולא בתוך RECIPES,
+     כך שהמתכונים עצמם לא משתנים. עוטף את recipeCard בלבד.
+     מתכון בלי רמז פשוט מוצג כמו קודם.
+========================================================= -->
+<style id="memory-hints">
+.recipe-card .rc-hint{display:flex;gap:10px;align-items:flex-start;margin:12px 18px 0;padding:10px 12px;border-radius:4px;border-inline-start:3px solid #2340C8;background:rgba(35,64,200,.06);color:var(--ink,#17171A);font-size:.86rem;line-height:1.55}
+.recipe-card .rc-hint p{margin:0}
+.recipe-card .rc-hint b{display:block;color:#2340C8;font-size:.72rem;letter-spacing:.06em;font-weight:700;margin-bottom:2px}
+.rc-hint-ic{flex:none;width:20px;height:20px;margin-top:2px;color:#2340C8}
+.rc-hint-ic svg{width:100%;height:100%;display:block}
+.fc-face .mhint{font-size:.84rem;line-height:1.5;padding:8px 10px;border-radius:4px;border-inline-start:3px solid #2340C8;background:rgba(35,64,200,.06);margin-top:4px}
+.fc-face .mhint b{color:#2340C8;font-weight:700}
+.fc-actions .fc-hint-btn{flex:0 1 auto;background:none;border:1px solid var(--amber);color:var(--amber)}
+.fc-mhint{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed var(--amber);background:var(--bg-deep);color:var(--cream);font-size:.9rem;line-height:1.55}
+.fc-mhint b{color:var(--amber)}
+.fc-hint-btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+html.a11y .recipe-card .rc-hint,html.a11y .fc-face .mhint{font-size:1rem}
+html.a11y .fc-mhint{font-size:1.05rem}
+</style>
+<script>
+/* רמזי זיכרון: הכמויות והמרכיבים כאן רק מתארים את RECIPES, לא מחליפים אותו */
+window.MEMORY_HINTS={
+  negroni:"שלושה חברים שווים, 30 מ״ל כל אחד: ג'ין שקוף, קמפרי אדום וורמוט מתוק כהה. אחד-אחד-אחד, ובכוס יוצאת שקיעה.",
+  martini:"הרבה ג'ין וטיפה ורמוט, 60 מול 10. ככל שהוורמוט רק \"מסתכל\" על הכוס, המרטיני יבש יותר.",
+  oldfashioned:"ההגדרה המקורית של קוקטייל: חזק, מתוק, מר ומים. וויסקי, קוביית סוכר, 3 טיפות ביטרס וקצת מים. ארבע מילים, ארבעה רכיבים.",
+  daiquiri:"שש-שתיים-אחת: 60 רום, 20 ליים, 10 סוכר. החמוץ תמיד כפול מהמתוק.",
+  whiskeysour:"חזק, חמוץ, מתוק, וכל אחד קצת פחות מהקודם: 45 וויסקי, 25 לימון, 20 סוכר. חלבון רק למי שרוצה קטיפה.",
+  margarita:"דאקירי שנסע למקסיקו: טקילה במקום רום, טריפל סק במקום סוכר, ומלח על השוליים. 50, 20 ו-15 ליים.",
+  mojito:"חמישה דברים מהוואנה, מלמטה למעלה: כותשים ליים, סוכר ונענע, מוסיפים רום, וסודה בסוף.",
+  cosmopolitan:"מרגריטה ורודה מניו יורק: וודקה סיטרון במקום טקילה, אותו קואנטרו וליים (15 ו-15), וחמוציות בשביל הצבע.",
+  espressomartini:"שני קפה ווודקה אחת: ליקר קפה ואספרסו טרי על בסיס וודקה, וקצת סירופ. ניעור חזק עושה את הקצף, ו-3 פולים מעל.",
+  tommys:"מרגריטה בלי הטריפל סק: טקילה, ליים ואגבה. הליים והאגבה הם זוג שווה, 15 ו-15, והסירופ מאותו צמח כמו הטקילה.",
+  penicillin:"תרופה לגרון: וויסקי עם לימון, דבש וג'ינג'ר, כמו תה חם לצינון. ובסוף \"מדבקה\" של עשן, סקוץ' מעושן שצף מעל.",
+  paperplane:"ארבעה מנועים שווים למטוס, 22 מ״ל כל אחד: בורבון ולימון, ושני א': אפרול ואמארו.",
+  nojito:"מוחיטו בלי רום: אותם ליים, סוכר ונענע, והג'ינג'ר ביר החריף נכנס במקום הרום והסודה ביחד.",
+  aquafabasour:"סאוור עם שני מחליפים: תזקיק ללא אלכוהול במקום האלכוהול, ואקוופבה מהחומוס במקום חלבון הביצה. לימון וסוכר נשארים, וקודם ניעור יבש.",
+  arnoldpalmer:"חצי תה, חצי לימונדה, וקצת בועות: תה שחור קר, לימון וסירופ, וסודה מעל."
+};
+(function(){
+  if(typeof recipeCard!=="function")return;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const BULB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>';
+  const orig=recipeCard;
+  window.memoryHintHtml=function(key){
+    const h=window.MEMORY_HINTS[key];
+    return h?`<div class="rc-hint"><span class="rc-hint-ic" aria-hidden="true">${BULB}</span><p><b>רמז זיכרון</b>${esc(h)}</p></div>`:"";
+  };
+  recipeCard=function(key){
+    const html=orig(key),hint=window.memoryHintHtml(key);
+    if(!hint)return html;
+    const at=html.indexOf('<div class="rc-tabs"');
+    return at<0?html:html.slice(0,at)+hint+"\n    "+html.slice(at);
+  };
 })();
 </script>
 <!-- =========================================================
