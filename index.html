@@ -7039,6 +7039,109 @@ html.a11y .backbar .bb-layer{transform:none;transition:none}
   first.before(bb);
 })();
 </script>
+<!-- =========================================================
+     מסך הבית לפי DESIGN.md (מגש צבעוני), סבב עיצוב יומי 1.
+     תצוגה בלבד: סדר האזורים, מסלול מודולים עם מצבים (הושלם / עכשיו / הבא),
+     כרטיסי קוקטייל שטוחים ופריסת מחשב. לא נוגע בלוגיקה, בתוכן או בשמירה.
+     יושב לפני style#tray, ולכן כל כלל כאן מתחיל ב-html body כדי לגבור עליו.
+========================================================= -->
+<style id="home-tray">
+html body #scr-dash.active{display:flex!important;flex-direction:column}
+html body #scr-dash>.backbar{order:0}
+html body #scr-dash>.garland{order:0}
+html body #scr-dash>.hero-banner{order:1}
+html body #scr-dash>.row-head:has(+ #shelf){order:2}
+html body #scr-dash>#shelf{order:3}
+html body #scr-dash>.row-head:has(+ #practiceHub){order:4}
+html body #scr-dash>#practiceHub{order:5}
+html body #scr-dash>#certCard{order:6}
+html body #scr-dash>#cocktailRows{order:7}
+html body #scr-dash>*{min-width:0}
+/* הכרטיס הראשי */
+html body #scr-dash .hero-banner .hb-content{padding:20px 20px 22px!important}
+html body #scr-dash .hero-banner .hb-content::before,html body #scr-dash .hero-banner .hb-content::after,html body #scr-dash .hero-banner .hb-content hr{display:none!important}
+html body #scr-dash .hero-banner h1{font-size:28px!important;margin:6px 0 6px!important}
+html body #scr-dash .hero-banner #hbSub{font-size:16px!important;line-height:1.5!important;margin:0 0 14px!important}
+html body #scr-dash .hb-progress{display:flex!important;align-items:center!important;gap:12px!important;margin:0 0 18px!important}
+html body #scr-dash .hb-progress .bar{flex:1!important}
+html body #scr-dash #dashPct{font-size:18px!important;min-width:3ch}
+html body #scr-dash #continueBtn{font-size:20px!important;min-height:60px!important;gap:10px!important}
+html body #scr-dash #continueBtn svg{order:2;transform:scaleX(-1)}
+html body #scr-dash .today{margin:20px 0 0!important}
+html body #scr-dash .today-head{display:flex!important;align-items:baseline!important;gap:8px!important;margin-bottom:10px!important}
+html body #scr-dash .today-list{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+html body #scr-dash .today-list button{min-height:44px!important;font-family:'Rubik',sans-serif!important}
+/* כותרות אזורים */
+html body #scr-dash .row-head{margin:32px 0 10px!important;padding:0!important;align-items:baseline!important}
+html body #scr-dash .row-head h2{font-size:22px!important}
+/* מסלול המודולים */
+html body #scr-dash #shelf{gap:0!important;padding:4px 0 0!important;position:relative;background:none!important;box-shadow:none!important;border:0!important}
+html body #scr-dash #shelf::before,html body #scr-dash #shelf::after{display:none!important;content:none!important}
+html body #scr-dash #shelf .mod-tile{position:relative;flex-direction:row!important;justify-content:flex-start!important;text-align:start!important;gap:16px!important;padding:10px 0!important;cursor:pointer;min-height:84px}
+html body #scr-dash #shelf .mod-tile:nth-child(4n+1){margin-inline-start:0!important}
+html body #scr-dash #shelf .mod-tile:nth-child(4n+2){margin-inline-start:40px!important}
+html body #scr-dash #shelf .mod-tile:nth-child(4n+3){margin-inline-start:80px!important}
+html body #scr-dash #shelf .mod-tile:nth-child(4n+4){margin-inline-start:40px!important}
+html body #scr-dash #shelf .mod-tile::before{width:64px;height:64px;font-size:24px;transition:transform .12s ease-out,box-shadow .12s ease-out}
+html body #scr-dash #shelf .mod-tile:not(:last-child)::after{content:"";position:absolute;inset-inline-start:31px;top:78px;height:22px;border-inline-start:4px dotted #E4DED4}
+html body #scr-dash #shelf .mod-tile:active::before{transform:translateY(5px);box-shadow:none}
+html body #scr-dash #shelf .mod-tile[data-st="next"]::before{border-color:#E4DED4;color:#5E5650;box-shadow:0 5px 0 #E4DED4}
+html body #scr-dash #shelf .mod-tile[data-st="done"]::before{content:"✓";background:#141110;color:#D4952B;border-color:#141110;box-shadow:0 5px 0 #000}
+html body #scr-dash #shelf .mod-tile[data-st="cur"]::before{width:76px;height:76px;background:#8E1B2B;color:#FFFFFF;border-color:#8E1B2B;box-shadow:0 6px 0 #561019;outline:6px solid #F6E3BF;font-size:28px}
+html body #scr-dash #shelf .mod-tile[data-st="cur"]{margin-inline-start:calc(var(--zz,0px) - 6px)}
+html body #scr-dash #shelf .mod-tile[data-st="cur"]::after{inset-inline-start:37px;top:92px}
+html body #scr-dash #shelf .mod-tile .m-name{display:flex;flex-direction:column;font-size:17px!important;line-height:1.25!important}
+html body #scr-dash #shelf .mod-tile[data-st="cur"] .m-name{color:#8E1B2B!important}
+html body #scr-dash #shelf .mod-tile .m-pct{order:0!important;margin:0!important;font-size:13px!important;position:absolute!important;inset-inline-start:96px;bottom:6px}
+html body #scr-dash #shelf .mod-tile[data-st="cur"] .m-pct{inset-inline-start:108px}
+html body #scr-dash #shelf .mod-tile .m-name{padding-bottom:16px}
+/* מרכז התרגול */
+html body #scr-dash .practice-hub .sim-card h3{font-size:17px!important}
+/* כרטיסי קוקטייל: שטוחים, בלי הטיה */
+html body #scr-dash .rc-tile,html body #scr-dash .rc-tile:hover,html body #scr-dash .rc-tile:active{transform:none!important;animation:none!important;transition:box-shadow .12s ease-out,transform .12s ease-out!important}
+html body #scr-dash .rc-tile:active{transform:translateY(4px)!important;box-shadow:none!important}
+html body #scr-dash .rc-tile::before,html body #scr-dash .rc-tile::after{display:none!important}
+html body #scr-dash .rc-tile *{letter-spacing:0!important;text-transform:none!important}
+html body #scr-dash .hrow:not(#shelf){gap:12px!important;padding-bottom:10px!important}
+/* מחשב: שתי עמודות */
+@media (min-width:1024px){
+  html body #scr-dash.active{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;max-width:1120px;margin-inline:auto}
+  html body #scr-dash>.backbar,html body #scr-dash>.garland,html body #scr-dash>.hero-banner{grid-column:1}
+  html body #scr-dash>.row-head:has(+ #shelf),html body #scr-dash>#shelf{grid-column:2}
+  html body #scr-dash>.hero-banner{grid-row:2 / span 3}
+  html body #scr-dash>.row-head:has(+ #shelf){grid-row:1 / span 2;margin-top:0!important;align-self:end}
+  html body #scr-dash>#shelf{grid-row:3 / span 2}
+  html body #scr-dash>.row-head:has(+ #practiceHub),html body #scr-dash>#practiceHub,html body #scr-dash>#certCard,html body #scr-dash>#cocktailRows{grid-column:1 / -1}
+  html body #scr-dash .practice-hub{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #scr-dash .practice-hub .sim-card{border-inline-end:2px solid #EDE7DD!important}
+}
+@media (prefers-reduced-motion:reduce){html body #scr-dash #shelf .mod-tile::before,html body #scr-dash .rc-tile{transition:none!important}}
+html.a11y body #scr-dash #shelf .mod-tile[data-st="done"]::before{content:"✓"}
+</style>
+<script id="home-tray-js">
+/* מסמן את מצב כל מודול במסלול: הושלם, עכשיו או הבא. קורא בלבד מ-MODULES, modPct ו-state. */
+(function(){
+  function mark(){
+    var shelf=document.getElementById("shelf");if(!shelf||typeof MODULES==="undefined"||typeof modPct!=="function")return;
+    var tiles=shelf.querySelectorAll(".mod-tile");if(!tiles.length)return;
+    var curM=(typeof state!=="undefined"&&state&&state.last)?state.last.m:-1;
+    var firstOpen=-1;
+    for(var i=0;i<tiles.length&&i<MODULES.length;i++){if(modPct(MODULES[i])<100){firstOpen=i;break;}}
+    if(curM<0||curM>=tiles.length||(MODULES[curM]&&modPct(MODULES[curM])>=100))curM=firstOpen;
+    for(var j=0;j<tiles.length&&j<MODULES.length;j++){
+      var p=modPct(MODULES[j]);var st=p>=100?"done":(j===curM?"cur":"next");
+      if(tiles[j].dataset.st!==st)tiles[j].dataset.st=st;
+      if(st==="cur")tiles[j].setAttribute("aria-current","step");else tiles[j].removeAttribute("aria-current");
+    }
+  }
+  function boot(){
+    mark();
+    var shelf=document.getElementById("shelf");
+    if(shelf)new MutationObserver(mark).observe(shelf,{childList:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
 <style id="tray">
 /* ===== מגש צבעוני (DESIGN.md) · שכבת תצוגה מקדימה =====
    שכבה אחרונה בקובץ: משנה רק מראה. לא נוגעת בלוגיקה, בתוכן או במפתחות השמירה.
@@ -7196,5 +7299,94 @@ h1,h2,h3,.eyebrow,.row-head h2{font-family:'Fredoka','Rubik',sans-serif!importan
 .shift-levels button:disabled,.shift-levels button[aria-disabled="true"],.shift-levels button.locked{border-color:#E4DED4!important;box-shadow:0 4px 0 #E4DED4!important;color:#5E5650!important;background:#F7F3EC!important}
 .shift-levels button b{color:inherit!important}.shift-levels button span{color:#5E5650!important}
 </style>
+<!-- =========================================================
+     שיפור עיצוב 6: רגע התשובה (מגש צבעוני)
+     אחרי כל תשובה, בכל מקום שיש תשובה נכונה או שגויה (מבחנים, תרגולים במודולים,
+     סימולטור ושירות עמוס): לחיצה שיורדת כמו מגש, תג עגול עם ✓ או ✗ שקופץ,
+     טעות שרועדת פעם אחת, ואחריה (220ms) התשובה הנכונה נדלקת. המשוב הכתוב
+     הופך לכרטיס "מגש" עם תג ✓ או ✗ שעולה מלמטה ב-180ms, כך שהסימן לא נשען רק על צבע.
+     רק מראה ותנועה: אין שינוי בלוגיקה, בתוכן, בטקסט של המשוב או בשמירה.
+     במצב נגישות ובהפחתת תנועה הכול מופיע במצב הסופי, בלי תנועה.
+========================================================= -->
+<style id="answer-moment">
+/* לחיצה: האפשרות יורדת כמו כפתור מגש (80–120ms) */
+.q-opt{-webkit-mask:none!important;mask:none!important;position:relative;
+  transition:transform 100ms ease-out,box-shadow 100ms ease-out,background-color 180ms ease-out,border-color 180ms ease-out!important}
+.q-opt:not(:disabled):active{transform:translateY(4px)!important;box-shadow:0 0 0 #E4DED4!important}
+.q-opt{padding-inline-end:58px!important}
+.q-opt.correct{background:#EAF4EE!important;border-color:#1F7A4D!important;box-shadow:0 4px 0 #1F7A4D!important;animation:amLift 180ms cubic-bezier(.34,1.56,.64,1) both!important}
+.q-opt.wrong{background:#F8E9EB!important;border-color:#8E1B2B!important;box-shadow:0 4px 0 #8E1B2B!important;animation:amShake 240ms ease-out both!important}
+
+/* תג עגול במקום החותמת הישנה */
+.q-opt.correct::after,.q-opt.wrong::after,.chip.correct::after,.chip.wrong::after{
+  content:""!important;position:absolute;inset-inline-end:14px;top:50%;width:30px;height:30px;margin-top:-15px;
+  padding:0!important;border:0!important;border-radius:50%!important;opacity:1!important;
+  background:#1F7A4D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px 18px no-repeat;
+  animation:amPop 180ms cubic-bezier(.34,1.56,.64,1) both!important;pointer-events:none}
+.q-opt.wrong::after,.chip.wrong::after{background-color:#8E1B2B;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E")}
+
+/* טעות: קודם רואים את הטעות, ואז העין עוברת לתשובה הנכונה */
+*:has(> .q-opt.wrong) > .q-opt.correct{animation-delay:220ms!important;transition-delay:220ms!important}
+*:has(> .q-opt.wrong) > .q-opt.correct::after{animation-delay:220ms!important}
+
+/* צ'יפים בסימולטור: עד היום שכבת המגש מחקה את הצבע של נכון ושגוי */
+.chip{position:relative;transition:transform 100ms ease-out,box-shadow 100ms ease-out!important}
+.chip:not(:disabled):active{transform:translateY(4px)!important;box-shadow:0 0 0 #E4DED4!important}
+.chip.correct{background:#EAF4EE!important;border-color:#1F7A4D!important;box-shadow:0 4px 0 #1F7A4D!important;animation:amLift 180ms cubic-bezier(.34,1.56,.64,1) both!important}
+.chip.wrong{background:#F8E9EB!important;border-color:#8E1B2B!important;box-shadow:0 4px 0 #8E1B2B!important;animation:amShake 240ms ease-out both!important}
+.chip.correct::after,.chip.wrong::after{top:8px;margin-top:0;inset-inline-end:8px;width:24px;height:24px;background-size:15px 15px}
+*:has(> .chip.wrong) > .chip.correct,*:has(> .chip.wrong) > .chip.correct::after{animation-delay:220ms!important}
+
+/* המשוב הכתוב: כרטיס מגש עם תג, שעולה מלמטה */
+.q-feedback.show{position:relative;margin-top:16px!important;padding:14px 16px!important;padding-inline-start:60px!important;min-height:60px;
+  border-radius:18px!important;border:2.5px solid!important;color:#141110!important;
+  font-family:'Rubik','Heebo',sans-serif!important;font-size:16px!important;line-height:1.55!important;
+  animation:amUp 180ms cubic-bezier(.33,1,.68,1) both!important}
+.q-feedback.good{background:#EAF4EE!important;border-color:#1F7A4D!important;box-shadow:0 4px 0 #1F7A4D!important}
+.q-feedback.bad{background:#F8E9EB!important;border-color:#8E1B2B!important;box-shadow:0 4px 0 #8E1B2B!important}
+.q-feedback.bad b{color:#8E1B2B!important;font-weight:700}
+.q-feedback.show::before{content:"";position:absolute;inset-inline-start:14px;top:12px;width:32px;height:32px;border-radius:50%;
+  background:#1F7A4D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/19px 19px no-repeat;
+  animation:amPop 180ms 60ms cubic-bezier(.34,1.56,.64,1) both}
+.q-feedback.bad::before{background-color:#8E1B2B;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E")}
+/* ה-✓ שבתחילת הטקסט עובר לתג. הוא נשאר בטקסט בשביל קוראי מסך */
+.q-feedback .am-tick{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@keyframes amPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes amLift{0%{transform:none}50%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes amShake{0%,100%{transform:none}25%{transform:translateX(6px)}50%{transform:translateX(-5px)}75%{transform:translateX(3px)}}
+@keyframes amUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+/* מצב נגישות: שגוי מסומן גם בקו מקווקו (הכלל הקיים, ששכבת המגש דרסה) */
+html.a11y .q-opt.wrong,html.a11y .chip.wrong{border-style:dashed!important;border-width:3px!important}
+html.a11y .q-opt.correct,html.a11y .chip.correct{border-width:3px!important}
+html.a11y .q-opt,html.a11y .q-opt::after,html.a11y .chip,html.a11y .chip::after,html.a11y .q-feedback,html.a11y .q-feedback::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  .q-opt,.q-opt::after,.chip,.chip::after,.q-feedback,.q-feedback::before{animation:none!important;transition:none!important}
+}
+</style>
+<script>
+/* רגע התשובה: מעביר את ה-✓ שבתחילת שורת המשוב לתוך span שמוסתר מהעין.
+   הטקסט עצמו (textContent) לא משתנה, ולכן ההכרזה לקוראי מסך והבדיקות נשארים אותו דבר. */
+(function(){
+  function tidy(fb){
+    if(fb.querySelector(":scope > .am-tick"))return;
+    const n=fb.firstChild;
+    if(!n||n.nodeType!==3)return;
+    const m=n.nodeValue.match(/^\s*✓\s?/);
+    if(!m)return;
+    const s=document.createElement("span");s.className="am-tick";s.textContent=m[0];
+    n.nodeValue=n.nodeValue.slice(m[0].length);
+    fb.insertBefore(s,n);
+  }
+  let queued=false;
+  function run(){queued=false;document.querySelectorAll(".q-feedback.show").forEach(tidy);}
+  const mo=new MutationObserver(()=>{if(!queued){queued=true;(window.requestAnimationFrame||setTimeout)(run);}});
+  mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+  window.answerMomentTidy=run;
+})();
+</script>
 </body>
 </html>
