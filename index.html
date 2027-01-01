@@ -6705,6 +6705,58 @@ html.vt-run .screen.active{animation:none}
 })();
 </script>
 <!-- =========================================================
+     שיפור עיצוב 7: מעבר בין מסכים לפי DESIGN.md (סעיף 7)
+     במקום סיבוב תלת מימד של 0.6 שניות ורכיבים שנכנסים אחד אחרי השני (עוד חצי שנייה),
+     המסך החדש מחליק 24px ונכנס בשקיפות, ב-220ms. הכיוון לפי RTL: קדימה (מהבית למודול,
+     מהמודול לשיעור) המסך נכנס משמאל, כי ב-RTL הצעד הבא נמצא משמאל. אחורה הוא נכנס מימין.
+     מעבר הכוס והבקבוק (View Transitions) לא משתנה. במצב נגישות ובהפחתת תנועה אין תנועה.
+     עוטף את show בלבד. אין שינוי בלוגיקה, בתוכן או בשמירה.
+========================================================= -->
+<style id="screen-slide">
+.screen.active{animation:none!important}
+html.nav-slide body{overflow-x:clip}
+</style>
+<script>
+(function(){
+  if(typeof window.show!=="function")return;
+  const root=document.documentElement;
+  const RMQ=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+  const calm=()=>RMQ.matches||root.classList.contains("a11y");
+  /* עומק כל מסך: בית 0, מודול ומסכי תרגול 1, שיעור ומבחן 2 */
+  const DEPTH={dash:0,module:1,lesson:2,quiz:2};
+  const depth=id=>Object.prototype.hasOwnProperty.call(DEPTH,id)?DEPTH[id]:1;
+  /* קדימה המסך נכנס מצד שמאל (ערך שלילי). כדי להפוך כיוון, משנים ל-1 */
+  const NEXT_FROM=-1,STEP=24,MS=220;
+  /* הרכיבים ששכבת האנימציה הישנה מכניסה אחד אחרי השני */
+  const KIDS=".hero-banner,.row-head,.hrow,.sim-card,.mod-head,.lesson-item,.q-card,.sim-target,.quiz-head,.recipe-card,.lesson-body";
+  let t=0;
+  const _show=window.show;
+  window.show=function(id){
+    const prev=(typeof cur!=="undefined"&&cur)?cur.screen:null;
+    const out=_show.apply(this,arguments);
+    const scr=document.getElementById("scr-"+id);
+    if(!scr)return out;
+    /* עוצרים את הכניסה הישנה (GSAP) ומחזירים כל רכיב למצב הסופי שלו */
+    if(typeof window.gsap!=="undefined"){
+      try{
+        const kids=scr.querySelectorAll(KIDS);
+        gsap.killTweensOf(scr);gsap.set(scr,{clearProps:"opacity,transform"});
+        if(kids.length){gsap.killTweensOf(kids);gsap.set(kids,{clearProps:"opacity,transform"});}
+      }catch(e){}
+    }
+    if(calm()||root.classList.contains("vt-run")||typeof scr.animate!=="function")return out;
+    const back=prev!=null&&depth(id)<depth(prev);
+    const dx=STEP*NEXT_FROM*(back?-1:1);
+    try{
+      root.classList.add("nav-slide");clearTimeout(t);
+      scr.animate([{opacity:0,transform:"translateX("+dx+"px)"},{opacity:1,transform:"none"}],{duration:MS,easing:"cubic-bezier(.33,1,.68,1)"});
+      t=setTimeout(()=>root.classList.remove("nav-slide"),MS+40);
+    }catch(e){}
+    return out;
+  };
+})();
+</script>
+<!-- =========================================================
      שיפור עיצוב 2: מזיגה שממלאת את הכוס
      כשנפתח כרטיס מתכון: זרם נוזל יורד לכוס הריקה, הנוזל עולה עד הגובה של המשקה,
      הקרח נופל פנימה עם ניתור קטן, ובסוף הקישוט נוחת על השפה. כשתי שניות בסך הכול.
