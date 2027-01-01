@@ -769,6 +769,100 @@ html.a11y .foot-link{font-size:.9rem}
 .lfig .lside b{color:var(--amber)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<!-- =========================================================
+     מסך המודול לפי DESIGN.md (מגש צבעוני), סבב עיצוב יומי 2.
+     תצוגה בלבד: כותרת עם פס התקדמות, כפתור ראשי אחד שממשיך לשיעור הבא
+     (לוחץ על כפתור השיעור הקיים), ורשימת שיעורים כתחנות. לא נוגע בלוגיקה,
+     בתוכן או בשמירה. הכללים מתחילים ב-html body כדי לגבור על style#tray.
+========================================================= -->
+<style id="module-tray">
+html body #scr-module .mod-art{display:none!important}
+html body #scr-module .mod-head{position:static!important;padding:8px 0 4px!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body #scr-module .mod-head::before,html body #scr-module .mod-head::after{display:none!important}
+html body #scr-module #modEyebrow{display:inline-block!important;background:#F6E3BF!important;color:#8E1B2B!important;font:600 14px 'Fredoka','Rubik',sans-serif!important;padding:4px 12px!important;border-radius:99px!important;margin:0 0 10px!important}
+html body #scr-module #modTitle{font:700 32px/1.1 'Fredoka','Rubik',sans-serif!important;margin:0 0 8px!important;padding:0!important}
+html body #scr-module #modDesc{font-size:17px!important;line-height:1.55!important;margin:0 0 16px!important;max-width:60ch}
+html body #scr-module .mt-prog{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+html body #scr-module .mt-prog .mt-bar{flex:1;height:12px;border-radius:99px;background:#EDE7DD;overflow:hidden}
+html body #scr-module .mt-prog .mt-bar i{display:block;height:100%;background:#D4952B;border-radius:99px;transition:width .3s ease-out}
+html body #scr-module .mt-prog span{font:600 15px 'Fredoka','Rubik',sans-serif;color:#141110;white-space:nowrap}
+html body #scr-module #modNextBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:0 0 24px;border:0;border-radius:18px;background:#8E1B2B;color:#FFFFFF;font:700 19px 'Fredoka','Rubik',sans-serif;box-shadow:0 6px 0 #561019;cursor:pointer;padding:12px 16px;text-align:center}
+html body #scr-module #modNextBtn:active{transform:translateY(6px);box-shadow:none}
+html body #scr-module #modNextBtn svg{flex:none}
+html body #scr-module #modNextBtn.mt-done{background:#141110;box-shadow:0 6px 0 #000}
+html body #scr-module .lesson-list{display:flex!important;flex-direction:column!important;gap:12px!important;counter-reset:none}
+html body #scr-module .lesson-item{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;text-align:start!important;background:#FFFFFF!important;border:2.5px solid #E4DED4!important;border-radius:18px!important;box-shadow:0 4px 0 #E4DED4!important;padding:14px 14px!important;margin:0!important;min-height:72px;transition:transform .1s ease-out,box-shadow .1s ease-out}
+html body #scr-module .lesson-item:active{transform:translateY(4px)!important;box-shadow:none!important}
+html body #scr-module .lesson-item .check{width:44px!important;height:44px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;border:2.5px solid #E4DED4!important;background:#FFFFFF!important;color:#5E5650!important;font:700 18px 'Fredoka','Rubik',sans-serif!important;margin:0!important}
+html body #scr-module .lesson-item .check:empty::before{content:attr(data-n)}
+html body #scr-module .lesson-item.done{border-color:#EDE7DD!important;box-shadow:0 4px 0 #EDE7DD!important}
+html body #scr-module .lesson-item.done .check{background:#141110!important;border-color:#141110!important;color:#D4952B!important}
+html body #scr-module .lesson-item.mt-next{border-color:#8E1B2B!important;box-shadow:0 4px 0 #8E1B2B!important}
+html body #scr-module .lesson-item.mt-next .check{border-color:#8E1B2B!important;color:#8E1B2B!important}
+html body #scr-module .lesson-item.mt-next::after{content:"הבא";grid-column:3;font:600 13px 'Fredoka','Rubik',sans-serif;color:#FFFFFF;background:#8E1B2B;border-radius:99px;padding:3px 10px}
+html body #scr-module .lesson-item .li-title{font:600 17px/1.3 'Fredoka','Rubik',sans-serif!important;color:#141110!important}
+html body #scr-module .lesson-item .li-sub{font-size:14px!important;color:#5E5650!important;line-height:1.4!important}
+html body #scr-module .lesson-item br{display:block}
+html body #scr-module .lesson-item,html body #scr-module .lesson-item>span{overflow:visible!important;height:auto!important;max-height:none!important;white-space:normal!important}
+html body #scr-module #modNextBtn{gap:6px}
+html body #scr-module .lesson-item.quiz-item{background:#F6E3BF!important;border-color:#F6E3BF!important;box-shadow:0 4px 0 #E0C58F!important}
+html body #scr-module .lesson-item.quiz-item .check{background:#FFFFFF!important;border-color:#141110!important;color:#141110!important}
+html body #scr-module .lesson-item.quiz-item.done .check{background:#141110!important;color:#D4952B!important}
+html body #scr-module .lesson-item.quiz-item.mt-next{border-color:#8E1B2B!important;box-shadow:0 4px 0 #8E1B2B!important}
+html body #scr-module .lesson-item .badge-score{grid-column:3;background:#141110!important;color:#FFFFFF!important;border-radius:99px!important;font:600 13px 'Fredoka','Rubik',sans-serif!important;padding:3px 10px!important;border:0!important}
+@media (min-width:1024px){
+  html body #scr-module.active{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:40px;align-items:start;max-width:1040px!important;margin-inline:auto}
+  html body #scr-module .mod-head{position:sticky!important;top:96px}
+  html body #scr-module>*:not(.mod-head):not(.lesson-list){grid-column:1 / -1}
+}
+@media (prefers-reduced-motion:reduce){html body #scr-module .lesson-item,html body #scr-module .mt-prog .mt-bar i{transition:none!important}}
+</style>
+<script id="module-tray-js">
+/* מוסיף למסך המודול פס התקדמות וכפתור "המשך" אחד. סופר רק את מה שכבר מסומן ברשימה,
+   והכפתור לוחץ על כפתור השיעור הקיים, כך שאין כאן לוגיקה חדשה. */
+(function(){
+  var ARROW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  var busy=false;
+  function paint(){
+    if(busy)return;busy=true;
+    try{
+      var list=document.getElementById("lessonList"),head=document.querySelector("#scr-module .mod-head");
+      if(!list||!head)return;
+      var items=[].slice.call(list.querySelectorAll(":scope > .lesson-item"));
+      var lessons=items.filter(function(b){return !b.classList.contains("quiz-item");});
+      var quiz=items.filter(function(b){return b.classList.contains("quiz-item");})[0]||null;
+      lessons.forEach(function(b,k){var c=b.querySelector(".check");if(c&&!c.dataset.n)c.dataset.n=String(k+1);b.classList.remove("mt-next");});
+      if(quiz)quiz.classList.remove("mt-next");
+      var doneL=lessons.filter(function(b){return b.classList.contains("done");}).length;
+      var total=lessons.length+(quiz?1:0),done=doneL+(quiz&&quiz.classList.contains("done")?1:0);
+      var next=lessons.filter(function(b){return !b.classList.contains("done");})[0]||(quiz&&!quiz.classList.contains("done")?quiz:null);
+      if(next)next.classList.add("mt-next");
+      var prog=head.querySelector(".mt-prog");
+      if(!prog){prog=document.createElement("div");prog.className="mt-prog";prog.innerHTML='<div class="mt-bar" aria-hidden="true"><i></i></div><span></span>';head.appendChild(prog);}
+      prog.querySelector("i").style.width=(total?Math.round(done/total*100):0)+"%";
+      prog.querySelector("span").textContent=done+" מתוך "+total+" הושלמו";
+      var btn=document.getElementById("modNextBtn");
+      if(!btn){btn=document.createElement("button");btn.type="button";btn.id="modNextBtn";head.appendChild(btn);
+        btn.addEventListener("click",function(){var t=btn._target;if(t&&t.isConnected)t.click();});}
+      btn._target=next||lessons[0]||null;
+      if(next){
+        var title=next.querySelector(".li-title");var name=title?title.textContent.replace(/^\d+\.\s*/,""):"";
+        btn.classList.remove("mt-done");
+        btn.innerHTML='<span>'+(doneL===0&&next!==quiz?"להתחיל":"להמשיך")+":</span>";
+        var s=document.createElement("span");s.textContent=" "+name;btn.appendChild(s);btn.insertAdjacentHTML("beforeend",ARROW);
+      }else{
+        btn.classList.add("mt-done");btn.textContent="המודול הושלם · לחזור לשיעור הראשון";
+      }
+    }finally{busy=false;}
+  }
+  function boot(){
+    var list=document.getElementById("lessonList");if(!list)return;
+    new MutationObserver(paint).observe(list,{childList:true});
+    paint();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">דילוג לתוכן</a>
